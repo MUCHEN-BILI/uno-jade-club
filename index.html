@@ -6554,6 +6554,7 @@ function tryCastSkill(who){
   const p=players[0],ch=(gameMode==='stack'?STACK_CHARS:CHARS)[p.char];if(!ch)return;
   if(pendingSkillTarget){cancelSkillTarget();hint('已取消选目标');render();return;}
   if(ch.skill==='stackDefuse'&&!(potato&&potato.holder===0)){toast('山芋不在你手里，暂时不用拆弹');return;}
+  if(ch.skill==='stackDetonate'&&!potato){toast('场上没有山芋，引爆暂时用不了');return;}
   if((p.mana||0)<ch.cost){toast('蓝条不足：打出普通牌可以回复蓝条（当前 '+p.mana+'/'+ch.cost+'）');return;}
   if(ch.target){
     pendingSkillTarget={who:0};render();
@@ -6565,6 +6566,8 @@ function tryCastSkill(who){
 function castCharSkill(who,targetIdx){
   const p=players[who];if(!p||!p.char)return;
   const ch=(gameMode==='stack'?STACK_CHARS:CHARS)[p.char];if(!ch||(p.mana||0)<ch.cost)return;
+  if(ch.skill==='stackDetonate'&&!potato)return;                       // 没有山芋不能引爆（不扣蓝）
+  if(ch.skill==='stackDefuse'&&!(potato&&potato.holder===who))return;  // 山芋不在自己手里不能拆弹
   p.mana-=ch.cost;
   if(pendingSkillTarget)cancelSkillTarget();
   if(who===0)hideHint();
@@ -6657,7 +6660,8 @@ function tryAiSkill(p){
   let target=nextPlayerIdx(p.id);
   if(gameMode==='stack'){
     if(ch.skill==='stackDetonate'){
-      if(potato&&potato.holder!==p.id&&players[potato.holder]&&!players[potato.holder].out)target=potato.holder;
+      if(!potato)return false;   // 没有山芋时不能发动，避免凭空造出山芋事件
+      if(potato.holder!==p.id&&players[potato.holder]&&!players[potato.holder].out)target=potato.holder;
       else target=[0,1,2,3].find(i=>i!==p.id&&players[i]&&!players[i].out);
       if(target===undefined)return false;
     }else if(ch.skill==='stackDefuse'){
@@ -6725,7 +6729,7 @@ function renderCharSelect(mode){
 
 /* ============ B3：UNO 叠叠叠（3 命 · 叠牌 · 烫手山芋 · 4 角色） ============ */
 const STACK_CHARS={
-  detonator:{name:'引爆师',icon:CHAR_ART.detonator,title:'炸弹专家',skill:'stackDetonate',skillName:'引爆',skillIcon:CHAR_ART.skBurst,cost:3,target:true,c1:'#b8322a',c2:'#3e0c08',cg:'255,110,90',desc:'指定一名对手：山芋立刻跳到他手里，且他的倒计时 -3 秒（没有山芋就新触发一个给他）'},
+  detonator:{name:'引爆师',icon:CHAR_ART.detonator,title:'炸弹专家',skill:'stackDetonate',skillName:'引爆',skillIcon:CHAR_ART.skBurst,cost:3,target:true,c1:'#b8322a',c2:'#3e0c08',cg:'255,110,90',desc:'指定一名对手：山芋立刻跳到他手里，且他的倒计时 -3 秒（场上没有山芋时无法发动）'},
   defuser:{name:'拆弹手',icon:CHAR_ART.defuser,title:'拆弹专家',skill:'stackDefuse',skillName:'拆弹',skillIcon:CHAR_ART.skCut,cost:2,target:false,c1:'#2f78c4',c2:'#0e2a52',cg:'110,190,255',desc:'满蓝直接完成当前任务并把山芋传给下家（不用出对应牌）；每局第一次接到山芋自动完成'},
   hoarder:{name:'囤牌客',icon:CHAR_ART.hoarder,title:'囤牌大户',skill:'stackHoard',skillName:'囤牌',skillIcon:CHAR_ART.skStack,cost:2,target:false,c1:'#b06a20',c2:'#3e1e06',cg:'255,170,80',desc:'满蓝立刻摸 2 张牌；手牌 ≥18 张时蓝条获取翻倍，且摸牌多摸 1 张'},
   troublemaker:{name:'搅局者',icon:CHAR_ART.troublemaker,title:'搅局专家',skill:'stackTrouble',skillName:'浑水摸鱼',skillIcon:CHAR_ART.skSwirl,cost:3,target:true,c1:'#7a3fc0',c2:'#2e1050',cg:'200,120,255',desc:'指定一名对手：塞给他 2 张牌；若因此达到 28 张立刻进入炸弹状态'}
@@ -6869,8 +6873,9 @@ function stackDrawN(p,n){
 /* —— 叠叠叠技能 —— */
 function stackSkillDetonate(who,targetIdx){
   const t=players[targetIdx];if(!t||t.out)return;
+  if(!potato)return;
   toast('💣 '+(players[who].id===0?'你':players[who].name)+' 发动「引爆」：山芋跳向 '+(t.id===0?'你':t.name)+'！',1900);
-  stackGivePotato(targetIdx,potato?potato.task:stackNewTask(),{shorten:3000});
+  stackGivePotato(targetIdx,potato.task,{shorten:3000});
   try{SND.skill&&SND.skill('freeze');}catch(e){}
 }
 function stackSkillDefuse(who){
@@ -6949,7 +6954,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2340';
+window.__BUILD__='2026-12-26.2350';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

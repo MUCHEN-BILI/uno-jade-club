@@ -25,7 +25,7 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'uno-mp', ver: '0.1.0', time: Date.now() }, cors);
+      return json({ ok: true, service: 'uno-mp', ver: '0.2.0', time: Date.now() }, cors);
     }
     const m = /^\/room\/([A-Za-z0-9_-]{3,12})\/ws$/.exec(url.pathname);
     if (m) {
@@ -117,7 +117,7 @@ export class UnoRoom extends DurableObject {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ pid: null });
-    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.1.0', room: this.publicRoom() });
+    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.2.0', room: this.publicRoom() });
     return new Response(null, { status: 101, webSocket: client });
   }
 

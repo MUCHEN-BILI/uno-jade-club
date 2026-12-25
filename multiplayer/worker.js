@@ -13,7 +13,7 @@ const COLORS = ['red', 'yellow', 'blue', 'green'];
 const BOT_NAMES = ['机器人·阿呆', '机器人·小智', '机器人·铁蛋'];
 const MAX_SEATS = 4;
 const TURN_MS = 45000;   // 人类回合超时
-const BOT_MS = 900;      // AI 思考时间
+const BOT_MS = 750;      // AI 每步间隔（节奏感，别太快）
 
 export default {
   async fetch(request, env) {
@@ -25,7 +25,7 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'uno-mp', ver: '0.2.0', time: Date.now() }, cors);
+      return json({ ok: true, service: 'uno-mp', ver: '0.2.1', time: Date.now() }, cors);
     }
     const m = /^\/room\/([A-Za-z0-9_-]{3,12})\/ws$/.exec(url.pathname);
     if (m) {
@@ -117,7 +117,7 @@ export class UnoRoom extends DurableObject {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ pid: null });
-    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.2.0', room: this.publicRoom() });
+    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.2.1', room: this.publicRoom() });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -149,8 +149,8 @@ export class UnoRoom extends DurableObject {
       if (pid !== this.state.hostPid) { this.send(ws, { t: 'error', msg: '只有房主可以开始' }); return; }
       if (this.state.phase !== 'lobby') return;
       this.startGame();
-      this.runBots();
       this.kick();
+      this.ctx.waitUntil(this.runBotsPaced());
       return;
     }
     if (msg.t === 'restart') {
@@ -164,8 +164,8 @@ export class UnoRoom extends DurableObject {
       const s = this.state.seats[idx];
       if (s) { s.online = false; if (this.state.phase === 'playing') s.bot = true; }
       try { ws.serializeAttachment({ pid: null }); } catch (e) {}
-      this.runBots();
       this.kick();
+      this.ctx.waitUntil(this.runBotsPaced());
       return;
     }
     if (msg.t === 'play' || msg.t === 'draw' || msg.t === 'pass') {
@@ -176,8 +176,8 @@ export class UnoRoom extends DurableObject {
       else if (msg.t === 'draw') err = this.actDraw(idx);
       else err = this.actPass(idx);
       if (err) { this.send(ws, { t: 'error', msg: err }); return; }
-      this.runBots();     // ★ 关键：紧接着的 AI 回合当场走完，不再等 alarm（省掉 1~3 秒/回合）
-      this.kick();        // 立刻广播，落盘与闹钟放到后台
+      this.kick();                          // 先把真人这一步立刻广播出去
+      this.ctx.waitUntil(this.runBotsPaced());  // AI 回合按 750ms 节奏一步步走、每步广播
     }
   }
 
@@ -352,18 +352,31 @@ export class UnoRoom extends DurableObject {
     this.ctx.waitUntil(this.schedule());
   }
 
-  // 连续把所有 AI 回合一次走完（直到轮到真人或对局结束）
-  runBots() {
-    const st = this.state;
-    if (!st || st.phase !== 'playing' || !st.game) return;
-    let guard = 0;
-    while (guard++ < 8) {
-      const g = st.game;
-      const cur = st.seats[g.current];
-      if (!cur) break;
-      if (!(cur.bot || !cur.online)) break;   // 轮到真人就停
-      this.botMove(g.current);
-      if (st.phase !== 'playing') break;
+  // AI 回合：不走 alarm（快），但每步间隔 BOT_MS 并单独广播（看得清每张牌）
+  async runBotsPaced() {
+    if (this._botRun) return;              // 已有 AI 节奏在跑
+    this._botRun = true;
+    try {
+      let guard = 0;
+      while (guard++ < 8) {
+        const st = this.state;
+        if (!st || st.phase !== 'playing' || !st.game) break;
+        const g = st.game;
+        const cur = st.seats[g.current];
+        if (!cur) break;
+        if (!(cur.bot || !cur.online)) break;      // 轮到真人就停
+        const seatIdx = g.current;
+        await new Promise((r) => setTimeout(r, BOT_MS));
+        const st2 = this.state;
+        if (!st2 || st2.phase !== 'playing' || !st2.game) break;
+        if (st2.game.current !== seatIdx) break;   // 等待期间轮次变了（重连/退出等）
+        this.botMove(seatIdx);
+        this.broadcast();                          // 每出一张牌就广播一次，客户端逐张渲染
+        this.ctx.waitUntil(this.save());
+        this.ctx.waitUntil(this.schedule());
+      }
+    } finally {
+      this._botRun = false;
     }
   }
 
@@ -390,10 +403,10 @@ export class UnoRoom extends DurableObject {
     if (!cur) return;
     if (cur.bot || !cur.online) this.botMove(g.current);
     else this.autoMove(g.current);
-    this.runBots();
     this.broadcast();
     await this.save();
     await this.schedule();
+    this.ctx.waitUntil(this.runBotsPaced());
   }
 
   broadcast() {
@@ -433,8 +446,8 @@ export class UnoRoom extends DurableObject {
     const seat = this.state.seats[idx];
     seat.online = false;
     if (this.state.phase === 'playing') seat.bot = true;   // 掉线由 AI 托管，随时可重连接管
-    this.runBots();
     this.kick();
+    this.ctx.waitUntil(this.runBotsPaced());
   }
 
   async webSocketError(ws) {

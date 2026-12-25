@@ -1,0 +1,419 @@
+// UNO 联机服务（Cloudflare Workers + Durable Objects）v0.1 脚手架
+// 部署：在 multiplayer 目录执行  npx wrangler login  →  npx wrangler deploy
+// 路由：
+//   GET /health                     → 健康检查（游戏内「测试连接」用）
+//   WS  /room/:code/ws              → 进入房间（每房间一个 Durable Object，经典场 UNO，2~4 人，空位 AI 补齐）
+// 消息协议（JSON，t 为类型）：
+//   客户端 → 服务端：ping | join | ready | start | play | draw | pass | restart | leave
+//   服务端 → 客户端：welcome | pong | state | error
+
+import { DurableObject } from 'cloudflare:workers';
+
+const COLORS = ['red', 'yellow', 'blue', 'green'];
+const BOT_NAMES = ['机器人·阿呆', '机器人·小智', '机器人·铁蛋'];
+const MAX_SEATS = 4;
+const TURN_MS = 45000;   // 人类回合超时
+const BOT_MS = 900;      // AI 思考时间
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'content-type',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (url.pathname === '/health') {
+      return json({ ok: true, service: 'uno-mp', ver: '0.1.0', time: Date.now() }, cors);
+    }
+    const m = /^\/room\/([A-Za-z0-9_-]{3,12})\/ws$/.exec(url.pathname);
+    if (m) {
+      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
+        return json({ ok: false, error: '需要 WebSocket 升级' }, cors, 426);
+      }
+      const code = m[1].toUpperCase();
+      const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+      return stub.fetch(request);
+    }
+    return json({ ok: false, error: 'not found' }, cors, 404);
+  },
+};
+
+function json(obj, headers = {}, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
+  });
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let CID = 0;
+function makeDeck() {
+  const deck = [];
+  const add = (color, type, value) => deck.push({ id: 'c' + (++CID), color, type, value });
+  for (const c of COLORS) {
+    add(c, 'num', 0);
+    for (let n = 1; n <= 9; n++) { add(c, 'num', n); add(c, 'num', n); }
+    for (const t of ['skip', 'reverse', 'draw2']) { add(c, t); add(c, t); }
+  }
+  for (let i = 0; i < 4; i++) { add('wild', 'wild'); add('wild', 'wd4'); }
+  return shuffle(deck);
+}
+
+export class UnoRoom extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.ctx = ctx;
+    this.env = env;
+    this.state = null;
+    ctx.blockConcurrencyWhile(async () => {
+      this.state = (await ctx.storage.get('room')) || null;
+    });
+  }
+
+  newState(code) {
+    return { code, createdAt: Date.now(), phase: 'lobby', hostPid: null, seats: [null, null, null, null], game: null, timerAt: 0, timerKind: null };
+  }
+  async save() { if (this.state) await this.ctx.storage.put('room', this.state); }
+  send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch (e) {} }
+  seatOf(pid) { return this.state ? this.state.seats.findIndex((s) => s && s.pid === pid) : -1; }
+  topCard() { const g = this.state.game; return g.discard[g.discard.length - 1]; }
+  nextIdx(from, dir) { return (from + dir + MAX_SEATS) % MAX_SEATS; }
+
+  canPlay(card, top, color) {
+    if (card.color === 'wild') return true;
+    if (card.color === color) return true;
+    if (card.type === 'num') return top.type === 'num' && top.value === card.value;
+    return card.type === top.type;
+  }
+  drawOne(g) {
+    if (!g.deck.length) {
+      const top = g.discard.pop();
+      g.deck = shuffle(g.discard.slice());
+      g.discard = [top];
+    }
+    return g.deck.pop() || null;
+  }
+  bestColor(hand) {
+    const cnt = { red: 0, yellow: 0, blue: 0, green: 0 };
+    hand.forEach((c) => { if (cnt[c.color] !== undefined) cnt[c.color]++; });
+    return COLORS.slice().sort((a, b) => cnt[b] - cnt[a])[0] || 'red';
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const m = /\/room\/([A-Za-z0-9_-]{3,12})\/ws/.exec(url.pathname);
+    const code = (m ? m[1] : 'ROOM').toUpperCase();
+    if (!this.state) { this.state = this.newState(code); await this.save(); }
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ pid: null });
+    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.1.0', room: this.publicRoom() });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  publicRoom() {
+    const st = this.state;
+    if (!st) return null;
+    return { code: st.code, phase: st.phase, seats: st.seats.filter(Boolean).length };
+  }
+
+  async webSocketMessage(ws, message) {
+    let msg = null;
+    try { msg = JSON.parse(typeof message === 'string' ? message : new TextDecoder().decode(message)); } catch (e) { return; }
+    if (!msg || typeof msg.t !== 'string') return;
+    if (msg.t === 'ping') { this.send(ws, { t: 'pong', ts: msg.ts || 0, now: Date.now() }); return; }
+    if (!this.state) return;
+    const att = ws.deserializeAttachment() || {};
+    const pid = att.pid;
+
+    if (msg.t === 'join') { await this.onJoin(ws, msg); return; }
+    if (!pid) { this.send(ws, { t: 'error', msg: '请先加入房间' }); return; }
+    const idx = this.seatOf(pid);
+    if (idx < 0) { this.send(ws, { t: 'error', msg: '不在房间里' }); return; }
+
+    if (msg.t === 'ready') {
+      if (this.state.phase === 'lobby') { this.state.seats[idx].ready = !!msg.ready; await this.save(); this.broadcast(); }
+      return;
+    }
+    if (msg.t === 'start') {
+      if (pid !== this.state.hostPid) { this.send(ws, { t: 'error', msg: '只有房主可以开始' }); return; }
+      if (this.state.phase !== 'lobby') return;
+      this.startGame();
+      await this.save(); this.broadcast(); await this.schedule();
+      return;
+    }
+    if (msg.t === 'restart') {
+      if (pid !== this.state.hostPid || this.state.phase !== 'over') return;
+      this.state.phase = 'lobby'; this.state.game = null; this.state.timerAt = 0; this.state.timerKind = null;
+      this.state.seats.forEach((s) => { if (s) { s.ready = !!s.bot; } });
+      await this.save(); this.broadcast();
+      return;
+    }
+    if (msg.t === 'leave') {
+      const s = this.state.seats[idx];
+      if (s) { s.online = false; if (this.state.phase === 'playing') s.bot = true; }
+      try { ws.serializeAttachment({ pid: null }); } catch (e) {}
+      await this.save(); this.broadcast(); await this.schedule();
+      return;
+    }
+    if (msg.t === 'play' || msg.t === 'draw' || msg.t === 'pass') {
+      if (this.state.phase !== 'playing' || !this.state.game) return;
+      if (this.state.game.current !== idx) { this.send(ws, { t: 'error', msg: '还没轮到你' }); return; }
+      let err = null;
+      if (msg.t === 'play') err = this.actPlay(idx, String(msg.cid || ''), msg.color);
+      else if (msg.t === 'draw') err = this.actDraw(idx);
+      else err = this.actPass(idx);
+      if (err) { this.send(ws, { t: 'error', msg: err }); return; }
+      await this.save(); this.broadcast(); await this.schedule();
+    }
+  }
+
+  async onJoin(ws, msg) {
+    const st = this.state;
+    const pid = String(msg.pid || '').slice(0, 40) || ('p' + Math.random().toString(36).slice(2, 10));
+    let idx = st.seats.findIndex((s) => s && s.pid === pid);
+    if (idx < 0) {
+      if (st.phase === 'playing') { this.send(ws, { t: 'error', msg: '对局进行中，暂时不能加入' }); return; }
+      idx = st.seats.findIndex((s) => !s);
+      if (idx < 0) { this.send(ws, { t: 'error', msg: '房间已满（最多 4 人）' }); return; }
+      st.seats[idx] = {
+        pid, seat: idx,
+        name: String(msg.name || '牌友').slice(0, 12),
+        avatar: String(msg.avatar || '').slice(0, 300),
+        skin: String(msg.skin || 'classic').slice(0, 20),
+        frame: String(msg.frame || '').slice(0, 20),
+        title: String(msg.title || '').slice(0, 20),
+        ready: false, online: true, bot: false,
+      };
+      if (!st.hostPid) st.hostPid = pid;
+    } else {
+      const seat = st.seats[idx];
+      seat.online = true; seat.bot = false;
+      if (msg.name) seat.name = String(msg.name).slice(0, 12);
+      if (msg.avatar) seat.avatar = String(msg.avatar).slice(0, 300);
+      if (msg.skin) seat.skin = String(msg.skin).slice(0, 20);
+      if (msg.frame !== undefined) seat.frame = String(msg.frame || '').slice(0, 20);
+      if (msg.title !== undefined) seat.title = String(msg.title || '').slice(0, 20);
+      for (const other of this.ctx.getWebSockets()) {
+        if (other === ws) continue;
+        const a = other.deserializeAttachment() || {};
+        if (a.pid === pid) { try { other.close(4001, 'replaced'); } catch (e) {} }
+      }
+    }
+    ws.serializeAttachment({ pid });
+    await this.save();
+    this.broadcast();
+  }
+
+  startGame() {
+    const st = this.state;
+    const names = shuffle(BOT_NAMES.slice());
+    st.seats.forEach((s, i) => {
+      if (!s) {
+        st.seats[i] = { pid: 'bot_' + i, seat: i, name: names.pop() || ('机器人' + i), avatar: '', skin: 'classic', frame: '', title: '', ready: true, online: true, bot: true };
+      } else { s.bot = (s.pid || '').indexOf('bot_') === 0; s.ready = true; }
+    });
+    const deck = makeDeck();
+    const hands = st.seats.map(() => []);
+    for (let k = 0; k < 7; k++) for (let i = 0; i < MAX_SEATS; i++) hands[i].push(deck.pop());
+    let top;
+    do { top = deck.pop(); } while (top.type !== 'num');
+    const hostIdx = Math.max(0, st.seats.findIndex((s) => s && s.pid === st.hostPid));
+    st.game = { deck, hands, discard: [top], color: top.color, current: hostIdx, dir: 1, drawnCardId: null, winner: null, startedAt: Date.now() };
+    st.phase = 'playing';
+    st.timerAt = 0; st.timerKind = null;
+  }
+
+  actPlay(seatIdx, cid, color) {
+    const st = this.state, g = st.game;
+    if (!g || st.phase !== 'playing') return '对局未开始';
+    if (g.current !== seatIdx) return '还没轮到你';
+    const hand = g.hands[seatIdx];
+    const ci = hand.findIndex((c) => c.id === cid);
+    if (ci < 0) return '手牌里没有这张牌';
+    const card = hand[ci], top = this.topCard();
+    if (!this.canPlay(card, top, g.color)) return '这张牌不符合出牌规则';
+    let chosen = null;
+    if (card.color === 'wild') {
+      if (!COLORS.includes(color)) return '万能牌需要先选颜色';
+      chosen = color;
+    }
+    hand.splice(ci, 1);
+    g.discard.push(card);
+    g.color = chosen || card.color;
+    g.drawnCardId = null;
+    if (hand.length === 0) {
+      g.winner = seatIdx; st.phase = 'over'; st.timerAt = 0; st.timerKind = null;
+      return null;
+    }
+    let next = this.nextIdx(seatIdx, g.dir);
+    if (card.type === 'reverse') { g.dir *= -1; next = this.nextIdx(seatIdx, g.dir); }
+    else if (card.type === 'skip') { next = this.nextIdx(next, g.dir); }
+    else if (card.type === 'draw2' || card.type === 'wd4') {
+      const n = card.type === 'draw2' ? 2 : 4;
+      const victim = g.hands[next];
+      for (let k = 0; k < n; k++) { const c = this.drawOne(g); if (c) victim.push(c); }
+      next = this.nextIdx(next, g.dir);
+    }
+    g.current = next;
+    return null;
+  }
+
+  actDraw(seatIdx) {
+    const st = this.state, g = st.game;
+    if (!g || st.phase !== 'playing') return '对局未开始';
+    if (g.current !== seatIdx) return '还没轮到你';
+    if (g.drawnCardId) return '本回合已经摸过牌了';
+    const card = this.drawOne(g);
+    if (!card) { g.current = this.nextIdx(seatIdx, g.dir); return null; }
+    g.hands[seatIdx].push(card);
+    const top = this.topCard();
+    if (this.canPlay(card, top, g.color)) {
+      g.drawnCardId = card.id;   // 摸到能出的牌：可以出，也可以点「过」
+    } else {
+      g.current = this.nextIdx(seatIdx, g.dir);   // 摸到出不了：自动过
+    }
+    return null;
+  }
+
+  actPass(seatIdx) {
+    const st = this.state, g = st.game;
+    if (!g || st.phase !== 'playing') return '对局未开始';
+    if (g.current !== seatIdx) return '还没轮到你';
+    if (!g.drawnCardId) return '还没摸牌，不能过';
+    g.drawnCardId = null;
+    g.current = this.nextIdx(seatIdx, g.dir);
+    return null;
+  }
+
+  botMove(seatIdx) {
+    const st = this.state, g = st.game;
+    if (!g || st.phase !== 'playing' || g.current !== seatIdx) return;
+    const hand = g.hands[seatIdx], top = this.topCard();
+    const playable = hand.filter((c) => this.canPlay(c, top, g.color));
+    if (playable.length) {
+      playable.sort((a, b) => (a.color === 'wild' ? 1 : 0) - (b.color === 'wild' ? 1 : 0));
+      const card = playable[0];
+      const color = card.color === 'wild' ? this.bestColor(hand) : undefined;
+      if (!this.actPlay(seatIdx, card.id, color)) return;
+    }
+    const c = this.drawOne(g);
+    if (c) {
+      hand.push(c);
+      if (this.canPlay(c, top, g.color)) {
+        const color = c.color === 'wild' ? this.bestColor(hand) : undefined;
+        if (!this.actPlay(seatIdx, c.id, color)) return;
+      }
+    }
+    g.current = this.nextIdx(seatIdx, g.dir);
+    g.drawnCardId = null;
+  }
+
+  autoMove(seatIdx) {
+    const st = this.state, g = st.game;
+    if (!g || st.phase !== 'playing' || g.current !== seatIdx) return;
+    const hand = g.hands[seatIdx], top = this.topCard();
+    const playable = hand.filter((c) => this.canPlay(c, top, g.color));
+    if (playable.length) {
+      const card = playable[0];
+      const color = card.color === 'wild' ? this.bestColor(hand) : undefined;
+      if (!this.actPlay(seatIdx, card.id, color)) return;
+      return;
+    }
+    const c = this.drawOne(g);
+    if (c) {
+      hand.push(c);
+      if (this.canPlay(c, top, g.color)) {
+        const color = c.color === 'wild' ? this.bestColor(hand) : undefined;
+        if (!this.actPlay(seatIdx, c.id, color)) return;
+      }
+    }
+    g.current = this.nextIdx(seatIdx, g.dir);
+    g.drawnCardId = null;
+  }
+
+  async schedule() {
+    const st = this.state;
+    if (!st || st.phase !== 'playing' || !st.game) {
+      if (st) { st.timerAt = 0; st.timerKind = null; await this.save(); }
+      return;
+    }
+    const g = st.game;
+    const cur = st.seats[g.current];
+    const isBot = !cur || cur.bot || !cur.online;
+    const at = Date.now() + (isBot ? BOT_MS : TURN_MS);
+    st.timerAt = at; st.timerKind = isBot ? 'bot' : 'timeout';
+    await this.save();
+    await this.ctx.storage.setAlarm(at);
+  }
+
+  async alarm() {
+    const st = this.state;
+    if (!st || st.phase !== 'playing' || !st.game) return;
+    if (st.timerAt && Date.now() + 50 < st.timerAt) return;   // 旧闹钟
+    const g = st.game;
+    const cur = st.seats[g.current];
+    if (!cur) return;
+    if (cur.bot || !cur.online) this.botMove(g.current);
+    else this.autoMove(g.current);
+    await this.save();
+    this.broadcast();
+    await this.schedule();
+  }
+
+  broadcast() {
+    if (!this.state) return;
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() || {};
+      const seatIdx = a.pid ? this.seatOf(a.pid) : -1;
+      this.send(ws, this.viewFor(seatIdx));
+    }
+  }
+
+  viewFor(seatIdx) {
+    const st = this.state, g = st.game;
+    return {
+      t: 'state',
+      room: { code: st.code, phase: st.phase, host: st.hostPid },
+      you: seatIdx,
+      seats: st.seats.map((s, i) => s ? {
+        name: s.name, avatar: s.avatar, skin: s.skin, frame: s.frame, title: s.title,
+        ready: !!s.ready, online: !!s.online, bot: !!s.bot, host: s.pid === st.hostPid,
+        count: g ? g.hands[i].length : 0,
+      } : null),
+      game: g ? {
+        color: g.color, current: g.current, dir: g.dir, top: g.discard[g.discard.length - 1],
+        deckCount: g.deck.length, discardCount: g.discard.length,
+        hand: seatIdx >= 0 ? g.hands[seatIdx] : [],
+        drawnCardId: g.drawnCardId, winner: g.winner,
+      } : null,
+    };
+  }
+
+  async webSocketClose(ws) {
+    const att = ws.deserializeAttachment() || {};
+    if (!att.pid || !this.state) return;
+    const idx = this.seatOf(att.pid);
+    if (idx < 0) return;
+    const seat = this.state.seats[idx];
+    seat.online = false;
+    if (this.state.phase === 'playing') seat.bot = true;   // 掉线由 AI 托管，随时可重连接管
+    await this.save();
+    this.broadcast();
+    await this.schedule();
+  }
+
+  async webSocketError(ws) {
+    try { await this.webSocketClose(ws); } catch (e) {}
+  }
+}

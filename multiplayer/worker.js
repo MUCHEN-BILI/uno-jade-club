@@ -142,28 +142,30 @@ export class UnoRoom extends DurableObject {
     if (idx < 0) { this.send(ws, { t: 'error', msg: '不在房间里' }); return; }
 
     if (msg.t === 'ready') {
-      if (this.state.phase === 'lobby') { this.state.seats[idx].ready = !!msg.ready; await this.save(); this.broadcast(); }
+      if (this.state.phase === 'lobby') { this.state.seats[idx].ready = !!msg.ready; this.kick(); }
       return;
     }
     if (msg.t === 'start') {
       if (pid !== this.state.hostPid) { this.send(ws, { t: 'error', msg: '只有房主可以开始' }); return; }
       if (this.state.phase !== 'lobby') return;
       this.startGame();
-      await this.save(); this.broadcast(); await this.schedule();
+      this.runBots();
+      this.kick();
       return;
     }
     if (msg.t === 'restart') {
       if (pid !== this.state.hostPid || this.state.phase !== 'over') return;
       this.state.phase = 'lobby'; this.state.game = null; this.state.timerAt = 0; this.state.timerKind = null;
       this.state.seats.forEach((s) => { if (s) { s.ready = !!s.bot; } });
-      await this.save(); this.broadcast();
+      this.kick();
       return;
     }
     if (msg.t === 'leave') {
       const s = this.state.seats[idx];
       if (s) { s.online = false; if (this.state.phase === 'playing') s.bot = true; }
       try { ws.serializeAttachment({ pid: null }); } catch (e) {}
-      await this.save(); this.broadcast(); await this.schedule();
+      this.runBots();
+      this.kick();
       return;
     }
     if (msg.t === 'play' || msg.t === 'draw' || msg.t === 'pass') {
@@ -174,7 +176,8 @@ export class UnoRoom extends DurableObject {
       else if (msg.t === 'draw') err = this.actDraw(idx);
       else err = this.actPass(idx);
       if (err) { this.send(ws, { t: 'error', msg: err }); return; }
-      await this.save(); this.broadcast(); await this.schedule();
+      this.runBots();     // ★ 关键：紧接着的 AI 回合当场走完，不再等 alarm（省掉 1~3 秒/回合）
+      this.kick();        // 立刻广播，落盘与闹钟放到后台
     }
   }
 
@@ -211,8 +214,8 @@ export class UnoRoom extends DurableObject {
       }
     }
     ws.serializeAttachment({ pid });
-    await this.save();
     this.broadcast();
+    this.ctx.waitUntil(this.save());
   }
 
   startGame() {
@@ -342,10 +345,32 @@ export class UnoRoom extends DurableObject {
     g.drawnCardId = null;
   }
 
+  // 立刻广播 + 后台落盘 + 后台重设闹钟（不阻塞当前消息）
+  kick() {
+    this.broadcast();
+    this.ctx.waitUntil(this.save());
+    this.ctx.waitUntil(this.schedule());
+  }
+
+  // 连续把所有 AI 回合一次走完（直到轮到真人或对局结束）
+  runBots() {
+    const st = this.state;
+    if (!st || st.phase !== 'playing' || !st.game) return;
+    let guard = 0;
+    while (guard++ < 8) {
+      const g = st.game;
+      const cur = st.seats[g.current];
+      if (!cur) break;
+      if (!(cur.bot || !cur.online)) break;   // 轮到真人就停
+      this.botMove(g.current);
+      if (st.phase !== 'playing') break;
+    }
+  }
+
   async schedule() {
     const st = this.state;
     if (!st || st.phase !== 'playing' || !st.game) {
-      if (st) { st.timerAt = 0; st.timerKind = null; await this.save(); }
+      if (st) { st.timerAt = 0; st.timerKind = null; }
       return;
     }
     const g = st.game;
@@ -353,7 +378,6 @@ export class UnoRoom extends DurableObject {
     const isBot = !cur || cur.bot || !cur.online;
     const at = Date.now() + (isBot ? BOT_MS : TURN_MS);
     st.timerAt = at; st.timerKind = isBot ? 'bot' : 'timeout';
-    await this.save();
     await this.ctx.storage.setAlarm(at);
   }
 
@@ -366,8 +390,9 @@ export class UnoRoom extends DurableObject {
     if (!cur) return;
     if (cur.bot || !cur.online) this.botMove(g.current);
     else this.autoMove(g.current);
-    await this.save();
+    this.runBots();
     this.broadcast();
+    await this.save();
     await this.schedule();
   }
 
@@ -408,9 +433,8 @@ export class UnoRoom extends DurableObject {
     const seat = this.state.seats[idx];
     seat.online = false;
     if (this.state.phase === 'playing') seat.bot = true;   // 掉线由 AI 托管，随时可重连接管
-    await this.save();
-    this.broadcast();
-    await this.schedule();
+    this.runBots();
+    this.kick();
   }
 
   async webSocketError(ws) {

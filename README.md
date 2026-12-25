@@ -43,10 +43,15 @@ assets/             封面与图标
 Toy 平台要求：**入口 HTML 解压后 < 1MB**，整包 < 50MB。
 
 ```bash
-zip -9 -r uno-toy.zip index.html audio
+node tools/pack.mjs      # 输出 release/uno-toy.zip（只含 index.html + audio/）
 ```
 
-（`docs/`、`multiplayer/`、`assets/` 不需要打进包。）
+（`docs/`、`multiplayer/`、`assets/`、`tools/` 不需要打进包。）
+
+## 工具
+
+- `tools/pack.mjs` — 打包上传包
+- `tools/patches/` — 历史补丁脚本（幂等，已应用到 `index.html`，仅供追溯）
 
 ## 联机服务
 

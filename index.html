@@ -2738,6 +2738,7 @@ window.__ERRLOG=[];
         '皮肤: '+((sv.equipped&&sv.equipped.skin)||'classic')+' | 头像框: '+((sv.equipped&&sv.equipped.frame)||'-')+' | 称号: '+((sv.equipped&&sv.equipped.title)||'-'),
         '对局: 模式='+(typeof gameMode!=='undefined'?gameMode:'-')+' phase='+(typeof phase!=='undefined'?phase:'-')+' busy='+(typeof busy!=='undefined'?busy:'-'),
         '联机: '+(typeof ONLINE!=='undefined'&&ONLINE.on?('on '+(ONLINE.inGame?'inGame':'lobby')):'off'),
+        '音效: SFX_ON='+(typeof SFX_ON!=='undefined'?SFX_ON:'?')+' 真实音效='+(typeof REAL_SFX_ON!=='undefined'?REAL_SFX_ON:'?')+' 已解码='+(typeof RealSfx!=='undefined'?Object.keys(RealSfx.buffers).length:'?')+' 失败='+(typeof RealSfx!=='undefined'?Object.keys(RealSfx.failed||{}).length:'?')+' audioCtx='+(typeof audioCtx!=='undefined'&&audioCtx?audioCtx.state:'none'),
         '存档: UO='+sv.beans+' 胜/负='+sv.wins+'/'+sv.losses+' 皮肤='+(((sv.owned&&sv.owned.skins)||[]).length),
         '最近错误('+errs.length+'):'+(errs.length?'\n  '+errs.join('\n  '):' 无')
       ];
@@ -2766,19 +2767,24 @@ const REAL_SFX_ON_KEY='uno_real_sfx';
 let REAL_SFX_ON=true;
 try{const raw=localStorage.getItem(REAL_SFX_ON_KEY);if(raw!==null)REAL_SFX_ON=(raw==='1');}catch(e){}
 const RealSfx={
-  buffers:{}, idx:{}, pending:{},
-  fetchBuf(type,take,cb){
+  buffers:{}, idx:{}, pending:{}, failed:{},
+  fetchBuf(type,take,cb,onErr){
     const key=type+'-'+take;
-    const list=REAL_SFX[type];if(!list||!list[take])return;
+    const list=REAL_SFX[type];if(!list||!list[take]){if(onErr)try{onErr();}catch(e){}return;}
     if(this.buffers[key]){cb(this.buffers[key]);return;}
-    if(this.pending[key]){this.pending[key].push(cb);return;}
-    this.pending[key]=[cb];
+    if(this.failed[key]){if(onErr)try{onErr();}catch(e){}return;}
+    const item={cb:cb,err:onErr};
+    if(this.pending[key]){this.pending[key].push(item);return;}
+    this.pending[key]=[item];
     const url=SFX_BASE+list[take]+'.ogg';
-    const done=(b)=>{this.buffers[key]=b;const q=this.pending[key]||[];delete this.pending[key];q.forEach(f=>f(b));};
+    const done=(b)=>{this.buffers[key]=b;const q=this.pending[key]||[];delete this.pending[key];q.forEach(x=>{try{x.cb(b);}catch(e){}});};
+    const fail=()=>{this.failed[key]=1;const q=this.pending[key]||[];delete this.pending[key];
+      q.forEach(x=>{try{x.err&&x.err();}catch(e){}});
+      setTimeout(()=>{try{delete this.failed[key];}catch(e){}},30000);};   // 30s 后允许重试
     try{
       fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();})
-        .then(ab=>_ac().decodeAudioData(ab)).then(done).catch(()=>{delete this.pending[key];});
-    }catch(e){delete this.pending[key];}
+        .then(ab=>_ac().decodeAudioData(ab)).then(done).catch(fail);
+    }catch(e){fail();}
   },
   play(type,opt={}){
     try{
@@ -2787,13 +2793,14 @@ const RealSfx={
       const ctx=_ac(),bus=_sfxBus();if(!ctx||!bus)return false;
       const k=(this.idx[type]||0);this.idx[type]=k+1;
       const take=k%list.length;
+      const fail=()=>{if(opt.fallback){try{opt.fallback();}catch(e){}}};
       const dec=(b)=>{try{
         const src=ctx.createBufferSource();src.buffer=b;
         const g=ctx.createGain();g.gain.value=(opt.gain==null?1:opt.gain);
         if(opt.rate)src.playbackRate.value=opt.rate;
         src.connect(g);g.connect(bus);src.start();
-      }catch(e){}};
-      this.fetchBuf(type,take,dec);
+      }catch(e){fail();}};
+      this.fetchBuf(type,take,dec,fail);
       return true;
     }catch(e){return false;}
   },
@@ -3101,7 +3108,8 @@ const SND={
       if(m==='end'&&a[0]===false)c='toss';
       // 按动作分音量：出牌/摸牌偏响，削一点；点击类更轻
       const GAIN={play:0.68,draw:0.55,deal:0.6,select:0.5,flip:0.6,shuffle:0.7,pass:0.6,reject:0.6,collect:0.6,toss:0.6,score:0.7,pack:0.7,skill:0.6};
-      const played=RealSfx.play(c,{gain:(GAIN[c]==null?0.7:GAIN[c])});
+      const fallback=()=>{try{orig&&orig.apply(SND,a);}catch(e){}};
+      const played=RealSfx.play(c,{gain:(GAIN[c]==null?0.7:GAIN[c]),fallback:fallback});
       /*__DRAWA__volume__END*/
       if(played){
         if(m==='skill'||m==='gacha'||m==='catchHit'||m==='uno'||m==='unlock'||m==='end'){
@@ -3109,7 +3117,7 @@ const SND={
         }
         return;
       }
-      try{orig&&orig.apply(SND,a);}catch(e){}
+      fallback();
     };
   });
 })();
@@ -6616,7 +6624,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2160';
+window.__BUILD__='2026-12-26.2210';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

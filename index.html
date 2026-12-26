@@ -2893,26 +2893,38 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   border:0!important;background:none!important;box-shadow:none!important}
 .card.skin-clock:not(.back) .oval span{font-size:30px!important}
 
-/* B8.3 段位最高奖励皮肤：巅峰牌佬（鎏金双翼星核） */
-.card.skin-rankapex:not(.back){border:0;border-radius:13px;background:linear-gradient(155deg,#3a2408 0%,#120c06 48%,#2a1230 100%);
-  box-shadow:0 7px 18px rgba(0,0,0,.65),0 0 20px rgba(255,190,80,.65),0 0 42px rgba(255,122,217,.28);animation:clockAura 2.8s ease-in-out infinite}
-.card.skin-rankapex:not(.back) .face{inset:0;border:2px solid #ffe9a8;border-radius:13px;
-  background:radial-gradient(ellipse at 50% 45%,rgba(255,220,130,.28),transparent 66%),linear-gradient(155deg,rgba(255,200,90,.16),rgba(20,10,4,.35));
-  box-shadow:inset 0 0 0 2px rgba(201,150,63,.55),inset 0 0 22px rgba(255,180,60,.28);overflow:hidden}
-.card.skin-rankapex:not(.back) .face::before{content:"";position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;
-  background:linear-gradient(135deg,transparent 44%,rgba(255,233,168,.42) 50%,transparent 56%),linear-gradient(45deg,transparent 44%,rgba(255,122,217,.32) 50%,transparent 56%);
-  border-radius:50%;border:1px dashed rgba(255,233,168,.45);animation:rankapexSpin 12s linear infinite;pointer-events:none}
-@keyframes rankapexSpin{to{transform:rotate(360deg)}}
-.card.skin-rankapex:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
-  background:linear-gradient(115deg,transparent 36%,rgba(255,246,214,.34) 50%,transparent 64%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
-.card.skin-rankapex:not(.back) .oval{width:58px;height:58px;border-radius:50%;
-  background:radial-gradient(circle at 38% 30%,#fff8e0,#ffd166 52%,#b8742a 100%);border:2px solid #fff3cf;
-  box-shadow:0 0 0 2px rgba(201,150,63,.8),0 0 16px rgba(255,200,90,.8),inset 0 2px 5px rgba(90,50,10,.4);transform:rotate(0deg);z-index:3}
-.card.skin-rankapex:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-style:normal;font-size:24px;font-weight:900;
-  color:#5a2408;text-shadow:0 1px 0 #fff8e0;transform:none;margin:0}
-.card.skin-rankapex.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0)}
-.card.skin-rankapex.wild:not(.back) .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6);font-size:20px}
-.card.skin-rankapex:not(.back) .corner{color:#fff3cf;background:rgba(60,24,8,.75);border:1px solid #ffe9a8;border-radius:5px;padding:1px 4px;font-size:15px;text-shadow:0 1px 0 #2a1004;z-index:7}
+/* B8.3 段位最高奖励皮肤：巅峰牌佬（王冠 · 双翼 · 八芒星核 · 四色宝石盾 · 鎏金花丝） */
+.card.skin-rankapex:not(.back){border:0;border-radius:13px;
+  background:linear-gradient(155deg,#3b1c4e 0%,#12091d 52%,#220e30 100%);
+  box-shadow:0 8px 20px rgba(0,0,0,.7),0 0 22px rgba(255,190,80,.7),0 0 46px rgba(180,80,220,.32);
+  animation:clockAura 2.8s ease-in-out infinite}
+.card.skin-rankapex.red:not(.back){--apexGlow:rgba(240,48,68,.96);--apexEdge:#ff7a86}
+.card.skin-rankapex.yellow:not(.back){--apexGlow:rgba(255,192,28,.96);--apexEdge:#ffe07a}
+.card.skin-rankapex.blue:not(.back){--apexGlow:rgba(46,132,250,.96);--apexEdge:#86c0ff}
+.card.skin-rankapex.green:not(.back){--apexGlow:rgba(26,204,116,.96);--apexEdge:#7ef0b8}
+.card.skin-rankapex.wild:not(.back){--apexGlow:rgba(255,206,110,.96);--apexEdge:#ffe9a8}
+.card.skin-rankapex:not(.back) .face{inset:0;border:0;border-radius:13px;overflow:hidden;
+  background:url(assets/skins/rankapex-card.webp) center/100% 100% no-repeat}
+.card.skin-rankapex:not(.back) .face::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:linear-gradient(115deg,transparent 34%,rgba(255,246,214,.38) 50%,transparent 66%);
+  background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+.card.skin-rankapex:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 50% 49%,var(--apexGlow,rgba(255,200,90,.9)) 0%,transparent 26%);opacity:.78}
+.card.skin-rankapex:not(.back) .oval{width:46px;height:46px;border-radius:0;transform:none;background:none;
+  border:0!important;box-shadow:none;z-index:5}
+.card.skin-rankapex:not(.back) .oval::before{display:none}
+.card.skin-rankapex:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-style:normal;
+  font-size:35px;font-weight:900;letter-spacing:-1px;transform:none;margin:0;line-height:1;
+  color:#fffdf4;-webkit-text-stroke:1.1px #461c06;
+  text-shadow:0 2px 0 rgba(42,14,4,.9),0 0 8px rgba(255,220,130,.65)}
+.card.skin-rankapex:not(.back) .oval .sym{font-size:23px;letter-spacing:0;text-align:center;line-height:1.05}
+.card.skin-rankapex.wild:not(.back) .oval span{font-size:23px;color:#fffdf4;-webkit-text-stroke:1px #461c06;
+  text-shadow:0 2px 0 rgba(42,14,4,.9),0 0 6px rgba(255,209,102,.9)}
+.card.skin-rankapex:not(.back) .corner{font-size:12px;color:#fff6d6;background:rgba(84,26,32,.88);
+  border:1.4px solid var(--apexEdge,#ffe9a8);border-radius:5px;padding:1px 3px;
+  text-shadow:0 1px 0 #3a1206;z-index:7}
+.card.skin-rankapex:not(.back) .corner.tl{top:31px;left:10px}
+.card.skin-rankapex:not(.back) .corner.br{bottom:46px;right:10px;transform:rotate(180deg)}
 
 /* ================= B6.7 限定池整屏舞台（大图铺满 + 右下单抽/十连） ================= */
 .sc-main.pool-mode{padding:0!important;overflow:hidden}
@@ -3246,7 +3258,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2715</span>
+          <span class="hc-desc">v2026-12-26.2716</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3280,6 +3292,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2716 · 巅峰卡套重制</div><div class="log-txt">段位最高奖励卡套「巅峰牌佬」重绘：王冠、三层金羽双翼、八芒星核、鎏金雕花边框与 APEX 缎带，中央改为按红/黄/蓝/绿牌色变色的宝石盾，去掉旧版圆盘造型。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2715 · 联机规则与段位奖励</div><div class="log-txt">匹配凑齐 2 人后缓冲 10 秒收人（满 4 人立即开局）；联机改用经典 UNO 网游规则（常驻喊 UNO / 抓漏按钮，打最后一张前必须先喊，AI 70% 抓漏），首次进入弹出规则差异提示；新增段位奖励（各档首次达成 UO，巅峰牌佬赠限定卡套「巅峰牌佬」）；段位入口更醒目，手机横屏适配修复。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2714 · 真人对局匹配</div><div class="log-txt">随机匹配改为至少 2 位真人开局，新增专属匹配等待界面（已等待秒数、排队人数、5 分钟上限、取消匹配）；不再单人自动开 AI 局，并取消每日 20 局额度限制。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2713 · 段位徽章进阶</div><div class="log-txt">7 档段位徽章改为逐级叠加造型：翼片由单层增至三层上扬光翼，宝石由圆珠进阶为切面钻与星核，并依次解锁冠饰、护角、冰晶格、光环与星芒，升段层次更鲜明。</div></div>
@@ -4246,7 +4259,7 @@ const SKINS={
   hourglass:{name:'流沙时计',rar:'legend',price:0,pool:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢（神话池传说皮肤）'},
   astrolabe:{name:'星轨怀表',rar:'legend',price:0,pool:1,desc:'深蓝表盘星轨交错，指针指向银河（神话池传说皮肤）'},
   clock:{name:'黄铜大本钟',rar:'mythic',price:0,pool:1,desc:'神话限定 · 数字牌是钟面，时针指向当前数字；全服唯一编号'},
-  rankapex:{name:'巅峰牌佬',rar:'mythic',price:0,rank:1,desc:'排位最高荣誉 · 达到「巅峰牌佬」自动解锁，鎏金双翼星核卡套'}
+  rankapex:{name:'巅峰牌佬',rar:'mythic',price:0,rank:1,desc:'排位最高荣誉 · 达到「巅峰牌佬」自动解锁，王冠双翼八芒星核 · 四色宝石盾'}
 };
 const FRAMES={
   ivory:{name:'象牙细框',rar:'common',price:200,color:'#f7ecd2',desc:'素白细框，四角金钉'},
@@ -9473,7 +9486,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2715';
+window.__BUILD__='2026-12-26.2716';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

@@ -19,7 +19,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
 const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
@@ -409,10 +409,23 @@ export class UnoRoom extends DurableObject {
     return true;
   }
 
+  // AI 轮到自己出最后一张牌时，若之前故意忘喊 UNO 且玩家没抓漏，自动补喊，避免 actPlay 拒绝出牌导致对局卡死
+  ensureUnoShout(seatIdx) {
+    const st = this.state, g = st && st.game;
+    if (!g || st.phase !== 'playing') return false;
+    if (g.unoPending !== seatIdx || g.unoCalled[seatIdx] || g.hands[seatIdx].length !== 1) return false;
+    g.unoCalled[seatIdx] = true;
+    g.unoPending = -1;
+    g.unoBotCatchAt = 0;
+    g.last = { seq: ++g.seq, by: seatIdx, act: 'uno', n: 0 };
+    return true;
+  }
+
   // AI 一步：能出就出一张（'played'）；不能出就只摸一张（'drew'，摸到能出的记 drawnCardId，等 BOT_DRAW_WAIT 后再出）
   botStep(seatIdx) {
     const st = this.state, g = st.game;
     if (!g || st.phase !== 'playing' || g.current !== seatIdx) return null;
+    this.ensureUnoShout(seatIdx);
     const hand = g.hands[seatIdx], top = this.topCard();
     const playable = hand.filter((c) => this.canPlay(c, top, g.color));
     if (playable.length) {
@@ -441,6 +454,7 @@ export class UnoRoom extends DurableObject {
   autoMove(seatIdx) {
     const st = this.state, g = st.game;
     if (!g || st.phase !== 'playing' || g.current !== seatIdx) return;
+    this.ensureUnoShout(seatIdx);
     const hand = g.hands[seatIdx], top = this.topCard();
     const playable = hand.filter((c) => this.canPlay(c, top, g.color));
     if (playable.length) {

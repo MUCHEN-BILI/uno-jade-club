@@ -3101,7 +3101,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <button id="unoCallBtn">📢 喊 UNO!</button>
   <div id="hammer" title="拖我砸向忘喊UNO的对手">🔨</div>
   <div class="stack-chips" id="stackChips">
-    <div class="stack-chip bomb" id="myBombChip">💣 炸弹状态 · 手牌已满 28 张</div>
+    <div class="stack-chip bomb" id="myBombChip">⚠️ 手牌危险 · 满 28 张爆仓扣命</div>
     <div class="stack-chip potato" id="myPotatoChip">🔥 山芋在你手里</div>
   </div>
   <!--__B3__chips__END-->
@@ -3258,7 +3258,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2716</span>
+          <span class="hc-desc">v2026-12-26.2717</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3292,6 +3292,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2717 · 四模式玩法逻辑修复</div><div class="log-txt">修复联机 AI 忘喊 UNO 导致对局卡死、+2/+4 叠加类型未升级、本地 AI 摸牌后偷出旧牌、UNO 锤子窗口被覆盖、星语绝境 AI 凭空弃牌、叠叠叠 28 张爆仓不扣命；清理已取消的联机每日额度残留。Worker 0.6.1。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2716 · 巅峰卡套重制</div><div class="log-txt">段位最高奖励卡套「巅峰牌佬」重绘：王冠、三层金羽双翼、八芒星核、鎏金雕花边框与 APEX 缎带，中央改为按红/黄/蓝/绿牌色变色的宝石盾，去掉旧版圆盘造型。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2715 · 联机规则与段位奖励</div><div class="log-txt">匹配凑齐 2 人后缓冲 10 秒收人（满 4 人立即开局）；联机改用经典 UNO 网游规则（常驻喊 UNO / 抓漏按钮，打最后一张前必须先喊，AI 70% 抓漏），首次进入弹出规则差异提示；新增段位奖励（各档首次达成 UO，巅峰牌佬赠限定卡套「巅峰牌佬」）；段位入口更醒目，手机横屏适配修复。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2714 · 真人对局匹配</div><div class="log-txt">随机匹配改为至少 2 位真人开局，新增专属匹配等待界面（已等待秒数、排队人数、5 分钟上限、取消匹配）；不再单人自动开 AI 局，并取消每日 20 局额度限制。</div></div>
@@ -3637,7 +3638,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
     <div class="mode-cards two">
       <div class="mode-card skill" id="modeSkill"><div class="mc-new">NEW</div><div class="mc-en">SKILL DUEL</div><div class="mc-name">技能决斗</div><div class="mc-desc">开局选角色，蓝条放专属技能；牌堆混入技能牌，偷技能牌、冰封、透视、护盾互相整活</div><div class="mc-tag">4 角色 · 更乱更欢乐</div></div>
       <!--__B2T__mode-skill__END-->
-      <div class="mode-card stack" id="modeStack"><div class="mc-new">NEW</div><div class="mc-en">STACK UP</div><div class="mc-name">UNO 叠叠叠</div><div class="mc-desc">+6/+8/+12 万能叠加牌、每人 3 条命、手牌 28 张进炸弹状态、烫手山芋传炸弹，4 名专属角色满蓝放技能</div><div class="mc-tag">3 命混战 · 新玩法</div></div>
+      <div class="mode-card stack" id="modeStack"><div class="mc-new">NEW</div><div class="mc-en">STACK UP</div><div class="mc-name">UNO 叠叠叠</div><div class="mc-desc">+6/+8/+12 万能叠加牌、每人 3 条命、手牌满 28 张爆仓扣命、烫手山芋传炸弹，4 名专属角色满蓝放技能</div><div class="mc-tag">3 命混战 · 新玩法</div></div>
       <!--__B2T__mode-stack__END-->
     </div>
     <div class="gift-actions"><button class="btn" id="modeBack">返回大厅</button></div>
@@ -5015,10 +5016,11 @@ let stageW=1280;     // 舞台逻辑宽度（按屏幕比例扩展，高度恒�
 /*__WIDE__var__END*/
 /*__DEAL__var__END*/
 /* UNO 逮人机制 */
-let unoCall={active:false,who:-1,called:false,checked:false};  // 谁剩1张待喊
+let unoCall={active:false,who:-1,called:false,checked:false};  // 玩家剩1张待喊 UNO 的窗口（3.2s）
+let hammerQueue=[];           // AI 忘喊 UNO 的独立锤子窗口队列，避免被后续出牌覆盖
 let catchOpen=false;  // 锤子可用窗口
 let hammerDragging=false;
-let unoTimer=null,unoTick=null;   // 喊UNO倒计时定时器
+let unoTimer=null,unoTick=null,aiForgetTimer=null;   // 喊UNO倒计时定时器
 const UNO_CALL_WINDOW=3200;       // 玩家喊UNO的反应窗口(ms)
 const HAMMER_WINDOW=5000;         // 锤子可用窗口(ms)
 let gen=0;                        // 对局代号：防止上一局残留的定时器串台
@@ -5931,7 +5933,9 @@ function setHammer(show){
 // 清空所有逮人状态（新开局 / 结算时调用）
 function resetUno(){
   clearTimeout(unoTimer);unoTimer=null;
+  clearTimeout(aiForgetTimer);aiForgetTimer=null;
   clearInterval(unoTick);unoTick=null;
+  hammerQueue=[];clearTimeout(window._hammerTimer);window._hammerTimer=null;window._hammerEnd=0;
   unoCall={active:false,who:-1,called:false,checked:false};
   showUnoCallBtn(false);stopUnoCountdown();setHammer(false);
   $('unoCallBtn').textContent='📢 喊 UNO!';
@@ -5959,12 +5963,12 @@ $('unoCallBtn').onclick=()=>{
   const f=$('unoFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   toast('📢 已喊 UNO，安全！');
 };
-// 逮/漏结算：玩家没喊被AI逮，或AI忘喊但没人逮
+// 逮/漏结算：玩家没喊被AI逮（AI 忘喊由独立锤子队列处理）
 function resolveUnoCatch(nextPlayerIdx){
   if(!unoCall.active||unoCall.checked)return;
   const who=unoCall.who;
   clearTimeout(unoTimer);unoTimer=null;
-  unoCall.checked=true;showUnoCallBtn(false);stopUnoCountdown();setHammer(false);
+  unoCall.checked=true;showUnoCallBtn(false);stopUnoCountdown();
   if(who===0){
     if(!unoCall.called&&players[0].hand.length===1){
       // 没喊 → AI 75%逮到
@@ -5978,12 +5982,9 @@ function resolveUnoCatch(nextPlayerIdx){
       }
     }
     hideHint();
-  }else{
-    if(!unoCall.called&&!unoCall.caught){
-      toast(`${players[who].name} 忘了喊UNO，但没人逮到`);
-    }
   }
   unoCall.active=false;
+  maybeOpenHammer();   // 玩家窗口与锤子队列解耦，不影响仍在有效期内的 AI 抓漏窗口
 }
 // 罚牌
 function penalize(idx,n,reason){
@@ -6011,22 +6012,42 @@ function checkUnoCallTimeout(){
     unoTimer=setTimeout(()=>{unoTimer=null;if(unoCall.active&&unoCall.who===0&&!unoCall.called&&!unoCall.checked)resolveUnoCatch(current);},left+60);
   }
 }
-// 是否开放锤子（当有AI忘喊UNO时）：只高亮忘喊的那一个
+// AI 忘喊 UNO：登记独立锤子窗口，与玩家喊 UNO 窗口解耦，避免被后续出到剩 1 张的人覆盖
+function queueHammer(who){
+  if(!(who>0&&players[who]&&players[who].hand.length===1&&!gameOver))return;
+  if(hammerQueue.some(x=>x.who===who&&!x.checked))return;
+  hammerQueue.push({who,until:Date.now()+HAMMER_WINDOW,checked:false,caught:false});
+  maybeOpenHammer();
+}
+function activeHammer(){
+  const now=Date.now();
+  hammerQueue=hammerQueue.filter(x=>!x.checked&&!x.caught&&x.until>now&&players[x.who]&&players[x.who].hand.length===1);
+  return hammerQueue[0]||null;
+}
+function expireHammers(){
+  const now=Date.now();
+  let expired=0;
+  hammerQueue.forEach(x=>{if(!x.checked&&x.until<=now){x.checked=true;expired++;}});
+  return expired;
+}
+// 是否开放锤子（逐个处理 AI 忘喊窗口，先到期的先砸）
 function maybeOpenHammer(){
-  if(!(unoCall.active&&unoCall.who!==0&&!unoCall.called&&!unoCall.checked&&!gameOver))return;
+  if(gameOver){setHammer(false);return;}
+  const h=activeHammer();
+  if(!h){setHammer(false);return;}
   setHammer(true);
-  const target=$('opp'+unoCall.who)?.querySelector('.avatar');
+  const target=$('opp'+h.who)?.querySelector('.avatar');
   if(target)target.classList.add('hammer-target');
-  toast(`🔨 ${players[unoCall.who].name} 忘喊UNO！把锤子拖到他头上`,2400);
-  say(unoCall.who,pick(['呃…我是不是忘了什么？','啊这…','等下，我忘事了']),1600);
+  toast(`🔨 ${players[h.who].name} 忘喊UNO！把锤子拖到他头上`,2400);
+  say(h.who,pick(['呃…我是不是忘了什么？','啊这…','等下，我忘事了']),1600);
   clearTimeout(window._hammerTimer);
-  window._hammerEnd=Date.now()+HAMMER_WINDOW;
+  window._hammerEnd=h.until;
   window._hammerTimer=setTimeout(()=>{
-    if(catchOpen&&unoCall.active&&unoCall.who!==0&&!unoCall.checked){
-      setHammer(false);unoCall.checked=true;unoCall.active=false;
-      toast('没来得及逮，算他走运',1800);
-    }
-  },HAMMER_WINDOW);
+    expireHammers();
+    setHammer(false);
+    if(activeHammer())maybeOpenHammer();
+    else toast('没来得及逮，算他走运',1800);
+  },Math.max(100,h.until-Date.now()));
 }
 // 锤子拖拽
 (function(){
@@ -6061,17 +6082,18 @@ function maybeOpenHammer(){
     [1,2,3].forEach(i=>{const av=$('opp'+i)?.querySelector('.avatar');if(!av)return;
       const r=av.getBoundingClientRect();
       if(x>=r.left-18&&x<=r.right+18&&y>=r.top-18&&y<=r.bottom+18)hit=i;});
-    if(hit>0&&hit===unoCall.who&&unoCall.active&&!unoCall.called&&!unoCall.checked){
+    const h=activeHammer();
+    if(hit>0&&h&&hit===h.who){
       // 砸中：正好是忘喊的人机
-      unoCall.caught=true;unoCall.checked=true;unoCall.active=false;
+      h.caught=true;h.checked=true;
       setHammer(false);
       penalize(hit,2,`🔨 砸中 ${players[hit].name} 没喊UNO！`);
       say(hit,pick(['哎哟！','被砸了…','我忘了嘛','好疼😭']));
       SND.catchHit();
+      maybeOpenHammer();
     }else{
-      // 没砸中 / 砸错人：算漏掉，不罚玩家
-      setHammer(false);
-      if(unoCall.active&&unoCall.who!==0){unoCall.checked=true;unoCall.active=false;}
+      // 没砸中 / 砸错人：当前窗口算漏掉，不罚玩家，队列里还有其他人则继续
+      if(h){h.checked=true;setHammer(false);maybeOpenHammer();}
       if(hit>0)say(hit,pick(['砸错人啦～','我喊过了！','哈哈手滑了?']));
       toast(hit>0?`砸错啦，${players[hit].name} 喊过 UNO 了`:'没砸中，算他走运',1800);
     }
@@ -6157,6 +6179,8 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
     if(stackBefore>0){
       if(card.type==='draw2')drawStack+=2;else if(card.type==='wd4')drawStack+=4;
       else if(card.type==='wd6')drawStack+=6;else if(card.type==='wd8')drawStack+=8;else if(card.type==='wd12')drawStack+=12;
+      // 一旦叠了 +4/+6/+8/+12，罚牌类型升级，后续不再允许接 +2（与 canPlay 的 stackType 判定一致）
+      if(card.type!=='draw2')stackType='wd4';
       skipNext=true;
     }else{
       if(card.type==='skip')skipNext=true;
@@ -6181,13 +6205,9 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
     }
     if(p.hand.length===1){
       const f=$('unoFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');SND.unoPing();if(playerIdx===0){try{mythicFx('uno');}catch(e){}}
-      // 上一位待逮的还没结算 → 先关掉它的窗口，避免状态互相覆盖
-      if(unoCall.active&&unoCall.who!==playerIdx&&!unoCall.checked){clearTimeout(unoTimer);unoTimer=null;setHammer(false);stopUnoCountdown();showUnoCallBtn(false);}
-      // 进入"待喊UNO"状态
-      unoCall={active:true,who:playerIdx,called:false,checked:false};
       if(playerIdx===0){
         // 玩家：右下角出现「喊 UNO!」按钮 + 倒计时，窗口内不点就会被逮
-        unoCall.deadline=Date.now()+UNO_CALL_WINDOW;
+        unoCall={active:true,who:0,called:false,checked:false,deadline:Date.now()+UNO_CALL_WINDOW};
         showUnoCallBtn(true);startUnoCountdown();
         hint('⚠️ 你只剩1张！快点「喊 UNO!」，否则会被逮！',true);
         const g=gen;
@@ -6196,15 +6216,14 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
           resolveUnoCatch(current!==0?current:pick([1,2,3]));
         },UNO_CALL_WINDOW+80);
       }else{
-        // AI：25%概率忘喊（给玩家锤子逮人的机会）
+        // AI：25%概率忘喊（独立锤子窗口，不占用玩家喊 UNO 的 unoCall）
         const forgot=Math.random()<.25;
-        unoCall.called=!forgot;
         if(!forgot){say(playerIdx,pick(['UNO!','就一张啦～','喊了喊了']));}
-        else{unoCall.forgot=true;const g=gen;unoTimer=setTimeout(()=>{unoTimer=null;if(g===gen)maybeOpenHammer();},600);}
+        else{const g=gen;aiForgetTimer=setTimeout(()=>{aiForgetTimer=null;if(g===gen)queueHammer(playerIdx);},600);}
         showUnoCallBtn(false);
       }
     }else{
-      // 只清理出牌者自己的待喊状态，不误清其他人的待逮窗口
+      // 只清理出牌者自己的待喊状态（AI 忘喊由 hammerQueue 自行到期，不误清）
       if(unoCall.active&&unoCall.who===playerIdx){unoCall={active:false,who:-1,called:false,checked:false};showUnoCallBtn(false);stopUnoCountdown();hideHint();}
     }
     if(p.hand.length===0){
@@ -6349,7 +6368,7 @@ function aiTurn(g){
       toast(`${p.name} 抽了一张`);SND.draw();if(Math.random()<.4)say(current,pick(LINES.draw));
       maybeBonusSkillCard(p);render();
       setTimeout(()=>{if(g!==undefined&&g!==gen)return;
-        const idx=p.hand.findIndex(x=>canPlay(x,p));
+        const idx=p.hand.findIndex(x=>(x.id===drawnCardId||x.type==='skill')&&canPlay(x,p));
         if(idx>=0){const card=p.hand[idx];const color=(isStackWild(card.type)||card.type==='skill')?aiChooseColor(p):null;doPlay(current,idx,color,null);}
         else{nextTurn();beginTurn(g);}},950);
     }
@@ -6468,7 +6487,7 @@ const RANK_TIERS=[
 ];
 const RANK_SUBS=['III','II','I'];
 const RANK_PLACE_N=5;
-const MP_QUICK_DAILY=20;   // 快速对决每日额度（早 8 点 = UTC 0 点重置）
+const MP_QUICK_DAILY=0;   // 已取消每日额度（2714），保留常量兼容旧引用
 function rankNew(){return {tier:0,sub:0,rp:0,placed:0,pw:0,streak:0,shield:1,seasonWins:0,seasonLosses:0};}
 function rankOf(){const r=SAVE.rank&&typeof SAVE.rank==='object'?SAVE.rank:null;return r||null;}
 function rankName(r){if(!r||(r.placed|0)<RANK_PLACE_N)return '定级赛';const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];return t.name+' '+RANK_SUBS[Math.max(0,Math.min(2,r.sub|0))];}
@@ -6632,14 +6651,7 @@ function rankApply(res){
   out.rewards=grantRankRewards(r);
   return out;
 }
-function mpQuota(){
-  const today=new Date().toISOString().slice(0,10);   // UTC 0 点 = 北京时间早 8 点
-  let q=null;try{q=JSON.parse(localStorage.getItem('uno_mp_quota')||'null');}catch(e){}
-  if(!q||q.day!==today)q={day:today,used:0};
-  return q;
-}
-function mpQuotaLeft(){return Math.max(0,MP_QUICK_DAILY-(mpQuota().used|0));}
-function mpQuotaUse(){const q=mpQuota();q.used=(q.used|0)+1;try{localStorage.setItem('uno_mp_quota',JSON.stringify(q));}catch(e){}}
+/* 每日 20 局额度已于 2714 取消（零成本联机不设限），相关计数函数一并移除 */
 
 /* ============ 联机对战（经典场 · 2~4 人 + AI 补齐） ============ */
 const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null,matchStart:0,matchTick:null,matchCount:1,matchFillLeft:0,matchFillAt:0};
@@ -6911,7 +6923,7 @@ function onlineRenderGame(st){
       if(mode==='quick'){
         const add=Math.round((won?180:60)*1.5);   // 快速对决 = 人机局 UO 的 150%
         try{dailyAdd('games',1);if(won)dailyAdd('wins',1);}catch(e){}
-        SAVE.beans+=add;mpQuotaUse();
+        SAVE.beans+=add;
         const rr=rankApply({won});saveGame();
         let rtxt='';
         if(rr.placement){
@@ -7498,14 +7510,18 @@ function resumeGame(){
   }
   if(hammerPauseRemain!==null){
     const rem=hammerPauseRemain;hammerPauseRemain=null;
-    if(catchOpen&&unoCall.active&&unoCall.who!==0&&!unoCall.checked){
-      window._hammerEnd=Date.now()+rem;
-      window._hammerTimer=setTimeout(()=>{
-        if(catchOpen&&unoCall.active&&unoCall.who!==0&&!unoCall.checked){
-          setHammer(false);unoCall.checked=true;unoCall.active=false;
-          toast('没来得及逮，算他走运',1800);
-        }
-      },rem);
+    if(catchOpen){
+      const h=activeHammer();
+      if(h){
+        h.until=Date.now()+rem;
+        window._hammerEnd=h.until;
+        window._hammerTimer=setTimeout(()=>{
+          expireHammers();
+          setHammer(false);
+          if(activeHammer())maybeOpenHammer();
+          else toast('没来得及逮，算他走运',1800);
+        },rem);
+      }
     }
   }
   if(phase==='ai'&&!gameOver){const g=gen;setTimeout(()=>aiTurn(g),350);}
@@ -9026,12 +9042,18 @@ function castCharSkill(who,targetIdx){
   else if(ch.skill==='shield')skillShield(who);
   else if(ch.skill==='peek3'){
     if(seerDesperate(p)){
-      // 绝境·天眼：手牌落后时升级 —— 看穿所有对手各 2 张，并弃掉 1 张当前出不了的废牌
-      skillSkyeye(who);
-      if(p.hand.length>1){
-        let di=-1;
-        for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(c&&!canPlay(c,p)){di=i;break;}}
-        if(di>=0){const dead=p.hand.splice(di,1)[0];toast(`🌟 绝境·天眼：弃掉 1 张废牌（${dead&&dead.name?dead.name:(dead&&dead.value!=null?dead.value:'')}）`,1900);}
+      if(who===0){
+        // 绝境·天眼：看穿所有对手各 2 张，并弃掉 1 张当前出不了的废牌
+        skillSkyeye(who);
+        if(p.hand.length>1){
+          let di=-1;
+          for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(c&&!canPlay(c,p)){di=i;break;}}
+          if(di>=0){const dead=p.hand.splice(di,1)[0];toast(`🌟 绝境·天眼：弃掉 1 张废牌（${dead&&dead.name?dead.name:(dead&&dead.value!=null?dead.value:'')}）`,1900);}
+        }
+      }else{
+        // AI 绝境：不展示看牌 UI，改为摸 1 张（与 tryAiSkill 的「绝境时必放」一致，不凭空弃牌）
+        deckRefill();const c=deck.pop();if(c){c._skin=p.skin||'classic';p.hand.push(c);}
+        toast(`🌟 ${p.name} 绝境·天眼：看穿牌局并摸了 1 张牌`,1800);
       }
     }else skillPeek(who,targetIdx,3);
   }
@@ -9215,7 +9237,7 @@ const STACK_CHARS={
   detonator:{name:'引爆师',icon:CHAR_ART.detonator,title:'炸弹专家',skill:'stackDetonate',skillName:'引爆',skillIcon:CHAR_ART.skBurst,cost:3,target:true,c1:'#b8322a',c2:'#3e0c08',cg:'255,110,90',desc:'指定一名对手：山芋立刻跳到他手里，且他的倒计时 -3 秒（场上没有山芋时无法发动）'},
   defuser:{name:'拆弹手',icon:CHAR_ART.defuser,title:'拆弹专家',skill:'stackDefuse',skillName:'拆弹',skillIcon:CHAR_ART.skCut,cost:2,target:false,c1:'#2f78c4',c2:'#0e2a52',cg:'110,190,255',desc:'满蓝直接完成当前任务并把山芋传给下家（不用出对应牌）；每局第一次接到山芋自动完成'},
   hoarder:{name:'囤牌客',icon:CHAR_ART.hoarder,title:'囤牌大户',skill:'stackHoard',skillName:'囤牌',skillIcon:CHAR_ART.skStack,cost:2,target:false,c1:'#b06a20',c2:'#3e1e06',cg:'255,170,80',desc:'满蓝立刻摸 2 张牌；手牌 ≥18 张时蓝条获取翻倍，且摸牌多摸 1 张'},
-  troublemaker:{name:'搅局者',icon:CHAR_ART.troublemaker,title:'搅局专家',skill:'stackTrouble',skillName:'浑水摸鱼',skillIcon:CHAR_ART.skSwirl,cost:3,target:true,c1:'#7a3fc0',c2:'#2e1050',cg:'200,120,255',desc:'指定一名对手：塞给他 2 张牌；若因此达到 28 张立刻进入炸弹状态'}
+  troublemaker:{name:'搅局者',icon:CHAR_ART.troublemaker,title:'搅局专家',skill:'stackTrouble',skillName:'浑水摸鱼',skillIcon:CHAR_ART.skSwirl,cost:3,target:true,c1:'#7a3fc0',c2:'#2e1050',cg:'200,120,255',desc:'指定一名对手：塞给他 2 张牌；若因此达到 28 张立刻爆仓扣 1 命'}
 };
 const STACK_LIVES=3, STACK_HAND_MAX=28;
 const STACK_COLOR_CN={red:'红色',yellow:'黄色',blue:'蓝色',green:'绿色'};
@@ -9334,12 +9356,17 @@ function stackEliminate(idx){
   if(current===idx&&!gameOver){const g=gen;setTimeout(()=>{if(g!==gen||gameOver)return;nextTurn();beginTurn(g);},700);}
 }
 function stackTrimHand(p){
-  if(gameMode!=='stack'||p.hand.length<=STACK_HAND_MAX)return;
-  const over=p.hand.length-STACK_HAND_MAX;
-  p.hand.splice(STACK_HAND_MAX,over);            // 先砍回 28
+  if(gameMode!=='stack'||!p||p.hand.length<STACK_HAND_MAX)return;
+  const over=Math.max(0,p.hand.length-STACK_HAND_MAX);
+  if(over)p.hand.splice(STACK_HAND_MAX,over);     // 先砍回 28
   const cut=Math.min(5,p.hand.length);
-  if(cut>0)p.hand.splice(p.hand.length-cut,cut);  // 再从最后 5 张里丢 5 张缓冲
-  if(p.id===0)toast('💣 手牌超线：已砍回 28 并丢掉最后 5 张缓冲（现 '+p.hand.length+' 张）',2400);
+  if(cut>0)p.hand.splice(p.hand.length-cut,cut);  // 再丢最后 5 张缓冲
+  if(p.id===0)toast('💣 手牌爆仓：已丢弃最后 5 张缓冲（现 '+p.hand.length+' 张）',2400);
+}
+function stackBomb(p){
+  if(gameMode!=='stack'||!p||p.out||gameOver)return;
+  stackLoseLife(p.id,'手牌爆仓（28 张）');
+  if(!p.out)stackTrimHand(p);   // 若仍有命，强制砍回 23 张缓冲
 }
 function stackDrawN(p,n){
   if(!p||p.out)return [];
@@ -9348,8 +9375,8 @@ function stackDrawN(p,n){
     deckRefill();const c=deck.pop();if(!c)break;
     if(c.type==='potato'){pot=true;continue;}
     c._skin=p.skin||'classic';p.hand.push(c);got.push(c);
+    if(p.hand.length>=STACK_HAND_MAX){stackBomb(p);break;}
   }
-  if(p.hand.length>STACK_HAND_MAX)stackTrimHand(p);
   if(pot&&!gameOver)stackGivePotato(p.id,stackNewTask(),{});
   return got;
 }
@@ -9377,7 +9404,7 @@ function stackSkillTrouble(who,targetIdx){
   const t=players[targetIdx];if(!t||t.out)return;
   toast('😈 '+(players[who].id===0?'你':players[who].name)+' 发动「浑水摸鱼」：塞给 '+(t.id===0?'你':t.name)+' 2 张牌',1900);
   stackDrawN(t,2);
-  if(t.hand.length>=STACK_HAND_MAX)toast('💣 '+(t.id===0?'你':t.name)+' 手牌达到 28 张，进入炸弹状态！',1900);
+  if(t.hand.length>=STACK_HAND_MAX)stackBomb(t);
   render();
 }
 /* —— 叠叠叠 UI —— */
@@ -9386,7 +9413,7 @@ function renderStackUI(){
   if(gameMode!=='stack'||!players.length||phase==='menu'||phase==='over'){wrap.style.display='none';return;}
   wrap.style.display='flex';
   const me=players[0];
-  const bomb=$('myBombChip');if(bomb)bomb.style.display=(me&&me.hand.length>=STACK_HAND_MAX&&!me.out)?'flex':'none';
+  const bomb=$('myBombChip');if(bomb)bomb.style.display=(me&&me.hand.length>=STACK_HAND_MAX-3&&!me.out)?'flex':'none';
   const pc=$('myPotatoChip');
   if(pc){
     if(potato&&potato.holder===0&&me&&!me.out){pc.style.display='flex';pc.textContent='🔥 山芋在你手里 · 任务：'+potato.task.text+'（完成后传给下家）';}
@@ -9486,7 +9513,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2716';
+window.__BUILD__='2026-12-26.2717';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

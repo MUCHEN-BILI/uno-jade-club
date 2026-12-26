@@ -3120,7 +3120,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2712</span>
+          <span class="hc-desc">v2026-12-26.2713</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3154,6 +3154,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2713 · 段位徽章进阶</div><div class="log-txt">7 档段位徽章改为逐级叠加造型：翼片由单层增至三层上扬光翼，宝石由圆珠进阶为切面钻与星核，并依次解锁冠饰、护角、冰晶格、光环与星芒，升段层次更鲜明。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2712 · 联机与段位界面改版</div><div class="log-txt">联机对战升级为全屏独立界面，提供「随机匹配」与「创建房间」两张大模式卡；新增独立「段位殿堂」页面，手绘翡翠金双翼盾徽 7 档段位图标、分数进度、段位阶梯与赛季统计。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2711 · 神话卡面修正</div><div class="log-txt">「黄铜大本钟」移除旧版程序化指针与叠层小圆盘，回归 AI 生图黄铜钟盘 + 中央数字，卡面更干净统一。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2710 · 三连活动绑定</div><div class="log-txt">「三连福利」已绑定作者 B 站主页，「去关注」可直接跳转作者空间；未指定专属视频时，自动检测作者最近投稿并引导前往最新一期三连。</div></div>
@@ -6311,32 +6312,64 @@ function rankScore(){const r=rankOf();if(!r)return 0;return (r.tier|0)*300+(r.su
 /* B8.2 段位徽章：翡翠金双翼盾徽，7 档统一视觉语言（参考守望先锋/王者段位体系） */
 let rankBadgeSeq=0;
 function rankBadgeSVG(tier,sub,placed){
-  const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,tier|0))];
-  const c=t.c,id='rb'+(++rankBadgeSeq);
+  tier=Math.max(0,Math.min(RANK_TIERS.length-1,tier|0));
+  const t=RANK_TIERS[tier],c=t.c,id='rb'+(++rankBadgeSeq);
   const lit=placed?0:Math.max(0,Math.min(3,(sub|0)+1));
   const stars=[0,1,2].map(i=>{
     const x=68+i*32,on=i<lit;
     return '<path d="M'+x+' 20l3.5 7.2 8 1.1-5.8 5.6 1.4 7.9L'+x+' 38.6l-7.1 3.7 1.4-7.9-5.8-5.6 8-1.1z" fill="'+(on?'#ffe9a8':'rgba(255,255,255,.14)')+'" stroke="'+(on?'#c9963f':'rgba(255,255,255,.22)')+'" stroke-width="1"/>';
   }).join('');
-  const wing=(flip)=>'<g transform="'+(flip?'translate(200,0) scale(-1,1)':'')+'">'+
-    '<path d="M84 92 C60 72 34 66 18 76 C30 86 42 94 48 108 C34 106 24 110 18 118 C36 124 52 130 68 142 C74 132 80 116 86 104 Z" fill="url(#wg'+id+')" stroke="rgba(255,240,200,.55)" stroke-width="1.4"/>'+
-    '<path d="M80 100 C58 88 42 86 32 92 M76 112 C58 106 46 108 36 116 M72 124 C58 122 48 126 42 132" stroke="rgba(255,255,255,.34)" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>';
+  const side=(flip,inner)=>'<g transform="'+(flip?'translate(200,0) scale(-1,1)':'')+'">'+inner+'</g>';
+  /* 翼片：青铜/白银单层 → 黄金/白金双层 → 钻石起三层上扬光翼 */
+  const w1='<path d="M84 92 C60 72 34 66 18 76 C30 86 42 94 48 108 C34 106 24 110 18 118 C36 124 52 130 68 142 C74 132 80 116 86 104 Z" fill="url(#wg'+id+')" stroke="rgba(255,240,200,.55)" stroke-width="1.4"/>'+
+    '<path d="M80 100 C58 88 42 86 32 92 M76 112 C58 106 46 108 36 116 M72 124 C58 122 48 126 42 132" stroke="rgba(255,255,255,.34)" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+  const w2=tier>=2?'<path d="M84 84 C66 58 44 48 28 52 C38 64 48 72 54 84 C40 80 30 82 24 90 C44 94 60 102 76 114 Z" fill="url(#wg2'+id+')" stroke="rgba(255,240,200,.6)" stroke-width="1.2" opacity=".92"/>':'';
+  const w3=tier>=4?'<path d="M86 76 C74 46 58 34 44 32 C50 46 56 56 60 66 C48 60 40 62 34 68 C52 72 66 82 80 96 Z" fill="url(#wg2'+id+')" stroke="rgba(255,246,214,.7)" stroke-width="1.1" opacity=".85"/>':'';
+  const wings=side(false,w3+w2+w1)+side(true,w3+w2+w1);
+  /* 盾面装饰：逐级加竖纹、冠尖、护角铆钉、冰晶格、金边 */
+  let detail='';
+  if(tier>=1)detail+='<path d="M84 84v58M116 84v58" stroke="rgba(255,240,200,.28)" stroke-width="1.2"/>';
+  if(tier>=2)detail+='<path d="M100 56 L106 68 L100 78 L94 68 Z" fill="url(#metal'+id+')"/>';
+  if(tier>=3)detail+='<path d="M58 74 L70 80 L64 96 M142 74 L130 80 L136 96" fill="none" stroke="url(#metal'+id+')" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="88" r="2.2" fill="#ffe9a8"/><circle cx="128" cy="88" r="2.2" fill="#ffe9a8"/>';
+  if(tier>=4)detail+='<path d="M100 72 L132 88 L128 142 L100 178 L72 142 L68 88 Z" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1" stroke-dasharray="3 3"/>';
+  if(tier>=5)detail+='<path d="M64 146 L100 190 L136 146" fill="none" stroke="url(#metal'+id+')" stroke-width="1.6"/>';
   const shield='<path d="M100 54 L142 74 L136 146 L100 196 L64 146 L58 74 Z" fill="url(#sh'+id+')" stroke="url(#metal'+id+')" stroke-width="3"/>'+
-    '<path d="M100 64 L132 80 L127 142 L100 182 L73 142 L68 80 Z" fill="url(#core'+id+')" stroke="rgba(255,240,200,.35)" stroke-width="1"/>';
+    '<path d="M100 64 L132 80 L127 142 L100 182 L73 142 L68 80 Z" fill="url(#core'+id+')" stroke="rgba(255,240,200,.35)" stroke-width="1"/>'+detail;
+  /* 中央宝石：圆 → 切面圆 → 菱形 → 双层钻 → 四芒星核 */
   let core;
-  if(tier<=2)core='<circle cx="100" cy="122" r="20" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.6"/><path d="M100 106v32M84 122h32" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>';
-  else if(tier<=4)core='<path d="M100 94 L122 122 L100 150 L78 122 Z" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.8"/><path d="M100 94v56M78 122h44" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>';
-  else core='<path d="M100 88 L110 112 L136 122 L110 132 L100 156 L90 132 L64 122 L90 112 Z" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.8"/><circle cx="100" cy="122" r="8" fill="#fff8e0" opacity=".9"/>';
+  if(tier<=1)core='<circle cx="100" cy="122" r="19" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.6"/>'+
+    (tier>=1?'<circle cx="100" cy="122" r="13" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"/>':'')+
+    '<path d="M100 106v32M84 122h32" stroke="rgba(255,255,255,.45)" stroke-width="1.1"/>';
+  else if(tier<=2)core='<circle cx="100" cy="122" r="21" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.8"/>'+
+    '<path d="M100 101v42M79 122h42M85 107l30 30M115 107l-30 30" stroke="rgba(255,255,255,.4)" stroke-width="1"/>';
+  else if(tier<=4)core='<path d="M100 92 L124 122 L100 152 L76 122 Z" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.8"/>'+
+    (tier>=4?'<path d="M100 100 L116 122 L100 144 L84 122 Z" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/>':'')+
+    '<path d="M100 92v60M76 122h48" stroke="rgba(255,255,255,.4)" stroke-width="1"/>';
+  else core='<path d="M100 86 L111 111 L138 122 L111 133 L100 158 L89 133 L62 122 L89 111 Z" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="2"/>'+
+    (tier>=6?'<circle cx="100" cy="122" r="22" fill="none" stroke="#fff6dc" stroke-width="1" opacity=".6"/>':'')+
+    '<circle cx="100" cy="122" r="8" fill="#fff8e0" opacity=".95"/>';
+  /* 冠饰：黄金起小冠 → 白金三尖冠 → 大师起王冠 + 顶珠 */
+  let crest='';
+  if(tier>=2)crest='<path d="M86 58 L93 44 L100 54 L107 44 L114 58" fill="none" stroke="url(#metal'+id+')" stroke-width="2.4" stroke-linejoin="round"/>';
+  if(tier>=3)crest='<path d="M78 62 L86 40 L96 52 L100 36 L104 52 L114 40 L122 62 Z" fill="url(#metal'+id+')" stroke="rgba(40,20,6,.6)" stroke-width="1.2"/>';
+  if(tier>=5)crest='<path d="M76 64 L80 40 L92 50 L100 30 L108 50 L120 40 L124 64 Z" fill="url(#metal'+id+')" stroke="#fff6dc" stroke-width="1.4"/><circle cx="100" cy="30" r="4" fill="'+c+'" stroke="#fff8e0" stroke-width="1"/>';
+  /* 光环与星点：钻石起虚线环 → 大师金环 → 巅峰双环 + 四角星芒 */
+  let aura='';
+  if(tier>=4)aura+='<circle cx="100" cy="122" r="54" fill="none" stroke="'+c+'" stroke-width="1" opacity=".45" stroke-dasharray="3 5"/>';
+  if(tier>=5)aura+='<circle cx="100" cy="122" r="62" fill="none" stroke="url(#metal'+id+')" stroke-width="1.4" opacity=".7"/>';
+  if(tier>=6)aura+='<circle cx="100" cy="122" r="72" fill="none" stroke="'+c+'" stroke-width="1.2" opacity=".55" stroke-dasharray="8 5"/>'+
+    '<path d="M28 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM172 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe9a8" opacity=".9"/>';
+  const ribbonWing=tier>=5?'<path d="M66 186 L46 178 L56 196 L72 198 M134 186 L154 178 L144 196 L128 198" fill="url(#metal'+id+')" stroke="rgba(40,20,6,.5)" stroke-width="1"/>':'';
   const ribbon='<path d="M66 178 L100 190 L134 178 L128 212 L100 222 L72 212 Z" fill="url(#metal'+id+')" stroke="rgba(40,20,6,.7)" stroke-width="1.4"/>'+
-    '<text x="100" y="205" text-anchor="middle" font-size="15" font-weight="900" fill="#2a1608" font-family="Microsoft YaHei,sans-serif" letter-spacing="1">'+(placed?'定级':RANK_SUBS[sub])+'</text>';
-  const glow=tier>=5?'<circle cx="100" cy="122" r="52" fill="none" stroke="'+c+'" stroke-width="1.2" opacity=".55" stroke-dasharray="4 6"/>':'';
+    ribbonWing+'<text x="100" y="205" text-anchor="middle" font-size="15" font-weight="900" fill="#2a1608" font-family="Microsoft YaHei,sans-serif" letter-spacing="1">'+(placed?'定级':RANK_SUBS[sub])+'</text>';
   return '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+t.name+'"><defs>'+
     '<linearGradient id="metal'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6dc"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="#6e4512"/></linearGradient>'+
     '<linearGradient id="wg'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c+'"/><stop offset="1" stop-color="#3a2a18"/></linearGradient>'+
+    '<linearGradient id="wg2'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6dc"/><stop offset=".4" stop-color="'+c+'"/><stop offset="1" stop-color="#2a1a08"/></linearGradient>'+
     '<linearGradient id="sh'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16241c"/><stop offset="1" stop-color="#070d0a"/></linearGradient>'+
     '<radialGradient id="core'+id+'" cx="50%" cy="35%" r="70%"><stop stop-color="'+c+'" stop-opacity=".34"/><stop offset="1" stop-color="#0b120e" stop-opacity=".96"/></radialGradient>'+
     '<radialGradient id="gem'+id+'" cx="38%" cy="30%" r="72%"><stop stop-color="#fff8e0"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="#2a1608"/></radialGradient>'+
-    '</defs>'+glow+wing(false)+wing(true)+shield+core+stars+ribbon+'</svg>';
+    '</defs>'+aura+crest+wings+shield+core+stars+ribbon+'</svg>';
 }
 function hexRGB(h){const s=String(h||'#f6d98a').replace('#','');const m=s.match(/../g)||['f6','d9','8a'];return m.map(x=>parseInt(x,16)).join(',');}
 function renderRankPage(){
@@ -9196,7 +9229,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2712';
+window.__BUILD__='2026-12-26.2713';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

@@ -2401,6 +2401,55 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .frame-ring.fr-clockwork::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px dashed #c9963f;opacity:.9;animation:ringSpin 10s linear infinite}
 @media (max-width:900px){.pool-wrap{grid-template-columns:1fr}.pb-name{font-size:30px}.sc-rail{width:96px}}
 
+/* ================= B6 第二部分：黄铜大本钟动态演出 + 传说陪跑打磨 + 池子海报升级 ================= */
+/* 黄铜大本钟：分针随回合倒计时扫向 12 点（--m 由 JS 驱动），出牌/超时归 12 点 */
+.card.skin-clock:not(.back) .oval::after{transform:rotate(calc(var(--m,0) * 1deg));transition:transform .28s linear}
+.card.skin-clock.clock-reset .oval::after{transition:none!important}
+.card.skin-clock.clock-return:not(.back){box-shadow:0 0 0 1px rgba(60,32,6,.9),inset 0 0 0 2px rgba(255,240,200,.6),0 8px 18px rgba(0,0,0,.5),0 0 28px rgba(255,214,120,.95)}
+.card.skin-clock:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.42) 50%,transparent 62%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+@keyframes clockShine{from{background-position:180% 0}to{background-position:-80% 0}}
+/* 专属牌桌光环 */
+#stage.fx-clock .table{box-shadow:0 0 0 9px #1c1206,0 0 0 11px #c9963f,0 0 0 13px #5a3a12,0 0 0 14px rgba(255,220,140,.85),0 0 0 16px rgba(0,0,0,.45),0 34px 70px rgba(0,0,0,.62),0 0 90px rgba(255,190,90,.26),inset 0 0 140px rgba(0,0,0,.55),inset 0 0 90px rgba(150,90,20,.3)}
+#stage.fx-hourglass .table{box-shadow:0 0 0 9px #2a1806,0 0 0 11px #d9a441,0 0 0 13px #5a3410,0 0 0 14px rgba(255,230,160,.7),0 0 0 16px rgba(0,0,0,.45),0 34px 70px rgba(0,0,0,.62),0 0 80px rgba(255,180,70,.22),inset 0 0 140px rgba(0,0,0,.55),inset 0 0 90px rgba(140,80,20,.26)}
+#stage.fx-astrolabe .table{box-shadow:0 0 0 9px #0a1026,0 0 0 11px #8a9ad0,0 0 0 13px #141c3e,0 0 0 14px rgba(190,210,255,.7),0 0 0 16px rgba(0,0,0,.45),0 34px 70px rgba(0,0,0,.62),0 0 80px rgba(140,180,255,.24),inset 0 0 140px rgba(0,0,0,.58),inset 0 0 90px rgba(40,60,140,.3)}
+/* 进场播报变体 */
+.legend-intro.li-gold{background:linear-gradient(90deg,rgba(24,14,4,.97) 0%,rgba(52,32,10,.92) 62%,rgba(52,32,10,0) 100%);border-color:rgba(255,214,120,.6);box-shadow:0 0 34px rgba(255,190,80,.45),inset 0 0 0 1px rgba(255,240,200,.1)}
+.legend-intro.li-gold::before{background:linear-gradient(180deg,#fff3cf,#f6b93c,#b8742a)}
+.legend-intro.li-gold .li-ico,.legend-intro.li-gold .li-name{color:#ffe9a8;text-shadow:0 0 14px rgba(255,200,90,.95),0 0 30px rgba(255,150,40,.7),0 2px 0 rgba(0,0,0,.5)}
+.legend-intro.li-gold .li-badge{color:#ffd98a}
+.legend-intro.li-star{background:linear-gradient(90deg,rgba(6,10,26,.97) 0%,rgba(16,24,56,.92) 62%,rgba(16,24,56,0) 100%);border-color:rgba(190,210,255,.6);box-shadow:0 0 34px rgba(140,180,255,.45),inset 0 0 0 1px rgba(220,232,255,.1)}
+.legend-intro.li-star::before{background:linear-gradient(180deg,#cfe0ff,#8a9ad0,#ffe9a8)}
+.legend-intro.li-star .li-ico,.legend-intro.li-star .li-name{color:#e6efff;text-shadow:0 0 14px rgba(140,180,255,.95),0 0 30px rgba(255,220,140,.6),0 2px 0 rgba(0,0,0,.5)}
+.legend-intro.li-star .li-badge{color:#bcd0ff}
+.legend-intro.li-myth{top:33%;padding:18px 64px 18px 28px;background:linear-gradient(90deg,rgba(20,10,4,.98) 0%,rgba(56,30,8,.94) 58%,rgba(60,30,70,.5) 82%,rgba(60,30,70,0) 100%);border-color:rgba(255,220,140,.85);box-shadow:0 0 46px rgba(255,190,80,.6),0 0 90px rgba(255,122,217,.28),inset 0 0 0 1px rgba(255,244,210,.18)}
+.legend-intro.li-myth::before{width:6px;background:linear-gradient(180deg,#fff6d8,#ffd166,#ff7ad9,#b8742a)}
+.legend-intro.li-myth .li-ico{font-size:42px;color:#ffe9a8;text-shadow:0 0 18px rgba(255,210,110,1),0 0 38px rgba(255,122,217,.75),0 2px 0 rgba(0,0,0,.5)}
+.legend-intro.li-myth .li-badge{color:#ffd6f2;letter-spacing:5px}
+.legend-intro.li-myth .li-name{font-size:38px;letter-spacing:8px;background:linear-gradient(180deg,#fff8e0 8%,#ffd166 50%,#c97a14 94%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,200,90,.5))}
+.legend-intro.li-myth .li-sub{color:#f0d9a8}
+/* 神话演出：UNO 钟声警报 / 受击 / 结算 */
+.myth-big{position:fixed;inset:0;z-index:190;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.myth-big .mb-ring{position:absolute;width:64vmin;height:64vmin;border-radius:50%;border:4px solid rgba(255,220,140,.8);box-shadow:0 0 30px rgba(255,200,90,.6),inset 0 0 30px rgba(255,200,90,.35);animation:mbRing 1.3s ease-out forwards}
+.myth-big .mb-ring.r2{animation-delay:.16s;border-color:rgba(255,122,217,.6)}
+.myth-big .mb-ring.r3{animation-delay:.32s;border-color:rgba(255,240,200,.5)}
+@keyframes mbRing{from{transform:scale(.18);opacity:.95}to{transform:scale(1.7);opacity:0}}
+.myth-big .mb-txt{position:relative;font-size:54px;font-weight:900;letter-spacing:10px;color:#ffe9a8;text-shadow:0 4px 0 rgba(60,30,0,.65),0 0 34px rgba(255,200,90,.95);animation:mbPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.myth-big .mb-sub{position:relative;font-size:13px;letter-spacing:5px;color:#f0dcae;margin-top:8px;font-weight:800;animation:mbPop .5s .1s cubic-bezier(.2,1.4,.4,1) both}
+.myth-big.uno{background:radial-gradient(circle at 50% 50%,rgba(255,200,90,.3),rgba(30,14,4,.0) 62%)}
+.myth-big.hurt{background:radial-gradient(circle at 50% 50%,rgba(255,84,52,.34),rgba(20,0,0,0) 68%);animation:mbShake .5s ease both}
+.myth-big.hurt .mb-txt{color:#ffc2ad;font-size:42px;letter-spacing:6px;text-shadow:0 3px 0 rgba(60,0,0,.6),0 0 26px rgba(255,90,50,.9)}
+.myth-big.win{background:radial-gradient(circle at 50% 46%,rgba(255,224,140,.4),rgba(30,12,40,.62) 66%,rgba(0,0,0,.8))}
+.myth-big.win .mb-txt{font-size:62px;letter-spacing:12px}
+@keyframes mbPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes mbShake{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
+/* 神话池海报：齿轮环 + 更大卡面 */
+.pool-banner::after{content:"";position:absolute;right:-70px;top:-60px;width:280px;height:280px;border-radius:50%;border:14px dashed rgba(246,217,138,.16);box-shadow:0 0 0 26px rgba(246,217,138,.05),inset 0 0 0 18px rgba(246,217,138,.06);animation:poolGear 46s linear infinite;pointer-events:none}
+@keyframes poolGear{to{transform:rotate(360deg)}}
+.pb-art .skin-demo{transform:scale(1.28)}
+.pb-art .demo-card.demo-a{animation:pbFloat 4.2s ease-in-out infinite}
+.pb-art .demo-card.demo-b{animation:pbFloat 4.2s .9s ease-in-out infinite}
+@keyframes pbFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(-4deg)}}
+
 </style>
 </head>
 <body>
@@ -4077,6 +4126,7 @@ function noteManualAction(){
 function onTurnTimeout(){
   if(gameOver||phase!=='human'||busy)return;
   if(typeof ONLINE!=='undefined'&&ONLINE.on&&ONLINE.inGame)return;
+  try{if(typeof clockTo12==='function')clockTo12(true);}catch(e){}
   turnTimeoutCount++;
   if(turnTimeoutCount>=2&&!autoPlay){autoPlay=true;updateAutoBadge();toast('⏰ 连续超时，已开启 AI 托管（点左下角可取消）',2200);}
   toast('⏰ 超时 · 自动摸 1 张并跳过',1500);
@@ -4094,6 +4144,7 @@ function autoDrawEnd(){
       say(prev,pick(LINES.hurt));try{SND.skill('shield');}catch(e){}
       busy=true;render();setTimeout(()=>{nextTurn();beginTurn(gen);},700);return;
     }
+    try{mythicFx('hurt');}catch(e){}
     deckRefill();
     if(gameMode==='stack'){stackDrawN(players[0],n);}
     else{for(let i=0;i<n;i++)players[0].hand.push(deck.pop());}
@@ -4241,8 +4292,8 @@ function startGame(){
   // ★ 斗地主式开局发牌：先播完 28 张飞牌动画，停顿后再正式开始
   dealOpening(()=>{
     render();
-    if((SAVE.equipped.skin||'classic')==='meteor')setTimeout(showLegendIntro,200);
-    busy=false;render();hint('轮到你了 · 点击亮起的卡牌出牌');SND.turn();startTurnTimer();
+    if(['meteor','clock','hourglass','astrolabe'].includes(SAVE.equipped.skin||'classic'))setTimeout(()=>showLegendIntro(SAVE.equipped.skin),200);
+    busy=false;render();hint('轮到你了 · 点击亮起的卡牌出牌');SND.turn();startTurnTimer();try{clockStartSweep(typeof TURN_TIME==='number'?TURN_TIME:25000);}catch(e){}
     try{if(typeof tutGameBegin==='function')tutGameBegin();}catch(e){}
     [1,2,3].forEach((i,k)=>setTimeout(()=>say(i,pick(LINES.start)),k*320+200));
   });
@@ -4901,6 +4952,7 @@ $('drawPile').addEventListener('click',()=>{
       say(prev,pick(LINES.hurt));try{SND.skill('shield');}catch(e){}
       busy=true;render();setTimeout(()=>{nextTurn();beginTurn(gen);},700);return;
     }
+    try{mythicFx('hurt');}catch(e){}
     deckRefill();
     if(gameMode==='stack'){stackDrawN(players[0],n);}
     else{for(let i=0;i<n;i++)players[0].hand.push(deck.pop());}
@@ -5005,6 +5057,7 @@ function resolveUnoCatch(nextPlayerIdx){
 }
 // 罚牌
 function penalize(idx,n,reason){
+  if(idx===0){try{mythicFx('hurt');}catch(e){}}
   deckRefill();
   for(let i=0;i<n;i++)players[idx].hand.push(deck.pop());
   if(idx===0&&unoCall.who===0){unoCall.active=false;showUnoCallBtn(false);stopUnoCountdown();hideHint();}
@@ -5097,6 +5150,53 @@ function maybeOpenHammer(){
   h.addEventListener('touchstart',start,{passive:true});window.addEventListener('touchmove',move,{passive:true});window.addEventListener('touchend',end);
 })();
 
+/* ============ B6.2：黄铜大本钟 · 钟面回合流动 / 归 12 点 / UNO 警报 / 受击 / 结算演出 ============ */
+let clockSweepTimer=null,clockSweepStart=0,clockSweepDur=25000;
+function clockCardEl(){return document.querySelector('#discardSlot .card.skin-clock:not(.wild)');}
+function clockApply(a){const el=clockCardEl();if(el)el.style.setProperty('--m',(a||0).toFixed(1));}
+function clockStopSweep(){if(clockSweepTimer){clearInterval(clockSweepTimer);clockSweepTimer=null;}}
+function clockStartSweep(dur){
+  clockStopSweep();
+  if((SAVE.equipped.skin||'classic')!=='clock')return;
+  const el=clockCardEl();if(!el)return;
+  const total=Math.max(1500,dur||(typeof TURN_TIME==='number'?TURN_TIME:25000));
+  clockSweepStart=Date.now();clockSweepDur=total;
+  clockApply(0);
+  clockSweepTimer=setInterval(()=>{
+    if(gamePaused||gameOver){return;}
+    const p=Math.min(1,(Date.now()-clockSweepStart)/clockSweepDur);
+    clockApply(p*360);
+    if(p>=1)clockStopSweep();   // 到 12 点 = 回合超时，分针停在 12
+  },100);
+}
+function clockTo12(ring){
+  clockStopSweep();
+  const el=clockCardEl();if(!el)return;
+  el.classList.add('clock-return');
+  clockApply(360);
+  if(ring){try{const r=$('discardSlot').getBoundingClientRect();sparkBurst(r.left+r.width/2,r.top+r.height/2,'#ffe9a8',16);}catch(e){}}
+  setTimeout(()=>{
+    el.classList.remove('clock-return');
+    el.classList.add('clock-reset');
+    el.style.setProperty('--m','0');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('clock-reset')));
+  },340);
+}
+function mythicFx(kind){
+  if((SAVE.equipped.skin||'classic')!=='clock')return;
+  try{
+    const host=$('stage')||document.body;
+    let fx=document.getElementById('mythBigFx');
+    if(fx)fx.remove();
+    fx=document.createElement('div');fx.id='mythBigFx';fx.className='myth-big '+kind;
+    const pad3=(n)=>String(n||0).padStart(3,'0');
+    if(kind==='uno')fx.innerHTML='<i class="mb-ring"></i><i class="mb-ring r2"></i><i class="mb-ring r3"></i><div class="mb-txt">UNO!</div><div class="mb-sub">钟声警报 · 只剩最后一张</div>';
+    else if(kind==='hurt')fx.innerHTML='<div class="mb-txt">铛——</div><div class="mb-sub">大本钟替你挨了这一下</div>';
+    else fx.innerHTML='<i class="mb-ring"></i><i class="mb-ring r2"></i><i class="mb-ring r3"></i><div class="mb-txt">钟声长鸣</div><div class="mb-sub">黄铜大本钟 · 全服编号 No.'+pad3(SAVE.pool&&SAVE.pool.myth&&SAVE.pool.myth.serial)+' · 胜利</div>';
+    host.appendChild(fx);
+    setTimeout(()=>{try{fx.remove();}catch(e){}},kind==='win'?2400:1500);
+  }catch(e){}
+}
 /* ============ 出牌核心 ============ */
 
 function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
@@ -5150,7 +5250,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
       else say(playerIdx,pick(pool));
     }
     if(p.hand.length===1){
-      const f=$('unoFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');SND.unoPing();
+      const f=$('unoFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');SND.unoPing();if(playerIdx===0){try{mythicFx('uno');}catch(e){}}
       // 上一位待逮的还没结算 → 先关掉它的窗口，避免状态互相覆盖
       if(unoCall.active&&unoCall.who!==playerIdx&&!unoCall.checked){clearTimeout(unoTimer);unoTimer=null;setHammer(false);stopUnoCountdown();showUnoCallBtn(false);}
       // 进入"待喊UNO"状态
@@ -5190,6 +5290,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
     }
     /*__FLIP__emptyhand__END*/
     render();
+    try{if(typeof clockTo12==='function')clockTo12();}catch(e){}
     const r=$('discardSlot').getBoundingClientRect();sparkBurst(r.left+r.width/2,r.top+r.height/2,'#ffffff',6);
     if((p.skin||'classic')==='meteor'){
       legendPlayFx(card.color==='wild'?(card.chosenColor||'gold'):card.color,isWild);
@@ -5254,9 +5355,10 @@ function beginTurn(g){
   if(unoCall.active&&!unoCall.checked&&unoCall.who===current)resolveUnoCatch(current);
   phase=players[current].id===0?'human':'ai';hinted=null;render();
   checkUnoCallTimeout();
-  if(phase==='human'){hint(drawStack>0?'可叠 +2/+4，或抽牌':'轮到你了 · 点击亮起的卡牌出牌');startTurnTimer();if(autoPlay)setTimeout(()=>autoPlayTurn(g),700);return;}
+  if(phase==='human'){hint(drawStack>0?'可叠 +2/+4，或抽牌':'轮到你了 · 点击亮起的卡牌出牌');startTurnTimer();try{clockStartSweep(typeof TURN_TIME==='number'?TURN_TIME:25000);}catch(e){}if(autoPlay)setTimeout(()=>autoPlayTurn(g),700);return;}
   const waitingUno=unoCall.active&&unoCall.who===0&&!unoCall.called;
   hint(waitingUno?'⚠️ 快点「喊 UNO!」！':'电脑出牌中…');
+  try{clockStopSweep();clockApply(0);}catch(e){}
   const aDelayBase=(SAVE.difficulty|0)===0?520:1100;
   setTimeout(()=>aiTurn(g),aDelayBase+Math.random()*((SAVE.difficulty|0)===0?320:700));
   /*__UX__ai-delay__END*/
@@ -5327,6 +5429,8 @@ function aiTurn(g){
 /* ============ 结算 ============ */
 function endRound(winnerIdx){
   gameOver=true;phase='over';busy=false;
+  try{clockStopSweep();clockApply(0);}catch(e){}
+  if(winnerIdx===0){try{mythicFx('win');}catch(e){}}
   stopTurnTimer();autoPlay=false;updateAutoBadge();
   try{stackClearPotato();}catch(e){}
   resetUno();hideHint();$('devWinBtn').style.display='none';
@@ -6067,7 +6171,7 @@ function applySkin(){
   // 皮肤小特效（只做点缀，不干扰看牌）
   const fx=$('skinFx');fx.innerHTML='';fx.className='skin-fx';
   const skin=SAVE.equipped.skin;
-  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-clock',skin==='clock');
+  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-clock',skin==='clock');$('stage').classList.toggle('fx-hourglass',skin==='hourglass');$('stage').classList.toggle('fx-astrolabe',skin==='astrolabe');
   if(SAVE.perfMode)return;   // 性能模式：不生成屏幕粒子
   const add=(n,ch,color,minS,maxS,minD,maxD)=>{
     for(let i=0;i<n;i++){
@@ -6298,6 +6402,7 @@ function resumeGame(){
     }
   }
   if(phase==='ai'&&!gameOver){const g=gen;setTimeout(()=>aiTurn(g),350);}
+  if(phase==='human'&&!gameOver){try{clockStartSweep(turnRemainMs>0?turnRemainMs:(typeof TURN_TIME==='number'?TURN_TIME:25000));}catch(e){}}
 }
 function openShop(){
   try{document.activeElement&&document.activeElement.blur();}catch(e){}
@@ -6904,11 +7009,22 @@ toyBoot();
 
 /* ============ 传说卡套「陨星熔核」专属表现 v2：进场播报 + 出牌全屏晶爆 ============ */
 let legendIntroTimer=null;
-function showLegendIntro(){
+function showLegendIntro(skinId){
   const el=$('legendIntro');if(!el)return;
+  const skin=skinId||SAVE.equipped.skin||'meteor';
+  const pad3=(n)=>String(n||0).padStart(3,'0');
+  const M={
+    meteor:{badge:'LEGENDARY · 传说卡套',name:'陨星熔核',sub:'星火已点燃 · 本局生效',ico:'◆',cls:''},
+    hourglass:{badge:'LEGENDARY · 传说陪跑',name:'流沙时计',sub:'时间为你慢下来 · 本局生效',ico:'◆',cls:' li-gold'},
+    astrolabe:{badge:'LEGENDARY · 传说陪跑',name:'星轨怀表',sub:'星轨为你指路 · 本局生效',ico:'✦',cls:' li-star'},
+    clock:{badge:'MYTHIC · 神话限定',name:'黄铜大本钟',sub:'全服编号 No.'+pad3(SAVE.pool&&SAVE.pool.myth&&SAVE.pool.myth.serial)+' · 钟声已敲响',ico:'♛',cls:' li-myth'}
+  };
+  const m=M[skin]||M.meteor;
+  el.className='legend-intro'+m.cls;
+  el.innerHTML='<div class="li-ico">'+m.ico+'</div><div class="li-txt"><div class="li-badge">'+m.badge+'</div><div class="li-name">'+m.name+'</div><div class="li-sub">'+m.sub+'</div></div>';
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(legendIntroTimer);
-  legendIntroTimer=setTimeout(()=>el.classList.remove('show'),3600);
+  legendIntroTimer=setTimeout(()=>el.classList.remove('show'),skin==='clock'?4200:3600);
   legendIntroFx();
   try{SND.legendIntro();}catch(e){}
 }
@@ -7586,7 +7702,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2450';
+window.__BUILD__='2026-12-26.2460';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

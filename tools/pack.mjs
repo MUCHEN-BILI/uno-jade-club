@@ -19,9 +19,9 @@ if (htmlSize > 1024 * 1024) {
 if (fs.existsSync(out)) fs.rmSync(out);
 
 const zips = [
-  ['7z', ['a', '-tzip', '-mx=9', out, 'index.html', 'audio', '-y']],
-  ['C:/Program Files/7-Zip/7z.exe', ['a', '-tzip', '-mx=9', out, 'index.html', 'audio', '-y']],
-  ['zip', ['-9', '-r', '-q', out, 'index.html', 'audio']],
+  ['7z', ['a', '-tzip', '-mx=9', out, 'index.html', 'audio', 'assets', '-y']],
+  ['C:/Program Files/7-Zip/7z.exe', ['a', '-tzip', '-mx=9', out, 'index.html', 'audio', 'assets', '-y']],
+  ['zip', ['-9', '-r', '-q', out, 'index.html', 'audio', 'assets']],
 ];
 let ok = false;
 for (const [cmd, args] of zips) {

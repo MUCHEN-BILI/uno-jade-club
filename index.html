@@ -2450,6 +2450,119 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .pb-art .demo-card.demo-b{animation:pbFloat 4.2s .9s ease-in-out infinite}
 @keyframes pbFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(-4deg)}}
 
+/* ================= B6.3 神话/传说卡面重做：生成立绘 + 金属牌框（覆盖旧纯 CSS 版） ================= */
+/* —— 黄铜大本钟（神话） —— */
+.card.skin-clock{--sk:196,28,36}
+.card.skin-clock.red{--sk:196,28,36}
+.card.skin-clock.yellow{--sk:168,108,0}
+.card.skin-clock.blue{--sk:22,82,188}
+.card.skin-clock.green{--sk:8,126,76}
+.card.skin-clock:not(.back){border:0;border-radius:13px;background:#120c06;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.62),0 0 20px rgba(255,196,86,.62),0 0 44px rgba(255,122,217,.22);animation:clockAura 2.8s ease-in-out infinite}
+@keyframes clockAura{0%,100%{box-shadow:0 7px 18px rgba(0,0,0,.62),0 0 16px rgba(255,196,86,.5),0 0 36px rgba(255,122,217,.18)}50%{box-shadow:0 7px 18px rgba(0,0,0,.62),0 0 28px rgba(255,206,96,.92),0 0 56px rgba(255,122,217,.34)}}
+.card.skin-clock:not(.back)::after{display:none}
+.card.skin-clock:not(.back) .face{inset:0;border:0;border-radius:13px;background:url(assets/skins/clock-card.webp) center/100% 100% no-repeat;box-shadow:none;overflow:hidden}
+.card.skin-clock:not(.back) .face::before{display:none}
+.card.skin-clock:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,246,214,.34) 50%,transparent 62%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+.card.skin-clock:not(.back) .oval{position:absolute;left:50%;top:47.6%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #8a5a1c;background:radial-gradient(circle at 38% 30%,#fffdf4 0%,#f6ead0 55%,#d8b97c 100%);box-shadow:inset 0 2px 6px rgba(96,56,14,.32),0 0 0 1.5px rgba(255,232,170,.75),0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;overflow:visible;z-index:3}
+.card.skin-clock:not(.back) .oval::before{content:"";position:absolute;left:50%;bottom:50%;width:4.5px;height:34px;margin-left:-2.25px;border-radius:3px 3px 2px 2px;transform-origin:50% 100%;transform:rotate(calc(var(--v,12) * 30deg));background:linear-gradient(180deg,#fff6dc 0%,#f6c95a 42%,#9a641c 100%);box-shadow:0 0 0 1px rgba(40,20,4,.8),0 0 8px rgba(255,214,120,.75);z-index:1}
+.card.skin-clock:not(.back) .oval::after{content:"";position:absolute;left:50%;bottom:50%;width:3px;height:43px;margin-left:-1.5px;border-radius:2px;transform-origin:50% 100%;transform:rotate(calc(var(--m,0) * 1deg));transition:transform .28s linear;background:linear-gradient(180deg,#fffdf2,#ecd08a 46%,#8a5a1c 100%);box-shadow:0 0 0 1px rgba(40,20,4,.75);z-index:0}
+.card.skin-clock.clock-reset .oval::after{transition:none!important}
+.card.skin-clock:not(.back) .oval span{transform:none;font-style:normal;font-size:24px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 4px #fffdf4,0 0 7px rgba(255,255,255,.9);z-index:4;margin:0}
+.card.skin-clock:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f0d9a8 60%,#cfa96a);border:1px solid #7a4d14;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+.card.skin-clock:not(.back) .corner.br{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}
+.card.skin-clock.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 3px #f6ead0,0 0 0 1.5px rgba(255,232,170,.8),0 2px 8px rgba(0,0,0,.45)}
+.card.skin-clock.wild:not(.back) .oval::before,.card.skin-clock.wild:not(.back) .oval::after{display:none}
+.card.skin-clock.wild:not(.back) .oval span{color:#fff;font-size:21px;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.55)}
+.card.skin-clock.back{border:0;border-radius:13px;background:#120c06;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(255,196,86,.35)}
+.card.skin-clock.back .face{background:url(assets/skins/clock-card.webp) center/100% 100% no-repeat;filter:brightness(.3) saturate(1.15)}
+.card.skin-clock.back .face::after{content:"UNO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;letter-spacing:1px;color:#f6d98a;text-shadow:0 2px 0 #3a2008,0 0 16px rgba(255,200,90,.85);transform:rotate(-16deg)}
+/* —— 流沙时计（传说陪跑） —— */
+.card.skin-hourglass{--sk:150,84,10}
+.card.skin-hourglass.red{--sk:176,36,26}
+.card.skin-hourglass.yellow{--sk:158,102,0}
+.card.skin-hourglass.blue{--sk:26,78,168}
+.card.skin-hourglass.green{--sk:10,116,70}
+.card.skin-hourglass:not(.back){border:0;border-radius:13px;background:#1a0f05;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.6),0 0 18px rgba(255,178,70,.58)}
+.card.skin-hourglass:not(.back) .face{inset:0;border:0;border-radius:13px;background:url(assets/skins/hourglass-card.webp) center/100% 100% no-repeat;box-shadow:none;overflow:hidden;animation:none}
+.card.skin-hourglass:not(.back) .face::before{display:none}
+.card.skin-hourglass:not(.back) .oval{position:absolute;left:27.5%;top:50%;width:36px;height:36px;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;box-shadow:none;overflow:visible;z-index:3}
+.card.skin-hourglass:not(.back) .oval::before{display:none}
+.card.skin-hourglass:not(.back) .oval span{transform:none;font-style:normal;font-size:23px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9);margin:0}
+.card.skin-hourglass:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f3dcb0 60%,#d4ad6e);border:1px solid #7a4d14;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+.card.skin-hourglass:not(.back) .corner.br{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}
+.card.skin-hourglass.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 2.5px #f6ead0,0 0 0 1.5px rgba(255,232,170,.8)}
+.card.skin-hourglass.wild:not(.back) .oval span{color:#fff;font-size:19px;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 6px rgba(0,0,0,.5)}
+.card.skin-hourglass.back{border:0;border-radius:13px;background:#1a0f05;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(255,178,70,.35)}
+.card.skin-hourglass.back .face{background:url(assets/skins/hourglass-card.webp) center/100% 100% no-repeat;filter:brightness(.32) saturate(1.1)}
+.card.skin-hourglass.back .face::after{content:"UNO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;letter-spacing:1px;color:#ffe9a8;text-shadow:0 2px 0 #3a2008,0 0 16px rgba(255,190,80,.85);transform:rotate(-16deg)}
+/* —— 星轨怀表（传说陪跑） —— */
+.card.skin-astrolabe{--sk:30,54,120}
+.card.skin-astrolabe.red{--sk:176,36,26}
+.card.skin-astrolabe.yellow{--sk:150,98,0}
+.card.skin-astrolabe.blue{--sk:26,70,166}
+.card.skin-astrolabe.green{--sk:10,112,70}
+.card.skin-astrolabe:not(.back){border:0;border-radius:13px;background:#0a1026;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.62),0 0 18px rgba(150,184,255,.55)}
+.card.skin-astrolabe:not(.back) .face{inset:0;border:0;border-radius:13px;background:url(assets/skins/astrolabe-card.webp) center/100% 100% no-repeat;box-shadow:none;overflow:hidden}
+.card.skin-astrolabe:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::after{display:none}
+.card.skin-astrolabe:not(.back) .oval{position:absolute;left:50%;top:49%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff8dc 0%,#f6dc98 52%,#cfa650 100%);border:1.5px solid #8a6a2a;box-shadow:inset 0 2px 6px rgba(90,60,10,.32),0 0 0 1.5px rgba(255,240,200,.7),0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;overflow:visible;z-index:3}
+.card.skin-astrolabe:not(.back) .oval::before{display:none}
+.card.skin-astrolabe:not(.back) .oval span{transform:none;font-style:normal;font-size:24px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 4px #fffdf4;margin:0}
+.card.skin-astrolabe:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f0dcb0 60%,#d0aa6a);border:1px solid #7a5a1c;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+.card.skin-astrolabe:not(.back) .corner.br{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}
+.card.skin-astrolabe.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 3px #f6e8c0,0 0 0 1.5px rgba(255,240,200,.8)}
+.card.skin-astrolabe.wild:not(.back) .oval span{color:#fff;font-size:21px;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.55)}
+.card.skin-astrolabe.back{border:0;border-radius:13px;background:#0a1026;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(150,184,255,.35)}
+.card.skin-astrolabe.back .face{background:url(assets/skins/astrolabe-card.webp) center/100% 100% no-repeat;filter:brightness(.32) saturate(1.1)}
+.card.skin-astrolabe.back .face::after{content:"UNO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;letter-spacing:1px;color:#dfe8ff;text-shadow:0 2px 0 #0a1026,0 0 16px rgba(150,184,255,.85);transform:rotate(-16deg)}
+/* —— 神话池海报：用黄铜大本钟主视觉做底 —— */
+.pool-banner{background:linear-gradient(90deg,rgba(14,8,4,.95) 0%,rgba(14,8,4,.74) 32%,rgba(14,8,4,.2) 60%,rgba(14,8,4,.04) 100%),url(assets/skins/clock-banner.webp) center/cover no-repeat;min-height:368px}
+.pool-banner::before{opacity:.3}
+.pool-banner::after{right:-46px;top:-56px;opacity:.65}
+.pb-art{justify-content:flex-end;padding-right:10px}
+.pb-art .skin-demo{transform:scale(1.02)}
+
+/* ================= B6.4 神话/传说专属字体 + 卡面文字排版重做 ================= */
+@font-face{font-family:'UNO Mythic';src:url(assets/fonts/cinzel-decorative-700.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'UNO Mythic';src:url(assets/fonts/cinzel-decorative-900.woff2) format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'UNO Legend';src:url(assets/fonts/cormorant-unicase-700.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+/* —— 黄铜大本钟：上下铭牌 + 翡翠珐琅角标 + 雕版数字 —— */
+.card.skin-clock:not(.back)::before{content:"";position:absolute;inset:0;z-index:8;border-radius:13px;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,246,214,.34) 50%,transparent 62%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+.card.skin-clock:not(.back) .face::before{content:"WESTMINSTER";display:block;position:absolute;left:0;right:0;top:3.1%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Mythic',serif;font-weight:700;font-size:8px;line-height:1;letter-spacing:2.4px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.65);z-index:6;pointer-events:none}
+.card.skin-clock:not(.back) .face::after{content:"BIG BEN · LONDON";display:block;position:absolute;left:0;right:0;top:auto;bottom:3.4%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Mythic',serif;font-weight:700;font-size:8px;line-height:1;letter-spacing:2.2px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.65);z-index:6;pointer-events:none;animation:none;transform:none}
+.card.skin-clock[data-t="skip"]:not(.back) .face::after{content:"SKIP · TURN"}
+.card.skin-clock[data-t="reverse"]:not(.back) .face::after{content:"REVERSE"}
+.card.skin-clock[data-t="draw2"]:not(.back) .face::after{content:"DRAW TWO"}
+.card.skin-clock[data-t="wild"]:not(.back) .face::after{content:"WILD · CHANGE"}
+.card.skin-clock[data-t="wd4"]:not(.back) .face::after{content:"WILD FOUR"}
+.card.skin-clock:not(.back) .corner{font-family:'UNO Mythic',serif;font-weight:900;font-size:16px;font-style:normal;line-height:1;letter-spacing:.5px;color:#ffe9a8;background:linear-gradient(180deg,#1a6a4e 0%,#0c3a2a 58%,#062018 100%);border:1.5px solid #e8c06a;border-radius:6px;padding:2px 5px 1px;box-shadow:inset 0 0 6px rgba(0,0,0,.55),0 1px 0 rgba(0,0,0,.55),0 0 8px rgba(255,200,90,.4);text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,220,140,.55);z-index:7}
+.card.skin-clock[data-t="num"]:not(.back) .oval span{font-family:'UNO Mythic',serif;font-weight:900;font-size:25px;font-style:normal;letter-spacing:0;line-height:1;margin:0;background:linear-gradient(180deg,#8a4410 0%,#2a1206 46%,#6a3208 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 rgba(255,248,224,.95)) drop-shadow(0 0 3px rgba(255,240,200,.5))}
+.card.skin-clock:not([data-t="num"]):not(.wild):not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-weight:900;font-size:21px;font-style:normal;letter-spacing:0;line-height:1;margin:0;color:#2a1206;text-shadow:0 1px 0 rgba(255,248,224,.95),0 0 3px rgba(255,240,200,.6)}
+.card.skin-clock.wild:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-weight:900;font-size:21px;font-style:normal;letter-spacing:0;line-height:1;margin:0;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.55)}
+/* —— 流沙时计 / 星轨怀表：专属衬线字体 + 顶部铭牌 —— */
+.card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{content:"LEGENDARY";display:block;position:absolute;left:0;right:0;top:3%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Legend',serif;font-weight:700;font-size:9px;line-height:1;letter-spacing:3.4px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.6);z-index:6;pointer-events:none}
+.card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{content:"HOURGLASS";display:block;position:absolute;left:0;right:0;top:auto;bottom:3.2%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Legend',serif;font-weight:700;font-size:10px;line-height:1;letter-spacing:3px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.6);z-index:6;pointer-events:none}
+.card.skin-astrolabe:not(.back) .face::after{content:"ASTROLABE"}
+.card.skin-hourglass:not(.back) .corner,.card.skin-astrolabe:not(.back) .corner{font-family:'UNO Legend',serif;font-weight:700;font-size:16px;font-style:normal;line-height:1.05;letter-spacing:.5px;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f3dcb0 60%,#d4ad6e);border:1px solid #7a4d14;border-radius:6px;padding:2px 5px 1px;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+.card.skin-hourglass:not(.back) .oval span,.card.skin-astrolabe:not(.back) .oval span{font-family:'UNO Legend',serif;font-weight:700;font-size:26px;font-style:normal;letter-spacing:0;line-height:1;margin:0;text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9)}
+
+
+/* —— 铭牌避让角标（微调） —— */
+.card.skin-clock:not(.back) .face::before{left:auto!important;right:6px!important;text-align:right!important;letter-spacing:1.8px!important}
+.card.skin-clock:not(.back) .face::after{left:11px!important;right:29px!important;letter-spacing:1.5px!important}
+.card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{left:auto!important;right:6px!important;text-align:right!important;letter-spacing:2.6px!important}
+.card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{left:8px!important;right:29px!important;letter-spacing:2.2px!important}
+
+
+/* ================= B6.5 黄铜大本钟 · 花色改色立绘（红/黄/蓝/绿四套）+ 统一金色字 ================= */
+.card.skin-clock.red:not(.back) .face{background-image:url(assets/skins/clock-card-red.webp)}
+.card.skin-clock.yellow:not(.back) .face{background-image:url(assets/skins/clock-card-yellow.webp)}
+.card.skin-clock.blue:not(.back) .face{background-image:url(assets/skins/clock-card-blue.webp)}
+.card.skin-clock.green:not(.back) .face,.card.skin-clock.wild:not(.back) .face{background-image:url(assets/skins/clock-card.webp)}
+.card.skin-clock.red:not(.back) .corner{background:linear-gradient(180deg,#a02218 0%,#560c09 56%,#260505 100%)}
+.card.skin-clock.yellow:not(.back) .corner{background:linear-gradient(180deg,#b07412 0%,#6a4208 56%,#301c04 100%)}
+.card.skin-clock.blue:not(.back) .corner{background:linear-gradient(180deg,#1e48a2 0%,#0e2254 56%,#070f28 100%)}
+.card.skin-clock.green:not(.back) .corner{background:linear-gradient(180deg,#1a6a4e 0%,#0c3a2a 56%,#062018 100%)}
+
 </style>
 </head>
 <body>
@@ -2760,7 +2873,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
               <div class="pb-name">黄铜大本钟</div>
               <div class="pb-en">THE BRASS BIG BEN · MYTHIC</div>
               <div class="pb-art" id="poolArt"></div>
-              <div class="pb-foot"><span id="poolOwnTxt">尚未拥有</span><span class="pb-rate">神话大奖 0.8% · 无保底</span></div>
+              <div class="pb-foot"><span id="poolOwnTxt">尚未拥有</span><span class="pb-rate">限定 · 全服唯一编号</span></div>
             </div>
             <div class="pool-panel">
               <div class="pp-head"><b>钟楼祈愿</b><span>单抽 350 UO · 十连 3500 UO（10 抽）</span></div>
@@ -3935,7 +4048,7 @@ function gfxCardFace(c){
 }
 function gfxSkinPreview(skinId){
   const sk=skinId&&skinId!=='classic'?` skin-${skinId}`:'';
-  const red7=`<div class="card red${sk}"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
+  const red7=`<div class="card red${sk}" style="--v:7"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
   const wild4=`<div class="card wild${sk}"><div class="face"><span class="corner tl">+4</span><div class="oval"><span>+4</span></div><span class="corner br">+4</span></div></div>`;
   return `<div class="skin-demo gp-skin-demo"><div class="demo-card demo-a">${red7}</div><div class="demo-card demo-b">${wild4}</div></div>`;
 }
@@ -4028,7 +4141,7 @@ $('gachaFx').addEventListener('click',e=>{
 /* ============ 盲盒碎片页：记录每种碎片，集满 50 兑换 ============ */
 function fragSkinPreview(skinId){
   const sk=skinId&&skinId!=='classic'?` skin-${skinId}`:'';
-  const red7=`<div class="card red${sk}"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
+  const red7=`<div class="card red${sk}" style="--v:7"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
   const wild4=`<div class="card wild${sk}"><div class="face"><span class="corner tl">+4</span><div class="oval"><span>+4</span></div><span class="corner br">+4</span></div></div>`;
   return `<div class="skin-demo"><div class="demo-card demo-a">${red7}</div><div class="demo-card demo-b">${wild4}</div></div>`;
 }
@@ -4320,7 +4433,7 @@ function cardHTML(c,faceUp=true,skinOverride){
   if(c.type==='skill'){
     const chosenSk=c.chosenColor?` chosen ${c.chosenColor}`:'';
     const exTag=(c.excl&&typeof CHARS!=='undefined'&&CHARS[c.excl])?`<span class="sk-excl">${CHARS[c.excl].name}专属</span>`:'';
-    return `<div class="card skill${c.excl?' excl':''}${chosenSk}"><div class="face"><span class="corner tl">${c.icon||'✦'}</span><div class="oval"><span class="sk-ico">${c.icon||'✦'}</span><span class="sk-name">${c.name||'技能'}</span></div><span class="corner br">${c.icon||'✦'}</span>${exTag}</div></div>`;
+    return `<div class="card skill${c.excl?' excl':''}${chosenSk}" data-t="skill"><div class="face"><span class="corner tl">${c.icon||'✦'}</span><div class="oval"><span class="sk-ico">${c.icon||'✦'}</span><span class="sk-name">${c.name||'技能'}</span></div><span class="corner br">${c.icon||'✦'}</span>${exTag}</div></div>`;
   }
   const chosen=c.chosenColor?` chosen ${c.chosenColor}`:'';
   const isWild=c.type==='wild'||c.type==='wd4'||c.type==='wd6'||c.type==='wd8'||c.type==='wd12';
@@ -4330,7 +4443,7 @@ function cardHTML(c,faceUp=true,skinOverride){
   const skin=skinOverride||c._skin||'classic';
   const skinCls=skin&&skin!=='classic'?` skin-${skin}`:'';
   const vAttr=c.type==='num'?' style="--v:'+(c.value|0)+'"':'';
-  return `<div class="card ${c.color}${chosen}${skinCls}"${vAttr}><div class="face"><span class="corner tl">${label}</span>
+  return `<div class="card ${c.color}${chosen}${skinCls}" data-t="${c.type}"${vAttr}><div class="face"><span class="corner tl">${label}</span>
     <div class="oval"><span class="${sym}">${label}</span></div><span class="corner br">${label}</span></div></div>`;
 }
 
@@ -6333,7 +6446,7 @@ function renderShop(){
   // 真实卡牌DOM预览：套对应皮肤
   const cardPreview=(skinId)=>{
     const sk=skinId&&skinId!=='classic'?` skin-${skinId}`:'';
-    const red7=`<div class="card red${sk}"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
+    const red7=`<div class="card red${sk}" style="--v:7"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
     const wild4=`<div class="card wild${sk}"><div class="face"><span class="corner tl">+4</span><div class="oval"><span>+4</span></div><span class="corner br">+4</span></div></div>`;
     return `<div class="skin-demo"><div class="demo-card demo-a">${red7}</div><div class="demo-card demo-b">${wild4}</div></div>`;
   };
@@ -7702,7 +7815,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2460';
+window.__BUILD__='2026-12-26.2470';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

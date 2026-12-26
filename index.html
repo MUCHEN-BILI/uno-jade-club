@@ -6890,9 +6890,11 @@ if($('setCopyDiag'))$('setCopyDiag').onclick=()=>{try{window.__copyDiag();}catch
 /*__P5__perf-test__START__*/
 const PERF_TEST_MS=30000;
 let PT=null;
-/* ── P7 诊断：功能耗时统计（含嵌套）+ 浏览器长帧（LoAF，Chrome 123+） ── */
-const PFN_FNS=['render','applyEquipped','applySkin','applyPerf','sparkBurst','flyOut','flyIn','doPlay','aiTurn','beginTurn','autoPlayTurn','onCardClick','autoPlayTurn','startTurnTimer','stopTurnTimer','say','hint','legendPlayFx','mythicFx','clockTo12','clockStartSweep','clockStopSweep','applyEquipped','renderSkillHUD','renderStackUI','startGame'];
-function _pf(name,t0){try{if(window.PT&&PT.phase==='run'&&PT.prof){const d=performance.now()-t0;const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});r.n++;r.tot+=d;if(d>r.max)r.max=d;}else if(PT&&PT.phase==='run'&&PT.prof){const d=performance.now()-t0;const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});r.n++;r.tot+=d;if(d>r.max)r.max=d;}}catch(e){}}
+/* ── P7 诊断：功能耗时（含嵌套）+ 定时器/rAF 回调耗时 + 堆采样 + 浏览器长帧（LoAF） ── */
+const PFN_FNS=["render","applyEquipped","applySkin","applyPerf","sparkBurst","flyOut","flyIn","doPlay","aiTurn","beginTurn","autoPlayTurn","onCardClick","startTurnTimer","stopTurnTimer","say","hint","toast","legendPlayFx","mythicFx","clockTo12","clockStartSweep","clockStopSweep","renderSkillHUD","renderStackUI","startGame","endRound","doExitGame","updateAutoBadge","cardHTML","cardClassStr","showUnoCallBtn","applyEquipped"];
+function _ptAdd(name,d){try{if(PT&&PT.phase==='run'&&PT.prof){const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});r.n++;r.tot+=d;if(d>r.max)r.max=d;}}catch(e){}}
+function _pf(name,t0){_ptAdd(name,performance.now()-t0);}
+function _heapNow(){try{return (window.performance&&performance.memory)?performance.memory.usedJSHeapSize:-1;}catch(e){return -1;}}
 function perfWrapOne(name,orig,holder){
   try{
     if(typeof orig!=='function'||orig.__pw)return null;
@@ -6908,7 +6910,7 @@ function perfWrapOne(name,orig,holder){
 }
 function perfWrapStart(){
   if(!PT)return;
-  PT.orig=PT.orig||{};PT.origFns=PT.origFns||{};
+  PT.origFns=PT.origFns||{};
   PFN_FNS.forEach(function(name){
     try{
       const f=window[name];
@@ -6916,18 +6918,51 @@ function perfWrapStart(){
       perfWrapOne(name+'()',f,function(k,o,w){PT.origFns[name]=o;try{window[name]=w;}catch(e){}});
     }catch(e){}
   });
-  try{ if(window.SND&&typeof SND.play==='function'&&!SND.play.__pw){ perfWrapOne('SND.play',SND.play,function(k,o,w){PT.origFns['SND.play']=o;SND.play=w;}); } }catch(e){}
-  try{ if(window.SND&&typeof SND.draw==='function'&&!SND.draw.__pw){ perfWrapOne('SND.draw',SND.draw,function(k,o,w){PT.origFns['SND.draw']=o;SND.draw=w;}); } }catch(e){}
+  try{
+    if(window.SND)Object.keys(SND).forEach(function(k){
+      try{
+        const f=SND[k]; if(typeof f!=='function'||f.__pw)return;
+        perfWrapOne('SND.'+k,f,function(nm,o,w){PT.origFns['#SND.'+k]=o;SND[k]=w;});
+      }catch(e){}
+    });
+  }catch(e){}
+  try{
+    PT.origTimers={};
+    ["setTimeout","setInterval","requestAnimationFrame"].forEach(function(kind){
+      const orig=window[kind]; if(typeof orig!=='function')return;
+      PT.origTimers[kind]=orig;
+      window[kind]=function(fn){
+        if(typeof fn!=='function')return orig.apply(this,arguments);
+        let line='';
+        try{const st=(new Error()).stack||'';const fr=(st.split('\n')[2]||'');const mm=/:([0-9]+):[0-9]+\)?$/.exec(fr.trim());if(mm)line='@'+mm[1];}catch(e){}
+        const nm=(fn.name||'anon')+line;
+        const w=function(){
+          const a=performance.now();
+          try{return fn.apply(this,arguments);}
+          finally{_ptAdd(kind+':'+nm,performance.now()-a);}
+        };
+        w.__pw=true;
+        const args=Array.prototype.slice.call(arguments); args[0]=w;
+        return orig.apply(this,args);
+      };
+    });
+  }catch(e){}
 }
 function perfWrapEnd(){
-  if(!PT||!PT.origFns)return;
-  Object.keys(PT.origFns).forEach(function(k){
-    try{
-      if(k==='SND.play'||k==='SND.draw'){SND[k.slice(4)]=PT.origFns[k];}
-      else{window[k]=PT.origFns[k];}
-    }catch(e){}
-  });
-  PT.origFns=null;
+  if(!PT)return;
+  if(PT.origFns){
+    Object.keys(PT.origFns).forEach(function(k){
+      try{
+        if(k.indexOf('#SND.')===0){SND[k.slice(5)]=PT.origFns[k];}
+        else{window[k]=PT.origFns[k];}
+      }catch(e){}
+    });
+    PT.origFns=null;
+  }
+  if(PT.origTimers){
+    Object.keys(PT.origTimers).forEach(function(k){try{window[k]=PT.origTimers[k];}catch(e){}});
+    PT.origTimers=null;
+  }
 }
 function perfLoafStart(){
   try{
@@ -6977,7 +7012,7 @@ function perfTestBegin(){
     const pw=$('pwModal'); if(pw) pw.classList.remove('show');
     if(typeof inGameNow==='function'&&inGameNow()&&!gameOver){ try{doExitGame();}catch(e){} }
     if(typeof gamePaused==='boolean') gamePaused=false;
-    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0,prof:{},loaf:[],loafObs:null,slowInfo:[],origFns:null};
+    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0,prof:{},loaf:[],loafObs:null,slowInfo:[],origFns:null,hStart:0,hMax:0,hLast:-1,gc:0,gcSum:0};
     $('perfReport').classList.remove('show');
     $('perfHud').classList.add('show');
     $('perfHud').innerHTML='<span>⏱ 性能自测 · 准备开局…</span>';
@@ -6999,6 +7034,7 @@ function perfTestWatch(){
   if(PT.phase==='wait'){
     if(phase==='human'&&!busy&&!dealing){
       PT.phase='run'; PT.frames=[]; PT.prof={}; PT.loaf=[]; PT.slowInfo=[];
+      PT.hStart=0; PT.hMax=0; PT.hLast=-1; PT.gc=0; PT.gcSum=0;
       PT.t0=performance.now(); PT.last=PT.t0; PT.hudAt=0; PT.hudCnt=0; PT.hudT=PT.t0;
       $('perfHud').innerHTML='<span>⏱</span><b id="perfHudFps">--</b><span>FPS</span><i>|</i><span id="perfHudMs">-- ms</span><i>|</i><span id="perfHudLeft">--s</span>';
       perfTestKick();
@@ -7014,12 +7050,17 @@ function perfTestFrame(){
   if(!PT||!PT.on||PT.phase!=='run')return;
   const now=performance.now();
   PT.frames.push(now-PT.last);
+  // 堆采样（performance.memory 可用时）：检测 GC 是否与慢帧同步
+  const __h=_heapNow();
+  if(__h>=0){
+    if(!PT.hStart)PT.hStart=__h;
+    if(__h>PT.hMax)PT.hMax=__h;
+    if(PT.hLast>=0&&__h<PT.hLast-1048576){PT.gc++;PT.gcSum+=(PT.hLast-__h);}
+    PT.hLast=__h;
+  }
   if(now-PT.last>80&&PT.slowInfo.length<24){
     try{
-      const running=document.getAnimations?document.getAnimations().filter(a=>a.playState==='running').length:-1;
-      const nms=document.getAnimations&&document.getAnimations().length;
-      let trans=0; try{ trans=document.getAnimations?document.getAnimations().filter(a=>a.playState==='running'&&!(a.animationName)).length:0; }catch(_){}
-      PT.slowInfo.push({t:+((now-PT.t0)/1000).toFixed(1),ms:Math.round(now-PT.last),anim:running,all:nms,trans:trans,dom:document.getElementsByTagName('*').length,mode:phase+'/'+(busy?'b':'-')+'/'+(autoPlay?'A':'-'),act:PT.lastAct||''});
+      PT.slowInfo.push({t:+((now-PT.t0)/1000).toFixed(1),ms:Math.round(now-PT.last),spark:document.querySelectorAll('.spark').length,dom:document.getElementsByTagName('*').length,mode:phase+'/'+(busy?'b':'-')+'/'+(autoPlay?'A':'-'),act:PT.lastAct||'',heap:__h>0?(__h/1048576).toFixed(1):''});
     }catch(e){}
   }
   PT.last=now; PT.hudCnt++;
@@ -7039,6 +7080,7 @@ function perfTestFinish(){
   if(!PT||!PT.on)return;
   const dur=performance.now()-PT.t0; const st=perfCompute(PT.frames,dur);
   const prof=PT.prof||{}, loaf=(PT.loaf||[]).slice(), slowInfo=(PT.slowInfo||[]).slice(), loafOk=!!PT.loafSupported;
+  const heap={start:PT.hStart,max:PT.hMax,end:PT.hLast,gc:PT.gc,gcSum:PT.gcSum};
   perfWrapEnd(); try{ if(PT.loafObs)PT.loafObs.disconnect(); }catch(e){}
   PT.on=false; if(PT.watch){clearInterval(PT.watch);PT.watch=null;}
   autoPlay=false; updateAutoBadge();
@@ -7074,10 +7116,13 @@ function perfTestFinish(){
   if(st.slow&&st.slow.length)L.push('最慢 '+st.slow.length+' 帧：'+st.slow.map(x=>'第 '+x.t+'s '+x.ms+'ms').join(' ｜ '));
   // ── P7 诊断段：只看能指向根因的东西 ──
   try{
-    const pk=Object.keys(prof).sort((a,b)=>prof[b].tot-prof[a].tot).slice(0,8);
+    const pk=Object.keys(prof).sort((a,b)=>prof[b].tot-prof[a].tot).slice(0,10);
     if(pk.length){
-      L.push('── 脚本耗时（含嵌套，前 8） ──');
+      L.push('── 脚本/回调耗时（含嵌套，前 10） ──');
       pk.forEach(k=>{const r=prof[k];if(r.tot>=3)L.push('  '+k+'：'+Math.round(r.tot)+'ms / '+r.n+' 次 / 单次最慢 '+Math.round(r.max)+'ms');});
+    }
+    if(heap&&heap.start){
+      L.push('── JS 堆：起始 '+(heap.start/1048576).toFixed(1)+'MB ｜ 峰值 '+(heap.max/1048576).toFixed(1)+'MB ｜ 结束 '+(heap.end/1048576).toFixed(1)+'MB ｜ 回落(GC) '+heap.gc+' 次 / 回收 '+(heap.gcSum/1048576).toFixed(1)+'MB ──');
     }
     if(loaf.length){
       const sum=k=>loaf.reduce((a,b)=>a+(b[k]||0),0);
@@ -7091,7 +7136,7 @@ function perfTestFinish(){
     if(slowInfo.length){
       L.push('── 慢帧现场（>80ms，前 6 条） ──');
       slowInfo.slice(0,6).forEach(f=>{
-        L.push('  第 '+f.t+'s '+f.ms+'ms · 运行动画 '+f.anim+'（过渡 '+f.trans+'）· DOM '+f.dom+' · '+f.mode+(f.act?' · 最近动作 '+f.act:''));
+        L.push('  第 '+f.t+'s '+f.ms+'ms · DOM '+f.dom+' · 粒子 '+f.spark+' · '+f.mode+(f.act?' · 最近动作 '+f.act:'')+(f.heap?' · 堆 '+f.heap+'MB':''));
       });
     }
   }catch(e){}
@@ -8353,7 +8398,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2550';
+window.__BUILD__='2026-12-26.2560';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

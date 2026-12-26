@@ -4,7 +4,7 @@
 > 原则：**纯免费、无广告、无充值、无属性加成**；玩法与房间全开，不绑 B 站号；三连/关注只送外观和 UO。
 > 节奏：按批次小步走，每批结束都保持「可运行 + 自测通过 + 可回滚（git tag）」。
  
-> 当前版本：`2026-12-26.2550`（B0 ~ B6 已完成；B6.7 限定池整屏 + 抽卡动画；B7：触屏高画质降负 + 性能自测（含根因诊断段）+ 陪跑传说改色 + 旋转缩放修复）
+> 当前版本：`2026-12-26.2560`（B0 ~ B6 已完成；B6.7 限定池整屏 + 抽卡动画；B7：触屏高画质降负 + 性能自测（含根因诊断二轮）+ 陪跑传说改色 + 旋转缩放修复）
 
 ### 进度
 
@@ -178,6 +178,7 @@
   - 实测（同页 A/B，`@6x` CPU 降速，2 秒主线程 Task）：对局 1855ms → **103ms**（18x）；商城皮肤页 1975ms → **66ms**（30x）；冻结后对局置闲 0 个运行中动画、商城只剩 3 个瞬时过渡。截图 shots2/p4-game-touch-high.png、p4-shop-touch-high.png。
   - 待做 / 评估：真机 GPU 侧（图层/显存）没条件测；DPR 上限在纯 DOM 渲染下无直接手段，暂未做；`verify-perf3` 的开局 <200ms@6x 阈值处于临界（188~256ms 波动，属既有抖动，非本次引入）。
 - **性能自测（2520）**：设置 →「⏱ 性能自测」按钮 → 经典场开局 + AI 托管自动出牌 30 秒（局终自动续下一局）；顶部 HUD 实时显示 FPS / 帧耗 / 剩余秒；结束后出报告（平均 FPS、中位/95/99% 帧耗、最差单帧、1% Low、最低 1 秒、掉帧>33ms / 卡顿>50ms / 冻帧>100ms 计数、评级 A/B/C/D），可一键复制或导出 `uno-perf-YYYYMMDD-HHMM.txt`。
+- **诊断二轮（2560）**：2550 真机报告：平均 51.8fps / 中位 15.9ms / p99 188ms / 冻帧 40 次；LoAF 54 条累计 脚本 7345ms（style+layout 74ms、paint/gpu 781ms、forced 0），但被包裹的 render/flyOut/doPlay 等合计仅 ~220ms，且 LoAF 的 scripts 明细为空 → 300ms 阻塞不在已包裹函数、也不在样式/绘制。2560 追加：① 包裹全部 SND 方法 + toast/endRound/cardHTML/cardClassStr 等；② 拦截 setTimeout/setInterval/rAF 按「回调名@注册行号」计时（验证：人为 180ms 阻塞会被 setTimeout:busyBlock 抓到）；③ performance.memory 堆采样（起始/峰值/结束 + 回落次数），慢帧现场带堆值（区分 GC 停顿）；④ 慢帧现场去掉 document.getAnimations()（可能自激），改记粒子数与堆值。
 - **自测升级为根因诊断版（2550）**：真机 2540 报告平均 39.9fps / 中位 16.7ms / p99 277ms / 1% Low 3.0fps / 冻帧 50 次，且用户观察「牌飞进弃牌堆停顿那一刻骤降个位数」。桌面（含软件合成+CPU 6x）复现不出。报告新增三段诊断：① 脚本耗时（包裹 render/flyOut/doPlay/aiTurn/beginTurn/sparkBurst/SND.play 等，统计次数/总耗时/单次最慢）；② 浏览器长帧 LoAF（Chrome 123+：脚本 / 样式布局 / 绘制合成 三段各占多久 + 脚本明细 + 强制样式布局）；③ 慢帧现场（运行动画数/过渡数/DOM 数/阶段/最近动作）。另：触屏冻结 `#wrap::after` 全屏光斑大图层动画；HUD 由 innerHTML 重写改为原地改文本；报告画质行显示触屏降负是否生效。
 - **触屏过渡降负 + 自测报告修正（2540）**：真机 iQOO Z8 报告（2520）显示中位 16.8ms 但 p95 158ms、最差 411ms、67 次冻帧。根因：P4 只冻结了常驻动画，`transition` 里的 `box-shadow .34s / filter .25s` 仍在每次 class 切换时逐帧重绘（.card playable 开关 × 7 张 + .avatar/.frame-ring/.mini-card/.opponent/.color-dot 的 .3s 过渡）。修：body.touch 下 .card 仅保留 transform 过渡，其余这些元素的过渡置 none；自测报告修 1% Low（原取最快 1%，改为最慢 1% 尾部）并新增「最慢 5 帧（带时间点）」。
 - **旋转缩放修复（2530）**：手机自动横屏后画面比例被压成怪比例。根因：`fit()` 用 `visualViewport` 求 min 兜底，但旋转/容器切换过渡期 vv 可能还是旧方向的旧值（竖屏 412×915），导致舞台被算成 0.32 倍（412×232）；且 fit 只在 resize/orientationchange 各打一枪，命中中间态就卡死。修：vv 仅在与布局视口量级一致（±80px 或 15%）时才采用；`refitBurst()` 在 resize/旋转/容器变化/可见性变化/ResizeObserver 后 80~2500ms 连打 7 枪补稳；`applyToyContainer` 方向与当前视口不一致的旧状态直接忽略。

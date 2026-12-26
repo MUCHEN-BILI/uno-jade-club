@@ -1,0 +1,58 @@
+{
+  "title": "UNO 翡翠牌馆 · 宣传片样片",
+  "fps": 60,
+  "width": 1920,
+  "height": 1080,
+  "voices": {
+    "male": { "id": "zh-CN-YunxiNeural", "rate": "+8%", "pitch": "-2Hz" },
+    "female": { "id": "zh-CN-XiaoyiNeural", "rate": "+10%", "pitch": "+2Hz" }
+  },
+  "gapLine": 0.22,
+  "gapScene": 0.45,
+  "scenes": [
+    {
+      "id": "pool",
+      "name": "神话十连",
+      "lines": [
+        { "v": "male", "text": "全服，只有两百份。" },
+        { "v": "male", "text": "黄铜大本钟，抽到就有唯一编号。" }
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "钟楼名册",
+      "lines": [
+        { "v": "female", "text": "等等，我不是只想打把 UNO 吗？" },
+        { "v": "female", "text": "怎么一进来，就开始抢编号了……" }
+      ]
+    },
+    {
+      "id": "table",
+      "name": "牌桌玩法",
+      "lines": [
+        { "v": "male", "text": "经典、技能决斗、叠叠叠，三种玩法。" },
+        { "v": "male", "text": "+2、+4 一路往上叠，万能牌四色随你切。" },
+        { "v": "male", "text": "想找真人打？随机匹配，两个人就能开局。" }
+      ]
+    },
+    {
+      "id": "showcase",
+      "name": "十五套卡面",
+      "lines": [
+        { "v": "female", "text": "十五套卡面，从经典一路攒到巅峰牌佬。" },
+        { "v": "female", "text": "神话限定、排位专属，全都能自己肝出来。" },
+        { "v": "female", "text": "哦，巅峰那套……得打到最高段位才给。" }
+      ]
+    },
+    {
+      "id": "online",
+      "name": "联机与段位",
+      "lines": [
+        { "v": "male", "text": "联机排位有段位，也有专属奖励。" },
+        { "v": "male", "text": "点开视频下方链接就能玩，不花钱，图一乐。" },
+        { "v": "female", "text": "还有……记得喊 UNO！" },
+        { "v": "male", "text": "本视频配音由人工智能合成。" }
+      ]
+    }
+  ]
+}

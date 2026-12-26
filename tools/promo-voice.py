@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""按 promo-script.json 合成男女双声 AI 配音与精确逐句时间轴。"""
+import asyncio, json, os, re, subprocess, sys
+import edge_tts
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, 'tools', 'promo-script.json')
+OUT = os.path.join(ROOT, 'promo', '.voice')
+FFMPEG = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
+REUSE = '--reuse' in sys.argv
+
+
+def dur(path):
+    r = subprocess.run([FFMPEG, '-i', path], capture_output=True, text=True)
+    m = re.search(r'Duration:\s*(\d+):(\d+):(\d+\.\d+)', r.stderr)
+    if not m:
+        raise RuntimeError('无法读取时长: ' + path)
+    return round(int(m.group(1))*3600 + int(m.group(2))*60 + float(m.group(3)), 3)
+
+
+async def synth(text, voice, path):
+    """合成单句 mp3，并用 SentenceBoundary 事件返回精确语音时长（秒）。"""
+    if REUSE and os.path.exists(path) and os.path.getsize(path) > 1000:
+        return dur(path)
+    com = edge_tts.Communicate(text, voice['id'], rate=voice.get('rate', '+0%'), pitch=voice.get('pitch', '+0Hz'))
+    audio = bytearray()
+    last_end = 0
+    async for chunk in com.stream():
+        ct = chunk.get('type') if isinstance(chunk, dict) else chunk.type
+        if ct == 'audio':
+            data = chunk.get('data') if isinstance(chunk, dict) else chunk.data
+            audio.extend(data)
+        elif ct in ('WordBoundary', 'SentenceBoundary'):
+            off = chunk.get('offset') if isinstance(chunk, dict) else chunk.offset
+            du = chunk.get('duration') if isinstance(chunk, dict) else chunk.duration
+            last_end = max(last_end, (off + du) / 10_000_000)
+    with open(path, 'wb') as f:
+        f.write(audio)
+    # 词级边界不含句尾静音，补 0.18s 呼吸余量
+    return round(last_end + 0.18, 3) if last_end > 0 else 0.0
+
+
+def ts(sec):
+    ms = int(round(sec * 1000))
+    h, ms = divmod(ms, 3600000)
+    m, ms = divmod(ms, 60000)
+    s, ms = divmod(ms, 1000)
+    return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+
+
+async def main():
+    cfg = json.load(open(SCRIPT, encoding='utf-8'))
+    os.makedirs(OUT, exist_ok=True)
+    lines = []
+    t = 0.0
+    for si, sc in enumerate(cfg['scenes']):
+        s_start = t
+        for li, ln in enumerate(sc['lines']):
+            v = cfg['voices'][ln['v']]
+            path = os.path.join(OUT, f'L{si:02d}_{li:02d}.mp3')
+            for attempt in range(3):
+                try:
+                    d = await synth(ln['text'], v, path)
+                    break
+                except Exception as e:
+                    if attempt == 2:
+                        raise
+                    await asyncio.sleep(0.8)
+            lines.append({'scene': si, 'sceneId': sc['id'], 'voice': ln['v'],
+                          'text': ln['text'], 'path': path, 'start': t, 'end': t + d, 'dur': d})
+            print(f"  [{si}:{li}] {ln['v']:6s} {d:5.2f}s  {ln['text']}")
+            t += d + cfg['gapLine']
+        # 去掉句尾多出的 gapLine，再加幕间停顿
+        t -= cfg['gapLine']
+        sc['audioStart'] = round(s_start, 4)
+        sc['audioEnd'] = round(t, 4)
+        sc['audioDur'] = round(t - s_start, 4)
+        t += cfg['gapScene']
+
+    total = round(sum(s['audioDur'] for s in cfg['scenes']) + cfg['gapScene'] * (len(cfg['scenes']) - 1), 3)
+    # 拼接音轨：用 adelay 将每句对齐到绝对时间，再 amix
+    inputs = []
+    filt = []
+    for i, ln in enumerate(lines):
+        inputs += ['-i', ln['path']]
+        filt.append(f"[{i}:a]adelay={int(round(ln['start']*1000))}|{int(round(ln['start']*1000))}[a{i}]")
+    mix_in = ''.join(f'[a{i}]' for i in range(len(lines)))
+    filt.append(f"{mix_in}amix=inputs={len(lines)}:duration=longest,volume={len(lines)},atrim=0:{total}[out]")
+    wav = os.path.join(OUT, 'voice.wav')
+    subprocess.run([FFMPEG, '-y', '-loglevel', 'error', *inputs,
+                    '-filter_complex', ';'.join(filt), '-map', '[out]', '-t', str(total),
+                    '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', wav], check=True, timeout=120)
+
+    srt = os.path.join(OUT, 'subs.srt')
+    with open(srt, 'w', encoding='utf-8') as f:
+        for i, ln in enumerate(lines, 1):
+            f.write(f"{i}\n{ts(ln['start'])} --> {ts(ln['end'])}\n{ln['text']}\n\n")
+
+    json.dump({'config': cfg, 'lines': lines, 'total': total, 'voiceWav': wav, 'srt': srt},
+              open(os.path.join(OUT, 'timeline.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    print(f'\n✓ 配音合成完成：{len(lines)} 句，总时长 {total:.2f}s')
+    for s in cfg['scenes']:
+        print(f"  幕 {s['id']:10s} {s['audioStart']:6.2f} → {s['audioEnd']:6.2f}  ({s['audioDur']:.2f}s)")
+
+
+if __name__ == '__main__':
+    asyncio.run(main())

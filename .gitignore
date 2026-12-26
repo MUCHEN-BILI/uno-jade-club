@@ -5,6 +5,10 @@ release/
 *.zip
 promo/*.mp4
 promo/.check/
+promo/.qa/
+promo/.frames/
+promo/.voice/
+promo/.video/
 .DS_Store
 Thumbs.db
 .env

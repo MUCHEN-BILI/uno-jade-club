@@ -3957,6 +3957,8 @@ async function poolPull(n){
     if(res.kind==='mythic'){
       if(!SAVE.owned.skins.includes(POOL.mythSkin))SAVE.owned.skins.push(POOL.mythSkin);
       st.myth={skin:POOL.mythSkin,serial:0,epoch:SAVE.mythEpoch||0};
+      SAVE.equipped.skin=POOL.mythSkin;   // 抽到神话大奖自动装备，直接能在牌桌看到
+      try{applySkin();applyEquipped();}catch(e){}
     }else if(res.kind==='legend'){if(!SAVE.owned.skins.includes(res.skin))SAVE.owned.skins.push(res.skin);}
     else if(res.kind==='frame'){if(!SAVE.owned.frames.includes(res.id))SAVE.owned.frames.push(res.id);}
     else if(res.kind==='title'){if(!SAVE.owned.titles.includes(res.id))SAVE.owned.titles.push(res.id);}
@@ -3980,7 +3982,7 @@ function showMythFx(){
   const st=poolState();
   let fx=$('mythFx');
   if(!fx){fx=document.createElement('div');fx.id='mythFx';fx.className='myth-fx';document.body.appendChild(fx);}
-  fx.innerHTML=`<div class="myth-card"><div class="mc-tag">神话大奖 · 限定</div><div class="mc-name">${POOL.mythName}</div><div class="mc-no">全服编号 No.${poolPad3(st.myth&&st.myth.serial)}</div><div class="mc-sub">已加入收藏 · 可在「卡牌皮肤」中装备</div></div>`;
+  fx.innerHTML=`<div class="myth-card"><div class="mc-tag">神话大奖 · 限定</div><div class="mc-name">${POOL.mythName}</div><div class="mc-no">全服编号 No.${poolPad3(st.myth&&st.myth.serial)}</div><div class="mc-sub">已加入收藏并自动装备 · 可在「卡牌皮肤」中切换</div></div>`;
   fx.classList.add('show');
   clearTimeout(showMythFx._t);
   showMythFx._t=setTimeout(()=>fx.classList.remove('show'),2800);
@@ -6460,12 +6462,12 @@ function renderShop(){
   const iconPreview=(d,id)=>cat==='frames'
     ? `<div class="icon-demo"><div class="avatar-wrap"><div class="avatar">🃏</div><div class="frame-ring has fr-${id}"></div></div></div>`
     : `<div class="icon-demo"><div class="title-chip tt-${d.rar}${d.cond?' tt-ach':''}" style="--tc:${d.color||'#3390ff'};--tc2:${d.color2||'#1a2a44'}">${d.text}</div></div>`;
-  $('shopGrid').innerHTML=Object.entries(defs).filter(([id,d])=>!d.pool).map(([id,d])=>{
+  $('shopGrid').innerHTML=Object.entries(defs).map(([id,d])=>{
     const owned=SAVE.owned[cat].includes(id),eq=SAVE.equipped[EQKEY[cat]]===id;
     const can=SAVE.beans>=d.price;
     const isAch=!!d.cond;   // 成就称号：达成条件自动解锁
-    const locked=(d.toy||isAch)&&!owned;
-    const label=locked?(d.toy?'🔒 活动限定':'🔒 未达成'):eq?'✓ 使用中':owned?'点击装备':d.price===0?'免费领取':can?`🪙 ${d.price}`:'🪙 UO 不足';
+    const locked=(d.toy||isAch||d.pool)&&!owned;
+    const label=locked?(d.toy?'🔒 活动限定':d.pool?'🔒 神话池限定':'🔒 未达成'):eq?'✓ 使用中':owned?'点击装备':d.price===0?'免费领取':can?`🪙 ${d.price}`:'🪙 UO 不足';
     const cls=locked?'locked':eq||owned?'owned':can||d.price===0?'can':'poor';
     const preview=cat==='skins'?cardPreview(id):iconPreview(d,id);
     return `<div class="skin-card">${eq?'<div class="equipped-mark">使用中</div>':''}${d.toy?'<div class="toy-mark">活动限定</div>':(isAch?'<div class="toy-mark ach">成就</div>':'')}${preview}
@@ -6475,6 +6477,7 @@ function renderShop(){
   }).join('');
   $('shopGrid').querySelectorAll('.buy-btn').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id,d=defs[id];
+    if(d.pool&&!SAVE.owned[cat].includes(id)){toast('神话池限定：在商城「神话池」祈愿获得');return;}
     if(d.toy&&!SAVE.owned[cat].includes(id)){toast('活动限定：在 B 站「牌友礼遇」完成关注 / 三连即可获得');return;}
     if(d.cond&&!SAVE.owned[cat].includes(id)){toast('成就称号：'+d.desc+'，达成后自动解锁');return;}
     if(SAVE.owned[cat].includes(id)){SAVE.equipped[EQKEY[cat]]=id;saveGame();applySkin();applyEquipped();renderShop();SND.equip();toast('已装备 '+d.name);}
@@ -7822,7 +7825,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2480';
+window.__BUILD__='2026-12-26.2490';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

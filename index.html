@@ -7317,11 +7317,14 @@ async function toyBoot(){
 }
 function applyToyContainer(st){
   if(!st)return;
+  // 旋转过渡期间可能收到旧方向的容器状态：方向与当前视口不一致就先忽略，等下一次回调
+  try{ const land=window.innerWidth>window.innerHeight; if(st.orientation&&((st.orientation==='landscape')!==land))return; }catch(e){}
   const sa=st.safeArea||{};
   const w=$('wrap');
   w.style.paddingTop=(sa.top||0)+'px';w.style.paddingBottom=(sa.bottom||0)+'px';
   w.style.paddingLeft=(sa.left||0)+'px';w.style.paddingRight=(sa.right||0)+'px';
   fit();setTimeout(fit,260);
+  try{if(typeof refitBurst==='function')refitBurst();}catch(e){}
 }
 /* ── 合规昵称/头像 UI（Toy 内隐藏自由输入框） ── */
 function setupToyUI(){
@@ -8185,9 +8188,14 @@ function fit(){
   const s=$('stage'),w=$('wrap'),cs=getComputedStyle(w);
   const padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0,padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
   let vw=w.clientWidth-padL-padR, vh=w.clientHeight-padT-padB;
-  // 部分 App WebView 的布局视口比实际可见区域大（沉浸态/全屏切换瞬间）：再用 visualViewport 兜底取小值
+  // 部分 App WebView 的布局视口比实际可见区域大（沉浸态/全屏切换瞬间）：再用 visualViewport 兜底取小值。
+  // 但旋转/容器切换过渡期间 vv 可能还是旧方向的值（例如竖屏 412×915），直接取 min 会把画面压成怪比例 → 只在 vv 与布局视口量级一致时才采用
   const vv=window.visualViewport;
-  if(vv&&vv.width>10&&vv.height>10){vw=Math.min(vw,vv.width-padL-padR);vh=Math.min(vh,vv.height-padT-padB);}
+  if(vv&&vv.width>10&&vv.height>10){
+    const wv=w.clientWidth,hv=w.clientHeight;
+    const closeW=Math.abs(vv.width-wv)<=Math.max(80,wv*.15), closeH=Math.abs(vv.height-hv)<=Math.max(80,hv*.15);
+    if(closeW&&closeH){vw=Math.min(vw,vv.width-padL-padR);vh=Math.min(vh,vv.height-padT-padB);}
+  }
   if(vw<=10||vh<=10)return;
   // 高度固定 720 逻辑像素：先按高度定缩放，再让舞台宽度=屏幕宽/缩放 → 画面铺满、无左右留白
   let scale=Math.max(.05,vh/720);
@@ -8219,10 +8227,19 @@ function fitMenu(){
   if(Math.abs(sc-1)>.001){box.style.transform=`scale(${sc.toFixed(4)})`;box.style.transformOrigin='center center';}
 }
 /*__MENUW__fitmenu__END*/
-window.addEventListener('resize',fit);
-window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2520';
+/* 尺寸稳定器：旋转 / 容器切换会让视口在几百毫秒内连续跳变。fit() 是幂等的，变化后分多个时间点连打几枪保证落在稳定态；ResizeObserver 兜底 */
+let _fitTimers=[];
+function refitBurst(){
+  for(const t of _fitTimers)clearTimeout(t);
+  _fitTimers=[80,200,400,700,1100,1700,2500].map(ms=>setTimeout(()=>{fit();},ms));
+}
+window.addEventListener('resize',()=>{fit();refitBurst();});
+window.addEventListener('orientationchange',refitBurst);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fit();refitBurst();});
+try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
+try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
+window.__BUILD__='2026-12-26.2530';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

@@ -2063,6 +2063,20 @@ body.touch .li-ico,body.touch .li-name{animation-play-state:paused!important}
 /* 一次性动画不受影响（流星皮肤落地冲击等） */
 body.touch .discard-slot .card.skin-meteor.impact{animation-play-state:running!important}
 /*__P4__touch-pause__END__*/
+/*__P5__perf-test__START__*/
+/* 性能自测：顶部实时帧率 HUD + 报告弹窗 */
+#perfHud{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:400;display:none;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(6,10,8,.88);border:1px solid rgba(246,217,138,.7);color:#ffe9a8;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.4px;box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none;white-space:nowrap}
+#perfHud.show{display:flex}
+#perfHud b{font-size:17px;color:#fff;margin:0 1px}
+#perfHud i{font-style:normal;opacity:.7;font-weight:700;margin:0 4px}
+#perfReport{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;background:rgba(4,7,5,.86)}
+#perfReport.show{display:flex}
+#perfReport .pr-box{width:min(700px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#1d2a22,#0d1511);border:1px solid rgba(246,217,138,.55);border-radius:18px;padding:20px 24px 18px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+#perfReport h3{color:#f6d98a;font-size:19px;letter-spacing:1px;margin:0 0 10px}
+#perfReport .pr-pre{font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.7;color:#dfe9dc;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.38);border:1px dashed rgba(246,217,138,.28);border-radius:10px;padding:12px 14px;margin:0 0 14px;user-select:text}
+#perfReport .pr-actions{display:flex;gap:10px;flex-wrap:wrap}
+#perfReport .pr-actions .btn{flex:1;min-width:110px}
+/*__P5__perf-test__END__*/
 .hidden{display:none!important}
 
 /* 锤子：屏幕实际尺寸恒定（舞台被 scale 缩放，这里乘 invScale 抵消） */
@@ -2506,7 +2520,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .card.skin-hourglass:not(.back){border:0;border-radius:13px;background:#1a0f05;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.6),0 0 18px rgba(255,178,70,.58)}
 .card.skin-hourglass:not(.back) .face{inset:0;border:0;border-radius:13px;background:url(assets/skins/hourglass-card.webp) center/100% 100% no-repeat;box-shadow:none;overflow:hidden;animation:none}
 .card.skin-hourglass:not(.back) .face::before{display:none}
-.card.skin-hourglass:not(.back) .oval{position:absolute;left:27.5%;top:50%;width:36px;height:36px;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;box-shadow:none;overflow:visible;z-index:3}
+.card.skin-hourglass:not(.back) .oval{position:absolute;left:19.4%;top:49.6%;width:36px;height:36px;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;box-shadow:none;overflow:visible;z-index:3}
 .card.skin-hourglass:not(.back) .oval::before{display:none}
 .card.skin-hourglass:not(.back) .oval span{transform:none;font-style:normal;font-size:23px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9);margin:0}
 .card.skin-hourglass:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f3dcb0 60%,#d4ad6e);border:1px solid #7a4d14;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
@@ -2590,6 +2604,24 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .card.skin-clock.wild:not(.back) .oval{background:radial-gradient(circle at 38% 30%,#fffdf4 0%,#f6ead0 55%,#d8b97c 100%);box-shadow:inset 0 2px 6px rgba(96,56,14,.32),0 0 0 1.5px rgba(255,232,170,.75),0 2px 8px rgba(0,0,0,.45)}
 .card.skin-clock.wild:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-weight:900;font-size:22px;letter-spacing:0;line-height:1;margin:0;background:linear-gradient(180deg,#8a4410 0%,#2a1206 46%,#6a3208 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 rgba(255,248,224,.95)) drop-shadow(0 0 3px rgba(255,240,200,.5))}
 .card.skin-clock.wild:not(.back) .corner{background:linear-gradient(90deg,#a02218 0 25%,#b07412 0 50%,#1a6a4e 0 75%,#1e48a2 0)}
+
+/* ================= B7 陪跑传说 · 花色改色立绘（只改底色域，黄铜框保留）+ 四色万能牌 ================= */
+.card.skin-hourglass.red:not(.back) .face{background:url(assets/skins/hourglass-card-red.webp) center/100% 100% no-repeat}
+.card.skin-hourglass.yellow:not(.back) .face{background:url(assets/skins/hourglass-card-yellow.webp) center/100% 100% no-repeat}
+.card.skin-hourglass.green:not(.back) .face{background:url(assets/skins/hourglass-card-green.webp) center/100% 100% no-repeat}
+.card.skin-hourglass.wild:not(.back) .face{background:url(assets/skins/hourglass-card-wild.webp) center/100% 100% no-repeat}
+.card.skin-astrolabe.red:not(.back) .face{background:url(assets/skins/astrolabe-card-red.webp) center/100% 100% no-repeat}
+.card.skin-astrolabe.yellow:not(.back) .face{background:url(assets/skins/astrolabe-card-yellow.webp) center/100% 100% no-repeat}
+.card.skin-astrolabe.green:not(.back) .face{background:url(assets/skins/astrolabe-card-green.webp) center/100% 100% no-repeat}
+.card.skin-astrolabe.wild:not(.back) .face{background:url(assets/skins/astrolabe-card-wild.webp) center/100% 100% no-repeat}
+/* 万能牌：立绘自带四色过渡，去掉旧 conic 贴纸；数字回到象牙盘深色 */
+.card.skin-hourglass.wild:not(.back) .oval,.card.skin-astrolabe.wild:not(.back) .oval{background:none;box-shadow:none}
+.card.skin-hourglass.wild:not(.back) .oval span,.card.skin-astrolabe.wild:not(.back) .oval span{color:#2a1206;text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9)}
+/* 修 B6.4 遗留：铭牌规则里 inset:auto 写在 top/bottom 之后把两者重置成 auto → 被 flex 居中叠在卡面中间；三款皮肤都中招 */
+.card.skin-clock:not(.back) .face::before{top:3.1%!important;bottom:auto!important}
+.card.skin-clock:not(.back) .face::after{top:auto!important;bottom:3.4%!important}
+.card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{top:3%!important;bottom:auto!important}
+.card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{top:auto!important;bottom:3.2%!important}
 
 /* ================= B6.7 限定池整屏舞台（大图铺满 + 右下单抽/十连） ================= */
 .sc-main.pool-mode{padding:0!important;overflow:hidden}
@@ -2772,6 +2804,17 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <!--__B3__chips__END-->
 
   <div class="toast" id="toast"></div>
+  <!-- 性能自测：实时帧率 HUD + 报告弹窗 -->
+  <div id="perfHud"></div>
+  <div id="perfReport"><div class="pr-box">
+    <h3>⏱ 性能自测报告</h3>
+    <div class="pr-pre" id="perfReportText"></div>
+    <div class="pr-actions">
+      <button class="btn primary" id="perfCopyBtn">📋 复制报告</button>
+      <button class="btn" id="perfExportBtn">⬇ 导出 .txt</button>
+      <button class="btn" id="perfCloseBtn">关闭</button>
+    </div>
+  </div></div>
   <div class="uno-flash" id="unoFlash">UNO!</div>
 
   <!-- 首次进入：新牌友 / 老牌友 -->
@@ -3084,6 +3127,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 
       <div class="setting-row"><div><div class="setting-label">📋 诊断信息</div><div class="setting-desc">遇到卡顿/报错时点这里，一键复制版本、机型、画质与最近错误</div></div><button class="setting-btn" id="setCopyDiag">复制诊断</button></div>
       <!--__B1__diag-row__END-->
+      <div class="setting-row"><div><div class="setting-label">⏱ 性能自测</div><div class="setting-desc">自动托管打一局（约 30 秒）：顶部实时帧率，结束后生成可复制 / 导出的性能报告</div></div><button class="setting-btn" id="setPerfTest">开始测试</button></div>
       <div class="setting-row"><div><div class="setting-label">🧹 清除游戏数据</div><div class="setting-desc">清空 UO、皮肤、头像框、称号、战绩与引导记录；B 站云存档一并清除（不可撤销）</div></div><button class="setting-btn danger" id="setClearSave">清除数据</button></div>
 
       <!-- 开发者选项（隐藏） -->
@@ -6837,6 +6881,129 @@ $('setSfxToggle').onclick=()=>{
   if(SFX_ON)sfx(720,.1,'sine',.05);
 };
 if($('setCopyDiag'))$('setCopyDiag').onclick=()=>{try{window.__copyDiag();}catch(e){}};
+/*__P5__perf-test__START__*/
+const PERF_TEST_MS=30000;
+let PT=null;
+function perfCompute(frames,durMs){
+  const n=frames.length; if(!n)return null;
+  const s=[...frames].sort((a,b)=>a-b);
+  const avg=s.reduce((a,b)=>a+b,0)/n;
+  const k=Math.max(1,Math.floor(n*.01));
+  const low1=1000/(s.slice(0,k).reduce((a,b)=>a+b,0)/k);
+  let acc=0,cnt=0,cur=0,minSec=0; const secs=[];
+  for(const f of frames){acc+=f;cnt++;cur+=f;if(cur>=1000){const v=1000*cnt/acc;secs.push(v);if(!minSec||v<minSec)minSec=v;acc=0;cnt=0;cur=0;}}
+  let j33=0,j50=0,j100=0; for(const f of frames){if(f>33.4)j33++;if(f>50)j50++;if(f>100)j100++;}
+  return {n,dur:durMs/1000,avg,avgFps:1000/avg,med:s[Math.floor(n*.5)],p95:s[Math.min(n-1,Math.floor(n*.95))],p99:s[Math.min(n-1,Math.floor(n*.99))],max:s[n-1],low1,minSec,j33,j50,j100};
+}
+function perfTestBegin(){
+  try{
+    if(PT&&PT.on)return;
+    if(typeof ONLINE!=='undefined'&&ONLINE.on&&ONLINE.inGame)return;
+    const st=$('settingsOverlay'); if(st) st.classList.remove('show');
+    const pw=$('pwModal'); if(pw) pw.classList.remove('show');
+    if(typeof inGameNow==='function'&&inGameNow()&&!gameOver){ try{doExitGame();}catch(e){} }
+    if(typeof gamePaused==='boolean') gamePaused=false;
+    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0};
+    $('perfReport').classList.remove('show');
+    $('perfHud').classList.add('show');
+    $('perfHud').innerHTML='<span>⏱ 性能自测 · 准备开局…</span>';
+    gameMode='classic'; myChar=null;
+    try{ matchBusy=false; }catch(e){}
+    startGame();
+    PT.watch=setInterval(perfTestWatch,120);
+  }catch(e){ try{toast('性能自测启动失败：'+e.message,2000);}catch(_){}; if(PT){PT.on=false;PT=null;} try{$('perfHud').classList.remove('show');}catch(_){} }
+}
+function perfTestKick(){
+  if(!PT||!PT.on)return;
+  autoPlay=true; updateAutoBadge();
+  try{ if(typeof stopTurnTimer==='function') stopTurnTimer(); }catch(e){}
+  try{ if(phase==='human'&&!busy&&!dealing) autoPlayTurn(gen); }catch(e){}
+}
+function perfTestWatch(){
+  if(!PT||!PT.on)return;
+  if(PT.phase==='wait'){
+    if(phase==='human'&&!busy&&!dealing){
+      PT.phase='run'; PT.frames=[]; PT.t0=performance.now(); PT.last=PT.t0; PT.hudAt=0; PT.hudCnt=0; PT.hudT=PT.t0;
+      perfTestKick();
+      requestAnimationFrame(perfTestFrame);
+    }
+    return;
+  }
+  if(PT.phase!=='run')return;
+  if(gameOver){ try{ startGame(); }catch(e){} return; }
+  if(phase==='human'&&!busy&&!dealing&&!autoPlay){ perfTestKick(); }
+}
+function perfTestFrame(){
+  if(!PT||!PT.on||PT.phase!=='run')return;
+  const now=performance.now();
+  PT.frames.push(now-PT.last); PT.last=now; PT.hudCnt++;
+  if(now-PT.hudAt>=250){
+    PT.hudAt=now;
+    const dt=now-PT.hudT; const fps=PT.hudCnt*1000/Math.max(1,dt);
+    PT.hudCnt=0; PT.hudT=now;
+    const left=Math.max(0,(PT.dur-(now-PT.t0))/1000);
+    $('perfHud').innerHTML='<span>⏱</span><b>'+fps.toFixed(0)+'</b><span>FPS</span><i>|</i><span>'+(1000/Math.max(1,fps)).toFixed(1)+' ms</span><i>|</i><span>'+left.toFixed(0)+'s</span>';
+  }
+  if(now-PT.t0>=PT.dur){ perfTestFinish(); return; }
+  requestAnimationFrame(perfTestFrame);
+}
+function perfTestFinish(){
+  if(!PT||!PT.on)return;
+  const dur=performance.now()-PT.t0; const st=perfCompute(PT.frames,dur);
+  PT.on=false; if(PT.watch){clearInterval(PT.watch);PT.watch=null;}
+  autoPlay=false; updateAutoBadge();
+  $('perfHud').classList.remove('show'); $('perfHud').innerHTML='';
+  try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver) doExitGame(); }catch(e){}
+  PT=null;
+  if(!st){ toast('没有采到帧，请重试'); return; }
+  const d=new Date(); const pad=(x)=>String(x).padStart(2,'0');
+  const ts=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  const qn=['低（极简）','中（性能）','高（原画）'][SAVE.quality|0]||'?';
+  const ua=(navigator.userAgent||'').slice(0,130);
+  const dm=(navigator.deviceMemory?(' · 内存 '+navigator.deviceMemory+'GB'):'');
+  let grade;
+  if(st.low1>=50&&st.p95<=22) grade='A · 流畅';
+  else if(st.avgFps>=50&&st.p95<=30) grade='B · 基本流畅';
+  else if(st.avgFps>=40) grade='C · 有点卡';
+  else grade='D · 卡顿';
+  const L=[];
+  L.push('【UNO 翡翠牌馆 · 性能自测报告】');
+  L.push('时间：'+ts);
+  L.push('版本：'+(window.__BUILD__||'?'));
+  L.push('画质：'+qn+' · 视口：'+window.innerWidth+'×'+window.innerHeight+' @DPR'+(window.devicePixelRatio||1).toFixed(2));
+  L.push('设备：核心 '+(navigator.hardwareConcurrency||'?')+dm);
+  L.push('UA：'+ua);
+  L.push('场景：经典场 4 人桌 · AI 托管自动出牌 · '+st.dur.toFixed(1)+' 秒 / '+st.n+' 帧');
+  L.push('──────────────────────────────');
+  L.push('平均 FPS：'+st.avgFps.toFixed(1));
+  L.push('中位帧耗：'+st.med.toFixed(1)+' ms ｜ 平均帧耗：'+st.avg.toFixed(1)+' ms');
+  L.push('95% 帧耗：'+st.p95.toFixed(1)+' ms ｜ 99% 帧耗：'+st.p99.toFixed(1)+' ms');
+  L.push('最差单帧：'+st.max.toFixed(1)+' ms');
+  L.push('1% Low：'+st.low1.toFixed(1)+' fps ｜ 最低 1 秒：'+st.minSec.toFixed(1)+' fps');
+  L.push('掉帧(>33ms)：'+st.j33+' 帧 ('+(st.j33/st.n*100).toFixed(1)+'%) ｜ 卡顿(>50ms)：'+st.j50+' 帧 ｜ 冻帧(>100ms)：'+st.j100+' 次');
+  L.push('──────────────────────────────');
+  L.push('评级：'+grade);
+  const txt=L.join('\n');
+  window.__perfReportTxt=txt;
+  $('perfReportText').textContent=txt;
+  $('perfReport').classList.add('show');
+}
+function perfCopyReport(){
+  const t=window.__perfReportTxt||''; if(!t)return;
+  const fallback=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制性能报告'); }catch(e){ toast('复制失败，请手动选中文本复制'); } };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('已复制性能报告')).catch(fallback); } else fallback(); }catch(e){ fallback(); }
+}
+function perfExportReport(){
+  const t=window.__perfReportTxt||''; if(!t)return;
+  const d=new Date(); const pad=(x)=>String(x).padStart(2,'0');
+  const fn='uno-perf-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.txt';
+  try{ const blob=new Blob([t],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove();}catch(e){}},500); toast('已导出 '+fn); }catch(e){ toast('导出失败'); }
+}
+if($('setPerfTest')) $('setPerfTest').onclick=perfTestBegin;
+if($('perfCopyBtn')) $('perfCopyBtn').onclick=perfCopyReport;
+if($('perfExportBtn')) $('perfExportBtn').onclick=perfExportReport;
+if($('perfCloseBtn')) $('perfCloseBtn').onclick=()=>$('perfReport').classList.remove('show');
+/*__P5__perf-test__END__*/
 /*__B1__diag-handler__END*/
 if($('setRealSfxToggle'))$('setRealSfxToggle').onclick=()=>{
   REAL_SFX_ON=!REAL_SFX_ON;
@@ -8055,7 +8222,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2510';
+window.__BUILD__='2026-12-26.2520';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

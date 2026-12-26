@@ -280,5 +280,13 @@ const s3 = await (await counter.fetch(new Request('https://c/serial/next'))).jso
 const pk = await (await counter.fetch(new Request('https://c/serial/peek'))).json();
 check('27 限量编号：连续取号 1/2/3 不重复，peek 返回当前最大号', s1.n === 1 && s2.n === 2 && s3.n === 3 && pk.n === 3, JSON.stringify({ s1, s2, s3, pk }));
 
+
+// 28 一键清服神话：错 key 拒绝；对 key 编号归零 + epoch+1；之后取号从 001 重新开始
+const st0 = await (await counter.fetch(new Request('https://c/serial/state'))).json();
+const bad = await counter.fetch(new Request('https://c/admin/reset-mythics', { method: 'POST', headers: { 'x-admin-key': 'wrong' } }));
+const okR = await (await counter.fetch(new Request('https://c/admin/reset-mythics', { method: 'POST', headers: { 'x-admin-key': 'uno-dev-8523' } }))).json();
+const s4 = await (await counter.fetch(new Request('https://c/serial/next'))).json();
+check('28 一键清服：错误 key 403；正确 key 编号归零且 epoch+1；再取号从 1 开始并带新 epoch', st0.n === 3 && st0.epoch === 1 && bad.status === 403 && okR.ok && okR.n === 0 && okR.epoch === 2 && s4.n === 1 && s4.epoch === 2, JSON.stringify({ st0, bad: bad.status, okR, s4 }));
+
 console.log(`==== ${results.filter(Boolean).length}/${results.length} passed ====`);
 if (results.some((x) => !x)) process.exit(1);

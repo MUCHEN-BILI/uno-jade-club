@@ -2,6 +2,9 @@ name = "uno-mp"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[vars]
+ADMIN_KEY = "uno-dev-8523"
+
 routes = [
   { pattern = "uno-muchen.us.ci", custom_domain = true }
 ]

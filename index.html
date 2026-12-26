@@ -2262,6 +2262,145 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .online-ping.warn{color:#d08a0e}
 .online-ping.bad{color:#c2273d}
 /*__B3__css__END*/
+/* ================= B6：商城独立整屏场景 + 神话池 + 神话/传说皮肤 ================= */
+#shopOverlay.shop-scene{position:fixed;inset:0;z-index:132;display:none;flex-direction:column;padding:0;overflow:hidden;background:radial-gradient(ellipse at 18% 0%,rgba(26,96,72,.55),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(120,78,24,.35),transparent 55%),linear-gradient(160deg,#07130f 0%,#0b1f18 48%,#060d0a 100%);color:#f4ead2;font-family:inherit}
+#shopOverlay.shop-scene.show{display:flex}
+#shopOverlay.shop-scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% -10%,rgba(246,217,138,.10),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 64px)}
+.sc-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-bottom:1px solid rgba(246,217,138,.16);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05))}
+.sc-brand{display:flex;align-items:center;gap:12px}
+.sc-logo{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;letter-spacing:.5px;color:#2a1608;background:linear-gradient(160deg,#ffe9a8,#c9963f 60%,#8a5a1c);box-shadow:0 3px 0 #5a3a12,0 0 18px rgba(246,217,138,.35);transform:rotate(-4deg)}
+.sc-title{font-size:20px;font-weight:900;letter-spacing:5px;color:#f6d98a;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px rgba(246,217,138,.28);line-height:1.1}
+.sc-sub{font-size:9.5px;letter-spacing:3.5px;color:#9db3a4;margin-top:2px}
+.sc-top-right{display:flex;align-items:center;gap:12px}
+.sc-uo{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid rgba(246,217,138,.32);font-weight:900}
+.sc-uo span{font-size:10px;letter-spacing:2px;color:#c9a25e}
+.sc-uo b{font-size:17px;color:#ffe9a8;font-variant-numeric:tabular-nums}
+.sc-back{padding:8px 16px;border-radius:8px;border:1px solid rgba(246,217,138,.4);background:rgba(246,217,138,.08);color:#f6d98a;font-weight:900;font-size:12px;letter-spacing:1px;cursor:pointer}
+.sc-back:hover{background:rgba(246,217,138,.2)}
+.sc-body{position:relative;z-index:2;flex:1;display:flex;min-height:0}
+.sc-rail{flex:none;width:118px;padding:14px 10px;display:flex;flex-direction:column;gap:6px;border-right:1px solid rgba(246,217,138,.12);background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.08))}
+.sc-nav{position:relative;padding:10px 10px 9px 14px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:.18s;color:#cfe0d3}
+.sc-nav b{display:block;font-size:13.5px;font-weight:900;letter-spacing:1.5px}
+.sc-nav small{display:block;font-size:8.5px;letter-spacing:1.8px;color:#7e9488;margin-top:2px}
+.sc-nav:hover{background:rgba(246,217,138,.07);border-color:rgba(246,217,138,.18)}
+.sc-nav.active{background:linear-gradient(90deg,rgba(246,217,138,.22),rgba(246,217,138,.04));border-color:rgba(246,217,138,.45);color:#ffe9a8}
+.sc-nav.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:linear-gradient(180deg,#ffe9a8,#c9963f);box-shadow:0 0 10px rgba(246,217,138,.8)}
+.sc-nav.active small{color:#d9c48e}
+.sc-nav-hot b{color:#ffd9a0}
+.sc-nav-hot::after{content:"NEW";position:absolute;right:8px;top:8px;font-size:7.5px;font-weight:900;letter-spacing:1px;color:#2a1608;background:linear-gradient(180deg,#ffe9a8,#e8a03c);padding:1px 4px;border-radius:4px}
+.sc-main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:14px 22px 26px;scrollbar-width:thin;scrollbar-color:rgba(246,217,138,.35) transparent}
+.sc-head{display:flex;align-items:baseline;gap:12px;margin:2px 0 12px;flex-wrap:wrap}
+.sc-head .sc-h-title{font-size:22px;font-weight:900;letter-spacing:3px;color:#f6d98a;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.sc-head .sc-h-title small{font-size:11px;font-weight:700;letter-spacing:.5px;color:#9db3a4;margin-left:10px}
+.sc-main .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.sc-main .skin-card{background:linear-gradient(170deg,rgba(20,52,42,.72),rgba(8,22,17,.86));border:1px solid rgba(246,217,138,.16);border-radius:14px}
+.sc-main .skin-card .nm{color:#f6e7c2}
+.sc-main .skin-card .ds{color:#9db3a4}
+/* 盲盒（整合进整屏） */
+#shopGacha .gacha-area{padding-top:2px}
+#shopGacha .gacha-box{max-width:none;background:linear-gradient(160deg,rgba(46,26,72,.85),rgba(14,10,30,.92));border:1px solid rgba(246,217,138,.22)}
+/* 神话池（原神式抽卡） */
+.pool-wrap{display:grid;grid-template-columns:minmax(260px,1.05fr) minmax(300px,1fr);gap:18px;align-items:stretch}
+.pool-banner{position:relative;overflow:hidden;border-radius:16px;padding:20px 22px 18px;border:1px solid rgba(246,217,138,.35);background:radial-gradient(ellipse at 78% 28%,rgba(255,200,90,.32),transparent 55%),radial-gradient(ellipse at 10% 90%,rgba(120,60,160,.35),transparent 60%),linear-gradient(155deg,#2a1a0c 0%,#1a1020 55%,#0a0712 100%);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;min-height:330px}
+.pool-banner::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,220,140,.10) 78%,transparent 86% 100%);animation:poolSweep 9s linear infinite;pointer-events:none}
+@keyframes poolSweep{to{transform:rotate(360deg)}}
+.pb-tag{position:relative;z-index:2;display:inline-block;align-self:flex-start;font-size:10px;font-weight:900;letter-spacing:2.5px;padding:3px 9px;border-radius:5px;color:#2a1608;background:linear-gradient(90deg,#ffe9a8,#e8a03c)}
+.pb-name{position:relative;z-index:2;font-size:38px;font-weight:900;letter-spacing:6px;line-height:1.1;margin-top:12px;background:linear-gradient(180deg,#fff6d8 10%,#f6c95a 52%,#a86a1c 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(255,200,90,.35))}
+.pb-en{position:relative;z-index:2;font-size:10px;letter-spacing:4px;color:#c9a25e;margin-top:2px}
+.pb-art{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:140px;padding:6px 0}
+.pb-art .skin-demo{transform:scale(1.15)}
+.pb-foot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:800;color:#e9d6a8;border-top:1px solid rgba(246,217,138,.18);padding-top:9px;flex-wrap:wrap}
+.pb-rate{color:#ffb86b}
+.pool-panel{border-radius:16px;padding:16px 18px 14px;border:1px solid rgba(246,217,138,.2);background:linear-gradient(170deg,rgba(18,42,34,.82),rgba(7,16,13,.92));display:flex;flex-direction:column;gap:10px;min-width:0}
+.pp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pp-head b{font-size:16px;font-weight:900;letter-spacing:2px;color:#f6d98a}
+.pp-head span{font-size:10.5px;color:#9db3a4;letter-spacing:.5px}
+.pp-rates{display:flex;flex-wrap:wrap;gap:6px}
+.pp-rates i{font-style:normal;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1);color:#e6dcc4}
+.pp-rates i.m{color:#ffd6f2;border-color:rgba(255,122,217,.5);background:rgba(120,30,90,.35)}
+.pp-rates i.l{color:#ffe08a;border-color:rgba(255,200,70,.45);background:rgba(110,70,10,.3)}
+.pp-pity{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:8px 10px}
+.pp-pity-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#b9c9bd;font-weight:700}
+.pp-pity-row b{color:#ffe9a8;font-variant-numeric:tabular-nums}
+.pp-pity .pity-bar{margin:2px 0 6px;max-width:none;height:8px}
+.pp-pity .pity-bar:last-child{margin-bottom:0}
+.pp-pity .pity-fill.frag{background:linear-gradient(90deg,#7a3fc0,#d39bff 60%,#f2d6ff)}
+.pp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pp-btns .gacha-btn{padding:11px 18px;font-size:13.5px;border-radius:10px;letter-spacing:1px;flex:1;min-width:120px}
+.pp-btns .gacha-btn.ten{background:linear-gradient(180deg,#ffe9a8,#f6b93c 55%,#c97a14)}
+.pp-btns .gacha-btn.ghost{flex:none;min-width:0;background:rgba(255,255,255,.06);color:#e9d6a8;border:1px solid rgba(246,217,138,.35);box-shadow:none;padding:11px 12px;font-size:12px}
+.pp-btns .gacha-btn.ghost:disabled{opacity:.45}
+.pp-result{flex:1;min-height:74px;border-radius:10px;background:rgba(0,0,0,.28);border:1px dashed rgba(246,217,138,.22);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.pp-result .pp-empty{font-size:11px;color:#7e9488;margin:auto;letter-spacing:1px}
+.pp-chip{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:3px 7px 3px 5px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#f0e6cf;animation:ppIn .28s ease both}
+.pp-chip.m{border-color:rgba(255,122,217,.65);background:linear-gradient(90deg,rgba(120,30,90,.6),rgba(60,20,50,.6));color:#ffe0f6;box-shadow:0 0 12px rgba(255,122,217,.35)}
+.pp-chip.l{border-color:rgba(255,200,70,.6);background:linear-gradient(90deg,rgba(110,70,10,.6),rgba(60,40,10,.6));color:#ffe9a8}
+.pp-chip.e{border-color:rgba(180,120,255,.5);color:#e6d2ff}
+.pp-chip.f{color:#d9c9f2}
+.pp-chip b{font-weight:900}
+@keyframes ppIn{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+/* 神话池：抽到神话的全屏播报 */
+.myth-fx{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(255,200,90,.28),rgba(20,8,30,.82) 55%,rgba(0,0,0,.92))}
+.myth-fx.show{display:flex}
+.myth-card{text-align:center;animation:mythPop .7s cubic-bezier(.2,1.3,.4,1) both}
+.myth-card .mc-tag{font-size:12px;letter-spacing:6px;color:#ffe9a8;font-weight:900}
+.myth-card .mc-name{font-size:44px;font-weight:900;letter-spacing:8px;margin:8px 0 4px;background:linear-gradient(180deg,#fff8e0 10%,#ffd166 50%,#b86a14 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5)) drop-shadow(0 0 24px rgba(255,200,90,.6))}
+.myth-card .mc-no{display:inline-block;margin-top:6px;padding:5px 16px;border-radius:8px;border:1px solid rgba(255,220,140,.7);background:rgba(0,0,0,.45);color:#ffe9a8;font-weight:900;letter-spacing:3px;font-size:14px}
+.myth-card .mc-sub{font-size:12px;color:#cbb98f;margin-top:10px;letter-spacing:2px}
+@keyframes mythPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+/* 神话皮肤 · 黄铜大本钟 */
+.card.skin-clock{--sk:255,120,60;--sk2:255,205,120}
+.card.skin-clock.red{--sk:214,48,36;--sk2:255,150,110}
+.card.skin-clock.yellow{--sk:224,158,10;--sk2:255,224,140}
+.card.skin-clock.blue{--sk:36,108,214;--sk2:120,190,255}
+.card.skin-clock.green{--sk:24,150,96;--sk2:120,240,180}
+.card.skin-clock:not(.back){border:3px solid #a06a1e;border-radius:12px;background:linear-gradient(160deg,#ffe9a8,#c9963f 42%,#8a5a1c 62%,#e8c06a);box-shadow:0 0 0 1px rgba(60,32,6,.9),inset 0 0 0 2px rgba(255,240,200,.5),0 8px 18px rgba(0,0,0,.5),0 0 16px rgba(255,200,90,.4);overflow:visible}
+.card.skin-clock:not(.back) .face{inset:3px;border-radius:9px;border:2px solid #6e4512;background:radial-gradient(circle at 50% 40%,#fff8e4 0%,#f3e2b8 48%,#d6b678 82%,#a87c3c 100%);box-shadow:inset 0 0 0 2px #e8c06a,inset 0 0 16px rgba(96,56,14,.42);overflow:hidden}
+.card.skin-clock:not(.back) .face::before{content:"";position:absolute;inset:5px;border-radius:50%;z-index:1;pointer-events:none;background:repeating-conic-gradient(from -1.4deg,#5a3a12 0deg 2.8deg,transparent 2.8deg 30deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%);mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%)}
+.card.skin-clock:not(.back) .oval{width:64px;height:64px;border-radius:50%;border:2px solid #7a4d14;background:radial-gradient(circle at 50% 38%,#fffdf2,#efdcb0 62%,#cfa96a 100%);box-shadow:inset 0 0 0 3px rgba(232,192,106,.75),inset 0 2px 8px rgba(90,50,10,.35),0 2px 0 rgba(255,240,200,.6);transform:rotate(0deg)}
+.card.skin-clock:not(.back) .oval::before{content:"";position:absolute;left:50%;bottom:50%;width:5px;height:24px;margin-left:-2.5px;border-radius:3px;transform-origin:50% 100%;transform:rotate(calc(var(--v,12) * 30deg));background:linear-gradient(180deg,#2a1a08,#5a3a12);box-shadow:0 0 0 1px rgba(255,220,140,.35);z-index:3}
+.card.skin-clock:not(.back) .oval::after{content:"";position:absolute;left:50%;bottom:50%;width:3px;height:29px;margin-left:-1.5px;border-radius:2px;transform-origin:50% 100%;transform:rotate(0deg);background:linear-gradient(180deg,#b8862f,#6e4512);z-index:2}
+.card.skin-clock:not(.back) .oval span{position:relative;z-index:4;color:rgb(var(--sk));font-weight:900;text-shadow:0 0 6px #fffbe8,0 0 2px #fff,0 1px 0 #fff;margin-top:20px}
+.card.skin-clock:not(.back) .corner{color:rgb(var(--sk));background:linear-gradient(180deg,#fff3d0,#e2c07a);border:1px solid #8a5a1c;border-radius:5px;padding:0 3px;text-shadow:0 1px 0 #fff8e0;z-index:5}
+.card.skin-clock.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 4px #f3e2b8,0 2px 0 rgba(255,240,200,.6)}
+.card.skin-clock.wild:not(.back) .oval::before,.card.skin-clock.wild:not(.back) .oval::after{display:none}
+.card.skin-clock.wild:not(.back) .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 8px rgba(0,0,0,.5);margin-top:0}
+.card.skin-clock:not(.back)::after{content:"";position:absolute;inset:-4px;border-radius:14px;pointer-events:none;box-shadow:0 0 16px rgba(255,200,90,.45);animation:clockGlow 2.6s ease-in-out infinite}
+@keyframes clockGlow{0%,100%{opacity:.55}50%{opacity:1}}
+.card.skin-clock.back{border-color:#8a5a1c;background:linear-gradient(150deg,#3a2610,#1a1008)}
+.card.skin-clock.back .face{background:radial-gradient(circle at 50% 50%,#c9963f 0 16%,#3a2610 17% 30%,#a06a1e 31% 34%,#1a1008 35%)}
+/* 传说陪跑 · 流沙时计 */
+.card.skin-hourglass:not(.back){border:2.5px solid #d9a441;border-radius:12px;background:linear-gradient(160deg,#ffe9b0,#b8742a 45%,#5a3410 70%,#e0b05a);box-shadow:0 0 0 1px rgba(40,20,4,.85),0 8px 18px rgba(0,0,0,.45),0 0 14px rgba(255,190,90,.35);overflow:visible}
+.card.skin-hourglass:not(.back) .face{inset:3px;border-radius:9px;border:1.5px solid #7a4a14;background:radial-gradient(circle at 50% 24%,#ffe6a8 0%,#c9852f 34%,#6a3c12 72%,#2e1806 100%);background-size:100% 200%;animation:hgFlow 5s ease-in-out infinite alternate;overflow:hidden}
+@keyframes hgFlow{from{background-position:50% 0%}to{background-position:50% 100%}}
+.card.skin-hourglass:not(.back) .face::before{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:54%;transform:translateX(-50%);z-index:1;background:linear-gradient(180deg,transparent 0 8%,rgba(255,230,160,.85) 8% 44%,rgba(255,230,160,.15) 46%,rgba(255,214,130,.9) 56% 92%,transparent 92%);clip-path:polygon(0 0,100% 0,58% 50%,100% 100%,0 100%,42% 50%);opacity:.55}
+.card.skin-hourglass:not(.back) .oval{background:transparent;border:0;box-shadow:none;width:70px;height:70px;border-radius:50%;transform:rotate(0deg)}
+.card.skin-hourglass:not(.back) .oval span{color:#ffe9a8;font-weight:900;text-shadow:0 2px 0 #3a1c06,0 0 12px rgba(255,180,60,.8),0 0 2px #fff}
+.card.skin-hourglass:not(.back) .corner{color:#ffe9a8;text-shadow:0 1px 0 #3a1c06,0 0 6px rgba(255,170,50,.6);z-index:4}
+.card.skin-hourglass.wild:not(.back) .face{background:conic-gradient(from 200deg at 50% 50%,#d63030,#e0a010,#246cd6,#189660,#d63030)}
+.card.skin-hourglass.wild:not(.back) .face::before{display:none}
+.card.skin-hourglass.back{border-color:#b8742a;background:linear-gradient(150deg,#3a2208,#1a0e04)}
+.card.skin-hourglass.back .face{background:radial-gradient(circle at 50% 42%,#ffe6a8 0 14%,#b8742a 15% 26%,#3a2208 27%)}
+/* 传说陪跑 · 星轨怀表 */
+.card.skin-astrolabe:not(.back){border:2.5px solid #c9b27a;border-radius:12px;background:linear-gradient(160deg,#f2e6c4,#8a7a52 40%,#2c2a48 70%,#cfc08a);box-shadow:0 0 0 1px rgba(10,10,30,.9),0 8px 18px rgba(0,0,0,.5),0 0 14px rgba(140,180,255,.35);overflow:visible}
+.card.skin-astrolabe:not(.back) .face{inset:3px;border-radius:9px;border:1.5px solid #5a5a8a;background:radial-gradient(circle at 50% 42%,#2a3a6e 0%,#141c3e 46%,#070b1c 86%);overflow:hidden}
+.card.skin-astrolabe:not(.back) .face::before{content:"";position:absolute;inset:6px;border-radius:50%;z-index:1;border:1.5px solid rgba(255,224,150,.55);box-shadow:0 0 0 1px rgba(140,180,255,.3),inset 0 0 14px rgba(120,160,255,.25);background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85) 0 1.2px,transparent 1.6px),radial-gradient(circle at 68% 32%,rgba(255,255,255,.7) 0 1px,transparent 1.5px),radial-gradient(circle at 40% 70%,rgba(180,210,255,.8) 0 1.1px,transparent 1.5px),radial-gradient(circle at 74% 66%,rgba(255,240,190,.75) 0 1px,transparent 1.4px)}
+.card.skin-astrolabe:not(.back) .face::after{content:"";position:absolute;left:50%;top:50%;width:74%;height:34%;margin:-17% 0 0 -37%;border-radius:50%;border:1.5px solid rgba(255,220,140,.6);z-index:2;transform:rotate(-24deg);box-shadow:0 0 8px rgba(255,220,140,.35)}
+.card.skin-astrolabe:not(.back) .oval{background:transparent;border:0;box-shadow:none;width:68px;height:68px;border-radius:50%;transform:rotate(0deg)}
+.card.skin-astrolabe:not(.back) .oval::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(255,224,150,.55);animation:ringSpin 14s linear infinite}
+.card.skin-astrolabe:not(.back) .oval span{color:#ffe9a8;font-weight:900;text-shadow:0 2px 0 #060a1a,0 0 12px rgba(140,180,255,.85),0 0 2px #fff}
+.card.skin-astrolabe:not(.back) .corner{color:#ffe9a8;text-shadow:0 1px 0 #060a1a,0 0 6px rgba(140,180,255,.7);z-index:4}
+.card.skin-astrolabe.wild:not(.back) .face{background:conic-gradient(from 200deg at 50% 50%,#d63030,#e0a010,#246cd6,#189660,#d63030)}
+.card.skin-astrolabe.wild:not(.back) .face::before{display:none}
+.card.skin-astrolabe.wild:not(.back) .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.card.skin-astrolabe.back{border-color:#8a7a52;background:linear-gradient(150deg,#1a1c38,#070b1c)}
+.card.skin-astrolabe.back .face{background:radial-gradient(circle at 50% 42%,#ffe9a8 0 12%,#2a3a6e 13% 28%,#070b1c 29%)}
+/* 限定称号 / 头像框 */
+.title-chip.tt-mythic,.title-chip-game.tt-mythic{background:linear-gradient(110deg,#ffe9a8 0%,#ff7ad9 22%,#ffe9a8 42%,#7ad9ff 62%,#ffe9a8 82%,#ff7ad9 100%);background-size:240% 100%;animation:ttShine 2.6s linear infinite;border-color:#fff3cf;color:#2a1030;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 20px rgba(255,150,220,.6),inset 0 1px 0 rgba(255,255,255,.6)}
+.frame-ring.fr-clockwork{border:2px solid #ffe9a8;box-shadow:0 0 0 2px rgba(138,90,28,.95),inset 0 0 0 2px rgba(201,150,63,.8),0 0 16px rgba(255,200,90,.7)}
+.frame-ring.fr-clockwork::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px dashed #c9963f;opacity:.9;animation:ringSpin 10s linear infinite}
+@media (max-width:900px){.pool-wrap{grid-template-columns:1fr}.pb-name{font-size:30px}.sc-rail{width:96px}}
+
 </style>
 </head>
 <body>
@@ -2544,45 +2683,74 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
     <div class="color-grid"><div class="color-btn" data-c="red"></div><div class="color-btn" data-c="yellow"></div><div class="color-btn" data-c="blue"></div><div class="color-btn" data-c="green"></div></div>
   </div></div>
 
-  <!-- 商城（典藏阁） -->
-  <div class="overlay" id="shopOverlay"><div class="shop-page">
-    <div class="shop-top">
-      <div class="shop-title">🛒 典藏阁 · 牌友商城</div>
-      <div class="shop-currency">🪙 <span id="beanCount">0</span></div>
-      <button class="shop-back" id="shopClose">✕ 返回大厅</button>
+  <!-- 商城（典藏阁）· 独立整屏场景 -->
+  <div id="shopOverlay" class="shop-scene">
+    <div class="sc-top">
+      <div class="sc-brand"><div class="sc-logo">UNO</div><div><div class="sc-title">典藏阁</div><div class="sc-sub">ATELIER &amp; VAULT · 牌友商城</div></div></div>
+      <div class="sc-top-right"><div class="sc-uo"><span>UO</span><b id="beanCount">0</b></div><button class="sc-back" id="shopClose">返回大厅</button></div>
     </div>
-    <div class="shop-body">
-      <div class="shop-sidebar" id="shopCats">
-        <div class="shop-nav active" data-cat="skins">🃏 卡牌皮肤</div>
-        <div class="shop-nav" data-cat="frames">🖼️ 头像框</div>
-        <div class="shop-nav" data-cat="titles">🏅 称号</div>
-        <div class="shop-nav" data-cat="gacha">🎁 盲盒抽卡</div>
-        <div class="shop-nav" data-cat="frag">🧩 盲盒碎片</div>
+    <div class="sc-body">
+      <div class="sc-rail" id="shopCats">
+        <div class="sc-nav shop-nav active" data-cat="skins"><b>卡牌皮肤</b><small>SKINS</small></div>
+        <div class="sc-nav shop-nav" data-cat="frames"><b>头像框</b><small>FRAMES</small></div>
+        <div class="sc-nav shop-nav" data-cat="titles"><b>称号</b><small>TITLES</small></div>
+        <div class="sc-nav shop-nav sc-nav-hot" data-cat="pool"><b>神话池</b><small>MYTHIC POOL</small></div>
+        <div class="sc-nav shop-nav" data-cat="gacha"><b>盲盒</b><small>BLIND BOX</small></div>
+        <div class="sc-nav shop-nav" data-cat="frag"><b>碎片</b><small>SHARDS</small></div>
       </div>
-      <div class="shop-content">
+      <div class="sc-main">
         <div id="shopBuy">
-          <div class="shop-section-title" id="shopSectionTitle">卡牌皮肤 <small>选一套，牌桌全场生效</small></div>
+          <div class="sc-head"><div class="sc-h-title" id="shopSectionTitle">卡牌皮肤</div></div>
           <div class="shop-grid" id="shopGrid"></div>
         </div>
+        <div id="shopPool" style="display:none">
+          <div class="sc-head"><div class="sc-h-title">星轨钟楼 · 限定神话池<small>单抽 / 十连 · 神话大奖无保底 · 传说陪跑 120 抽保底</small></div></div>
+          <div class="pool-wrap">
+            <div class="pool-banner">
+              <div class="pb-tag">限定神话池 · 第 1 期</div>
+              <div class="pb-name">黄铜大本钟</div>
+              <div class="pb-en">THE BRASS BIG BEN · MYTHIC</div>
+              <div class="pb-art" id="poolArt"></div>
+              <div class="pb-foot"><span id="poolOwnTxt">尚未拥有</span><span class="pb-rate">神话大奖 0.8% · 无保底</span></div>
+            </div>
+            <div class="pool-panel">
+              <div class="pp-head"><b>钟楼祈愿</b><span>单抽 350 UO · 十连 3500 UO（10 抽）</span></div>
+              <div class="pp-rates"><i class="m">神话 0.8%</i><i class="l">传说 4%</i><i>钟楼齿轮框 12%</i><i>钟楼守夜人 13%</i><i>神话碎片 其余</i></div>
+              <div class="pp-pity">
+                <div class="pp-pity-row"><span>传说陪跑保底（90 抽起概率递增，120 抽必出）</span><b id="poolPityTxt">0 / 120</b></div>
+                <div class="pity-bar"><div class="pity-fill" id="poolPityFill"></div></div>
+                <div class="pp-pity-row"><span>神话碎片（集满 50 可兑换 1 款传说陪跑）</span><b id="poolFragTxt">0 / 50</b></div>
+                <div class="pity-bar"><div class="pity-fill frag" id="poolFragFill"></div></div>
+              </div>
+              <div class="pp-btns">
+                <button class="gacha-btn" id="poolBtn1">单抽 · 350 UO</button>
+                <button class="gacha-btn ten" id="poolBtn10">十连 · 3500 UO</button>
+                <button class="gacha-btn ghost" id="poolExchange">50 碎片兑换传说</button>
+              </div>
+              <div class="pp-result" id="poolResult"><span class="pp-empty">点击「单抽 / 十连」开始祈愿，抽到的物品会显示在这里</span></div>
+            </div>
+          </div>
+        </div>
         <div id="shopGacha" style="display:none">
+          <div class="sc-head"><div class="sc-h-title">神秘牌匣 · 盲盒<small>撕开卡包翻出碎片 · 集满 50 个兑换对应皮肤</small></div></div>
           <div class="gacha-area">
             <div class="gacha-box">
-              <div class="gacha-title">✨ 神秘牌匣 ✨</div>
+              <div class="gacha-title">神秘牌匣</div>
               <div class="gacha-sub">撕开卡包，翻出碎片 · 每盒约 4 张卡</div>
               <div class="pity-bar"><div class="pity-fill" id="pityFill"></div></div>
               <div class="pity-text" id="pityText">距离保底还差 30 张</div>
               <button class="gacha-btn" id="gachaBtn">开一盒 · 200 UO</button>
-              <div class="rate-table">概率公示：传说 2% · 史诗 8% · 稀有 30% · 普通 60%<br>10 张后史诗概率递增 · 30 张必出史诗以上 · 80 张必出传说（硬保底）<br>每盒出 2~6 张卡（平均 4 张），每张随机得 1~10 个卡牌皮肤碎片<br>每种皮肤碎片集满 50 个，即可在「盲盒碎片」页兑换对应皮肤<br>集满 50 碎片的皮肤会从盲盒池中移除，不再重复产出；全部集齐后盲盒自动关闭</div>
+              <div class="rate-table">概率公示：传说 2% · 史诗 8% · 稀有 30% · 普通 60%<br>10 张后史诗概率递增 · 30 张必出史诗以上 · 80 张必出传说（硬保底）<br>每盒出 2~6 张卡（平均 4 张），每张随机得 1~10 个卡牌皮肤碎片<br>每种皮肤碎片集满 50 个，即可在「碎片」页兑换对应皮肤<br>集满 50 碎片的皮肤会从盲盒池中移除，不再重复产出；全部集齐后盲盒自动关闭</div>
             </div>
           </div>
         </div>
         <div id="shopFrag" style="display:none">
-          <div class="shop-section-title">🧩 盲盒碎片 <small>卡牌皮肤碎片 · 集满 50 个即可兑换对应皮肤</small></div>
+          <div class="sc-head"><div class="sc-h-title">盲盒碎片<small>卡牌皮肤碎片 · 集满 50 个即可兑换对应皮肤</small></div></div>
           <div class="shop-grid" id="fragGrid"></div>
         </div>
       </div>
     </div>
-  </div></div>
+  </div>
 
   <!-- 设置页 -->
   <div class="overlay" id="settingsOverlay"><div class="settings-page">
@@ -2614,6 +2782,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <button class="dev-btn" id="devAddBeans">➕ 加 10000 UO<small>快速测试商城</small></button>
           <button class="dev-btn" id="devWin">🏆 直接获胜<small>游戏中点此立即判定你赢</small></button>
           <button class="dev-btn" id="devClrPity">🎁 重置保底<small>盲盒抽数归零</small></button>
+          <button class="dev-btn dev-danger" id="devResetMyth">清服所有神话<small>服务端编号归零 + 本地神话失效</small></button>
           <button class="dev-btn dev-danger" id="devUnlockAll">🔓 解锁全部<small>获得所有皮肤/头像框/称号</small></button>
           <button class="dev-btn dev-danger" id="devReset">♻️ 清空存档<small>恢复初始状态（不可撤销）</small></button>
         </div>
@@ -3311,7 +3480,10 @@ const SKINS={
   arcade:{name:'像素街机',rar:'epic',price:2400,desc:'8-bit 霓虹，像素电玩，INSERT COIN'},
   glacier:{name:'冰川纪元',rar:'epic',price:2400,desc:'万年冰川，极光流转，霜雪不化'},
   meteor:{name:'陨星熔核',rar:'legend',price:5000,desc:'天外陨石切片，四色熔流，星火不熄'},
-  sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 粉白屏幕卡套'}
+  sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 粉白屏幕卡套'},
+  hourglass:{name:'流沙时计',rar:'legend',price:0,pool:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢（神话池传说陪跑）'},
+  astrolabe:{name:'星轨怀表',rar:'legend',price:0,pool:1,desc:'深蓝表盘星轨交错，指针指向银河（神话池传说陪跑）'},
+  clock:{name:'黄铜大本钟',rar:'mythic',price:0,pool:1,desc:'神话限定 · 数字牌是钟面，时针指向当前数字；全服唯一编号'}
 };
 const FRAMES={
   ivory:{name:'象牙细框',rar:'common',price:200,color:'#f7ecd2',desc:'素白细框，四角金钉'},
@@ -3323,7 +3495,8 @@ const FRAMES={
   fire:{name:'烈焰之环',rar:'epic',price:1500,color:'#ff6b35',desc:'熔火流转，焰舌跃动'},
   gear:{name:'鎏金齿轮',rar:'epic',price:1600,color:'#e8c06a',desc:'黄铜齿轮缓缓转动，机械之美'},
   star:{name:'星辉之环',rar:'legend',price:4000,color:'#ffd76a',desc:'星河环绕，四芒星辉'},
-  sanlian:{name:'三连应援',rar:'legend',price:0,color:'#fb7299',toy:1,desc:'一键三连 · 粉白应援框'}
+  sanlian:{name:'三连应援',rar:'legend',price:0,color:'#fb7299',toy:1,desc:'一键三连 · 粉白应援框'},
+  clockwork:{name:'钟楼齿轮',rar:'legend',price:0,pool:1,color:'#e8c06a',desc:'黄铜齿轮绕环转动（神话池限定头像框）'}
 };
 const TITLES={
   /* —— 基础称号（UO 直购） —— */
@@ -3338,6 +3511,7 @@ const TITLES={
   tycoon:{name:'牌馆金主',rar:'epic',price:2400,text:'牌馆金主',color:'#ffb347',color2:'#7a3a00',desc:'这牌馆，我罩的'},
   legend:{name:'传说牌手',rar:'legend',price:5000,text:'传说牌手',color:'#ffc93c',color2:'#b45309',desc:'牌桌传说，人人敬仰'},
   ace:{name:'至尊牌皇',rar:'legend',price:6800,text:'至尊牌皇',color:'#ffe27a',color2:'#c2273d',desc:'牌皇驾到，全场起立'},
+  nightwatch:{name:'钟楼守夜人',rar:'legend',price:0,pool:1,text:'钟楼守夜人',color:'#ffe9a8',color2:'#7a3a00',desc:'神话池限定称号'},
   /* —— 成就称号（达成条件自动解锁） —— */
   a_lose3:{name:'越挫越勇',rar:'common',price:0,text:'越挫越勇',color:'#8b9bb4',desc:'连跪 3 局',cond:{k:'loseStreak',v:3}},
   a_win3:{name:'三连庄',rar:'rare',price:0,text:'三连庄',color:'#4fc3f7',desc:'连胜 3 局',cond:{k:'winStreak',v:3}},
@@ -3394,8 +3568,8 @@ function checkAchievements(){
   }catch(e){}
   return [];
 }
-const RARITY={common:'普通',rare:'稀有',epic:'史诗',legend:'传说'};
-const RARITY_COLOR={common:'#9ca3af',rare:'#3390ff',epic:'#b45cff',legend:'#ffc93c'};
+const RARITY={common:'普通',rare:'稀有',epic:'史诗',legend:'传说',mythic:'神话'};
+const RARITY_COLOR={common:'#9ca3af',rare:'#3390ff',epic:'#b45cff',legend:'#ffc93c',mythic:'#ff7ad9'};
 // 存档迁移：皮肤重做后清洗旧皮肤（样本皮肤已下架），装备失效则回退经典
 (function migrateSave(){
   try{
@@ -3422,7 +3596,7 @@ function gachaItemInfo(id){
   return null;
 }
 function gachaPoolAll(){   // 盲盒只出卡牌皮肤碎片（称号 / 头像框不进盲盒）
-  return Object.keys(SKINS).filter(k=>k!=='classic'&&!SKINS[k].toy);
+  return Object.keys(SKINS).filter(k=>k!=='classic'&&!SKINS[k].toy&&!SKINS[k].pool);
 }
 function gachaUnowned(){return gachaPoolAll().filter(id=>{const i=gachaItemInfo(id);return !SAVE.owned[i.cat].includes(id)&&(SAVE.frag[id]||0)<FRAG_COST;});}   // 已拥有 或 碎片已满 50 → 踢出池
 function gachaCardCount(){const w=[2,3,3,4,4,4,5,5,6];return w[Math.floor(Math.random()*w.length)];}   // 2~6 张，平均 4 张
@@ -3465,6 +3639,200 @@ function gachaPullAll(){   // 一次开盒：返回卡片数组 [{id,cat,rar,nam
   saveGame();
   return cards;
 }
+
+/* ============ B6：神话池（原神式抽卡 · 单抽/十连/保底/全服编号） ============ */
+const POOL={cost:350,cost10:3500,legendPity:120,legendSoft:90,legendRate:0.04,mythRate:0.008,frameRate:0.12,titleRate:0.13,fragMin:5,fragMax:10,fragNeed:50,mythSkin:'clock',mythName:'黄铜大本钟',legends:['hourglass','astrolabe'],frame:'clockwork',title:'nightwatch'};
+let poolLast=[];
+function poolState(){
+  if(!SAVE.pool||typeof SAVE.pool!=='object')SAVE.pool={pulls:0,legendPity:0,frag:0,myth:null};
+  const p=SAVE.pool;
+  if(typeof p.pulls!=='number')p.pulls=0;
+  if(typeof p.legendPity!=='number')p.legendPity=0;
+  if(typeof p.frag!=='number')p.frag=0;
+  if(!('myth' in p))p.myth=null;
+  return p;
+}
+function poolMythOwned(){const p=poolState();return !!(p.myth&&p.myth.epoch===(SAVE.mythEpoch||0)&&SAVE.owned.skins.includes(POOL.mythSkin));}
+/* 单抽结果（纯函数，rnd 可注入用于模拟）：神话固定 0.8% 无保底；传说基础 4%，第 90 抽起每抽 +3%，第 120 抽必出 */
+function poolRollOne(st,rnd){
+  rnd=rnd||Math.random;
+  st.legendPity=(st.legendPity|0)+1;
+  const lp=st.legendPity;
+  const mythOwned=poolMythOwned();
+  const r=rnd();
+  const soft=lp>=POOL.legendSoft?Math.min(1,(lp-POOL.legendSoft+1)*0.03):0;
+  const legendP=lp>=POOL.legendPity?1:Math.min(1,POOL.legendRate+soft);
+  let kind;
+  if(r<POOL.mythRate&&!mythOwned)kind='mythic';
+  else if(r<POOL.mythRate+legendP||lp>=POOL.legendPity)kind='legend';
+  else{
+    const r2=rnd();
+    if(r2<POOL.frameRate)kind='frame';
+    else if(r2<POOL.frameRate+POOL.titleRate)kind='title';
+    else kind='frag';
+  }
+  if(kind==='mythic'){st.legendPity=0;return {kind:'mythic',skin:POOL.mythSkin,name:POOL.mythName,rar:'mythic',isNew:true};}
+  if(kind==='legend'){
+    st.legendPity=0;
+    const un=POOL.legends.filter(id=>!SAVE.owned.skins.includes(id));
+    if(un.length){const id=un[Math.floor(rnd()*un.length)];return {kind:'legend',skin:id,name:SKINS[id].name,rar:'legend',isNew:true};}
+    return {kind:'frag',add:25,name:'神话碎片',rar:'epic'};
+  }
+  if(kind==='frame'){
+    if(!SAVE.owned.frames.includes(POOL.frame))return {kind:'frame',id:POOL.frame,name:FRAMES[POOL.frame].name,rar:'epic',isNew:true};
+    return {kind:'frag',add:20,name:'神话碎片',rar:'epic'};
+  }
+  if(kind==='title'){
+    if(!SAVE.owned.titles.includes(POOL.title))return {kind:'title',id:POOL.title,name:TITLES[POOL.title].name,rar:'epic',isNew:true};
+    return {kind:'frag',add:20,name:'神话碎片',rar:'epic'};
+  }
+  const add=POOL.fragMin+Math.floor(rnd()*(POOL.fragMax-POOL.fragMin+1));
+  return {kind:'frag',add,name:'神话碎片',rar:'rare'};
+}
+/* 抽到神话后向服务端取全服唯一编号 */
+async function poolAssignSerial(){
+  const st=poolState();
+  if(!st.myth||st.myth.serial)return true;
+  const base=mpBase();
+  if(!base){toast('未配置联机服务器，神话编号稍后补领');return false;}
+  try{
+    const r=await fetch(base+'/serial/next',{cache:'no-store'});
+    const j=await r.json();
+    if(j&&j.ok&&j.n){
+      st.myth.serial=j.n;st.myth.epoch=j.epoch;
+      if((j.epoch||1)>(SAVE.mythEpoch||0))SAVE.mythEpoch=j.epoch;
+      saveGame();return true;
+    }
+  }catch(e){}
+  toast('神话编号领取失败，稍后打开神话池会自动补领',2200);
+  return false;
+}
+/* 清服同步：服务端 epoch 变大 → 本地神话（皮肤/编号）全部失效 */
+async function syncMythEpoch(silent){
+  const base=mpBase();if(!base)return false;
+  try{
+    const r=await fetch(base+'/serial/state',{cache:'no-store'});
+    const j=await r.json();
+    if(!j||!j.ok)return false;
+    const local=SAVE.mythEpoch||0;
+    if(!local){SAVE.mythEpoch=j.epoch;saveGame();return false;}   // 首次同步只记下当前 epoch，不能把刚抽到的神话当过期清掉
+    if(j.epoch>local){
+      SAVE.mythEpoch=j.epoch;
+      const st=poolState();
+      const had=!!(st.myth||SAVE.owned.skins.includes(POOL.mythSkin));
+      st.myth=null;st.frag=0;st.legendPity=0;st.pulls=0;
+      const i=SAVE.owned.skins.indexOf(POOL.mythSkin);if(i>=0)SAVE.owned.skins.splice(i,1);
+      if(SAVE.equipped.skin===POOL.mythSkin)SAVE.equipped.skin='classic';
+      saveGame();
+      try{applySkin();applyEquipped();}catch(e){}
+      if(had&&!silent)toast('神话池已重置：全服编号归零，本地神话皮肤已清空',2400);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function poolPad3(n){return String(n||0).padStart(3,'0');}
+function poolArtHTML(){
+  const red7=`<div class="card red skin-clock" style="--v:7"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div>`;
+  const wild4=`<div class="card wild skin-clock"><div class="face"><span class="corner tl">+4</span><div class="oval"><span>+4</span></div><span class="corner br">+4</span></div></div>`;
+  return `<div class="skin-demo"><div class="demo-card demo-a">${red7}</div><div class="demo-card demo-b">${wild4}</div></div>`;
+}
+function renderPoolPage(){
+  const el=$('shopPool');if(!el)return;
+  const st=poolState();
+  const art=$('poolArt');if(art&&!art._sig){art.innerHTML=poolArtHTML();art._sig=1;}
+  const owned=poolMythOwned();
+  const own=$('poolOwnTxt');
+  if(own){
+    if(owned&&st.myth&&st.myth.serial){own.textContent='已拥有 · 全服编号 No.'+poolPad3(st.myth.serial);own.style.color='#ffe9a8';}
+    else if(owned){own.textContent='已拥有 · 编号补领中…';}
+    else{own.textContent='尚未拥有 · 神话大奖 0.8%（无保底）';}
+  }
+  const lp=st.legendPity|0;
+  $('poolPityTxt').textContent=lp+' / '+POOL.legendPity+(lp>=POOL.legendSoft?'（软保底中）':'');
+  $('poolPityFill').style.width=Math.min(100,lp/POOL.legendPity*100)+'%';
+  const fr=st.frag|0;
+  $('poolFragTxt').textContent=Math.min(fr,POOL.fragNeed)+' / '+POOL.fragNeed+(fr>POOL.fragNeed?'（余 '+fr+'）':'');
+  $('poolFragFill').style.width=Math.min(100,fr/POOL.fragNeed*100)+'%';
+  const b1=$('poolBtn1'),b10=$('poolBtn10');
+  if(b1){b1.disabled=SAVE.beans<POOL.cost;b1.textContent='单抽 · '+POOL.cost+' UO';}
+  if(b10){b10.disabled=SAVE.beans<POOL.cost10;b10.textContent='十连 · '+POOL.cost10+' UO';}
+  const ex=$('poolExchange');
+  if(ex){
+    const un=POOL.legends.filter(id=>!SAVE.owned.skins.includes(id));
+    ex.disabled=(fr<POOL.fragNeed)||!un.length;
+    ex.textContent=!un.length?'传说陪跑已集齐':(fr>=POOL.fragNeed?'50 碎片兑换传说':'碎片不足 50');
+  }
+  const rs=$('poolResult');
+  if(rs&&poolLast.length){
+    rs.innerHTML=poolLast.map(r=>{
+      if(r.kind==='mythic')return `<span class="pp-chip m"><b>神话</b> ${r.name} No.${poolPad3((poolState().myth||{}).serial)}</span>`;
+      if(r.kind==='legend')return `<span class="pp-chip l"><b>传说</b> ${r.name}</span>`;
+      if(r.kind==='frame')return `<span class="pp-chip e"><b>头像框</b> ${r.name}</span>`;
+      if(r.kind==='title')return `<span class="pp-chip e"><b>称号</b> ${r.name}</span>`;
+      return `<span class="pp-chip f"><b>碎片</b> +${r.add}</span>`;
+    }).join('');
+  }
+}
+async function poolPull(n){
+  n=(n===10)?10:1;
+  const cost=n===10?POOL.cost10:POOL.cost;
+  if(SAVE.beans<cost){toast('UO 不够，去打几局吧！');return null;}
+  if(n===10&&SAVE.beans<POOL.cost10){toast('UO 不够十连');return null;}
+  const st=poolState();
+  SAVE.beans-=cost;
+  const out=[];
+  for(let i=0;i<n;i++){
+    const res=poolRollOne(st);
+    st.pulls=(st.pulls|0)+1;
+    if(res.kind==='mythic'){
+      if(!SAVE.owned.skins.includes(POOL.mythSkin))SAVE.owned.skins.push(POOL.mythSkin);
+      st.myth={skin:POOL.mythSkin,serial:0,epoch:SAVE.mythEpoch||0};
+    }else if(res.kind==='legend'){if(!SAVE.owned.skins.includes(res.skin))SAVE.owned.skins.push(res.skin);}
+    else if(res.kind==='frame'){if(!SAVE.owned.frames.includes(res.id))SAVE.owned.frames.push(res.id);}
+    else if(res.kind==='title'){if(!SAVE.owned.titles.includes(res.id))SAVE.owned.titles.push(res.id);}
+    else if(res.kind==='frag'){st.frag=(st.frag|0)+res.add;}
+    out.push(res);
+  }
+  saveGame();
+  const hasMyth=out.some(r=>r.kind==='mythic');
+  if(hasMyth)await poolAssignSerial();
+  poolLast=out;
+  renderPoolPage();
+  try{SND.gacha(hasMyth?'legend':(out.some(r=>r.kind==='legend')?'epic':'rare'));}catch(e){}
+  if(hasMyth)showMythFx();
+  else{
+    const lgd=out.find(r=>r.kind==='legend');
+    if(lgd)toast('传说陪跑：'+lgd.name+' 已加入收藏！',1900);
+  }
+  return out;
+}
+function showMythFx(){
+  const st=poolState();
+  let fx=$('mythFx');
+  if(!fx){fx=document.createElement('div');fx.id='mythFx';fx.className='myth-fx';document.body.appendChild(fx);}
+  fx.innerHTML=`<div class="myth-card"><div class="mc-tag">神话大奖 · 限定</div><div class="mc-name">${POOL.mythName}</div><div class="mc-no">全服编号 No.${poolPad3(st.myth&&st.myth.serial)}</div><div class="mc-sub">已加入收藏 · 可在「卡牌皮肤」中装备</div></div>`;
+  fx.classList.add('show');
+  clearTimeout(showMythFx._t);
+  showMythFx._t=setTimeout(()=>fx.classList.remove('show'),2800);
+  try{SND.gacha('legend');}catch(e){}
+}
+function poolExchange(){
+  const st=poolState();
+  const un=POOL.legends.filter(id=>!SAVE.owned.skins.includes(id));
+  if((st.frag|0)<POOL.fragNeed){toast('神话碎片不足 50');return false;}
+  if(!un.length){toast('传说陪跑已集齐');return false;}
+  st.frag=(st.frag|0)-POOL.fragNeed;
+  const id=un[Math.floor(Math.random()*un.length)];
+  SAVE.owned.skins.push(id);
+  saveGame();renderPoolPage();
+  toast('碎片兑换成功：获得传说陪跑「'+SKINS[id].name+'」',2200);
+  try{SND.buy();}catch(e){}
+  return id;
+}
+if($('poolBtn1'))$('poolBtn1').onclick=()=>poolPull(1);
+if($('poolBtn10'))$('poolBtn10').onclick=()=>poolPull(10);
+if($('poolExchange'))$('poolExchange').onclick=()=>poolExchange();
 
 /* ============ 开盒动画：撕卡包 → 发牌（背面）→ 逐张翻牌 ============ */
 let gfxState=null,gfxDrag=null;
@@ -3910,7 +4278,8 @@ function cardHTML(c,faceUp=true,skinOverride){
   // 皮肤：优先显式指定 → 卡牌自带（谁出的） → 默认经典
   const skin=skinOverride||c._skin||'classic';
   const skinCls=skin&&skin!=='classic'?` skin-${skin}`:'';
-  return `<div class="card ${c.color}${chosen}${skinCls}"><div class="face"><span class="corner tl">${label}</span>
+  const vAttr=c.type==='num'?' style="--v:'+(c.value|0)+'"':'';
+  return `<div class="card ${c.color}${chosen}${skinCls}"${vAttr}><div class="face"><span class="corner tl">${label}</span>
     <div class="oval"><span class="${sym}">${label}</span></div><span class="corner br">${label}</span></div></div>`;
 }
 
@@ -5698,7 +6067,7 @@ function applySkin(){
   // 皮肤小特效（只做点缀，不干扰看牌）
   const fx=$('skinFx');fx.innerHTML='';fx.className='skin-fx';
   const skin=SAVE.equipped.skin;
-  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');
+  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-clock',skin==='clock');
   if(SAVE.perfMode)return;   // 性能模式：不生成屏幕粒子
   const add=(n,ch,color,minS,maxS,minD,maxD)=>{
     for(let i=0;i<n;i++){
@@ -5799,6 +6168,9 @@ function applySkin(){
       fx.appendChild(e);
     }
   }
+  else if(skin==='clock'){fx.classList.add('rise');const cols=['#ffd166','#ffe9a8','#c9963f','#ffb347'];for(let i=0;i<18;i++){const e=document.createElement('i');e.textContent=i%3===0?'✦':'●';e.style.left=Math.random()*100+'%';e.style.animationDuration=(5+Math.random()*5)+'s';e.style.animationDelay=(-Math.random()*10)+'s';e.style.fontSize=(i%3===0?9+Math.random()*7:4+Math.random()*4)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
+  else if(skin==='hourglass'){const cols=['#ffe9a8','#ffd98a','#f6b93c','#fff3cf'];for(let i=0;i<16;i++){const e=document.createElement('i');e.textContent='•';e.style.left=Math.random()*100+'%';e.style.top='-16px';e.style.animationDuration=(5+Math.random()*5)+'s';e.style.animationDelay=(-Math.random()*10)+'s';e.style.fontSize=(4+Math.random()*5)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
+  else if(skin==='astrolabe'){fx.classList.add('ice');const cols=['#ffe9a8','#cfe0ff','#9db8ff','#ffffff'];for(let i=0;i<18;i++){const e=document.createElement('i');e.textContent=i%3===0?'✦':'·';e.style.left=Math.random()*100+'%';e.style.top='-18px';e.style.animationDuration=(6+Math.random()*6)+'s';e.style.animationDelay=(-Math.random()*12)+'s';e.style.fontSize=(i%3===0?8+Math.random()*7:4+Math.random()*4)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
   // paper / ink：无屏幕粒子，特效体现在牌面纹理与描边上
 }
 /* 把装备的头像框/称号渲染到游戏内玩家信息区 */
@@ -5836,10 +6208,12 @@ function renderShop(){
   updateHallStats();
   const cat=shopCat;
   const EQKEY={skins:'skin',frames:'frame',titles:'title'};
-  const isGacha=cat==='gacha',isFrag=cat==='frag';
-  $('shopBuy').style.display=(isGacha||isFrag)?'none':'block';
+  const isGacha=cat==='gacha',isFrag=cat==='frag',isPool=cat==='pool';
+  $('shopBuy').style.display=(isGacha||isFrag||isPool)?'none':'block';
   $('shopGacha').style.display=isGacha?'block':'none';
   $('shopFrag').style.display=isFrag?'block':'none';
+  if($('shopPool'))$('shopPool').style.display=isPool?'block':'none';
+  if(isPool){renderPoolPage();return;}
   if(isGacha){
     const left=gachaUnowned().length;
     $('pityFill').style.width=((SAVE.pity||0)/PITY_HARD*100)+'%';
@@ -5862,7 +6236,7 @@ function renderShop(){
   const iconPreview=(d,id)=>cat==='frames'
     ? `<div class="icon-demo"><div class="avatar-wrap"><div class="avatar">🃏</div><div class="frame-ring has fr-${id}"></div></div></div>`
     : `<div class="icon-demo"><div class="title-chip tt-${d.rar}${d.cond?' tt-ach':''}" style="--tc:${d.color||'#3390ff'};--tc2:${d.color2||'#1a2a44'}">${d.text}</div></div>`;
-  $('shopGrid').innerHTML=Object.entries(defs).map(([id,d])=>{
+  $('shopGrid').innerHTML=Object.entries(defs).filter(([id,d])=>!d.pool).map(([id,d])=>{
     const owned=SAVE.owned[cat].includes(id),eq=SAVE.equipped[EQKEY[cat]]===id;
     const can=SAVE.beans>=d.price;
     const isAch=!!d.cond;   // 成就称号：达成条件自动解锁
@@ -5931,6 +6305,7 @@ function openShop(){
   if(uiReturn==='menu')$('menuOverlay').classList.remove('show');
   pauseGame();
   $('shopOverlay').classList.add('show');renderShop();
+  syncMythEpoch(true).then(()=>{if($('shopOverlay').classList.contains('show')){try{renderShop();}catch(e){}}});
 }
 function closeShop(){
   $('shopOverlay').classList.remove('show');
@@ -6098,6 +6473,22 @@ $('devWinBtn').onclick=()=>{
 };
 $('devClrPity').onclick=()=>{
   SAVE.pity=0;saveGame();renderShop();toast('🎁 保底已重置');
+};
+$('devResetMyth').onclick=async()=>{
+  const base=mpBase();
+  if(!base){toast('未配置联机服务器，无法清服');return;}
+  try{
+    const r=await fetch(base+'/admin/reset-mythics',{method:'POST',headers:{'x-admin-key':'uno-dev-8523'}});
+    const j=await r.json();
+    if(!j||!j.ok){toast('清服失败：'+((j&&j.error)||r.status));return;}
+    SAVE.mythEpoch=j.epoch;
+    const st=poolState();st.myth=null;st.frag=0;st.legendPity=0;st.pulls=0;
+    const i=SAVE.owned.skins.indexOf(POOL.mythSkin);if(i>=0)SAVE.owned.skins.splice(i,1);
+    if(SAVE.equipped.skin===POOL.mythSkin)SAVE.equipped.skin='classic';
+    saveGame();try{applySkin();applyEquipped();}catch(e){}
+    try{renderShop();}catch(e){}
+    toast('已清服：全服神话编号归零（epoch '+j.epoch+'），本地神话已移除',2600);
+  }catch(e){toast('清服失败：网络错误');}
 };
 $('devUnlockAll').onclick=()=>{
   SAVE.owned.skins=Object.keys(SKINS).filter(k=>!SKINS[k].toy);
@@ -7195,7 +7586,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2440';
+window.__BUILD__='2026-12-26.2450';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');
@@ -7210,6 +7601,8 @@ applyPerf();applySkin();applyEquipped();renderShop();
 render();
 if(!SAVE.tutorial)showOnboarding();
 else if(URL_ROOM)setTimeout(maybeAutoJoin,350);
+
+try{setTimeout(()=>{try{syncMythEpoch(true);}catch(e){}},1500);}catch(e){}
 </script>
 </body>
 </html>

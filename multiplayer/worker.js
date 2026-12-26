@@ -19,7 +19,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const QUICK_WAIT_MS = 5000;    // 快速匹配：单人等待多久后直接开（AI 补齐）
 const QUICK_JOIN_MS = 15000;   // 快速匹配：凑齐后等全部玩家进房的最长时间
 const ROOM_TTL_MS = 5 * 60 * 1000;   // 空房回收：无在线真人多久后清理   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
@@ -29,7 +29,7 @@ export default {
     const url = new URL(request.url);
     const cors = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'content-type',
+      'Access-Control-Allow-Headers': 'content-type, x-admin-key',
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -42,7 +42,7 @@ export default {
       }
       return env.MATCH.get(env.MATCH.idFromName('global')).fetch(request);
     }
-    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek') {
+    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek' || url.pathname === '/serial/state' || url.pathname === '/admin/reset-mythics') {
       if (!env.COUNTER) return json({ ok: false, error: '未配置计数器' }, cors, 503);
       return env.COUNTER.get(env.COUNTER.idFromName('global')).fetch(request);
     }
@@ -644,17 +644,27 @@ export class Matchmaker extends DurableObject {
   }
 }
 
-/* ============ 神话限量编号（全服唯一自增计数） ============ */
+/* ============ 神话限量编号（全服唯一自增计数 + epoch 清服） ============ */
 export class SerialCounter extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; }
   async fetch(request) {
     const url = new URL(request.url);
     const corsH = { 'Access-Control-Allow-Origin': '*' };
     const cur = (await this.ctx.storage.get('serial')) || 0;
-    if (url.pathname === '/serial/peek') return json({ ok: true, n: cur }, corsH);
+    const epoch = (await this.ctx.storage.get('epoch')) || 1;
+    if (url.pathname === '/serial/peek' || url.pathname === '/serial/state') return json({ ok: true, n: cur, epoch }, corsH);
     if (url.pathname === '/serial/next') {
       const next = cur + 1;
       await this.ctx.storage.put('serial', next);
-      return json({ ok: true, n: next }, corsH);
+      return json({ ok: true, n: next, epoch }, corsH);
+    }
+    if (url.pathname === '/admin/reset-mythics' && request.method === 'POST') {
+      const key = request.headers.get('x-admin-key') || '';
+      if (key !== (this.env.ADMIN_KEY || 'uno-dev-8523')) return json({ ok: false, error: 'forbidden' }, corsH, 403);
+      await this.ctx.storage.put('serial', 0);
+      const ne = epoch + 1;
+      await this.ctx.storage.put('epoch', ne);
+      return json({ ok: true, n: 0, epoch: ne }, corsH);
     }
     return json({ ok: false, error: 'not found' }, corsH, 404);
   }

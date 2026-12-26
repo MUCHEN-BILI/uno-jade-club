@@ -18,7 +18,11 @@ const BOT_THINK_MIN = 620;   // 思考下限（经典：520 + rand*320）
 const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
-const BOT_ALARM_MS = 4000;   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
+const BOT_ALARM_MS = 4000;
+const VERSION = '0.3.0';
+const QUICK_WAIT_MS = 5000;    // 快速匹配：单人等待多久后直接开（AI 补齐）
+const QUICK_JOIN_MS = 15000;   // 快速匹配：凑齐后等全部玩家进房的最长时间
+const ROOM_TTL_MS = 5 * 60 * 1000;   // 空房回收：无在线真人多久后清理   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
 
 export default {
   async fetch(request, env) {
@@ -30,7 +34,17 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'uno-mp', ver: '0.2.2', time: Date.now() }, cors);
+      return json({ ok: true, service: 'uno-mp', ver: VERSION, time: Date.now() }, cors);
+    }
+    if (url.pathname === '/match/ws') {
+      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
+        return json({ ok: false, error: '需要 WebSocket 升级' }, cors, 426);
+      }
+      return env.MATCH.get(env.MATCH.idFromName('global')).fetch(request);
+    }
+    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek') {
+      if (!env.COUNTER) return json({ ok: false, error: '未配置计数器' }, cors, 503);
+      return env.COUNTER.get(env.COUNTER.idFromName('global')).fetch(request);
     }
     const m = /^\/room\/([A-Za-z0-9_-]{3,12})\/ws$/.exec(url.pathname);
     if (m) {
@@ -85,7 +99,7 @@ export class UnoRoom extends DurableObject {
   }
 
   newState(code) {
-    return { code, createdAt: Date.now(), phase: 'lobby', hostPid: null, seats: [null, null, null, null], game: null, timerAt: 0, timerKind: null };
+    return { code, createdAt: Date.now(), phase: 'lobby', hostPid: null, seats: [null, null, null, null], game: null, timerAt: 0, timerKind: null, mode: 'casual', expected: [], joinDeadline: 0, gcAt: 0 };
   }
   async save() { if (this.state) await this.ctx.storage.put('room', this.state); }
   send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch (e) {} }
@@ -115,6 +129,17 @@ export class UnoRoom extends DurableObject {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === '/init' && request.method === 'POST') {
+      let b = {}; try { b = await request.json(); } catch (e) {}
+      if (!this.state) this.state = this.newState(b.code || 'ROOM');
+      this.state.mode = b.mode === 'quick' ? 'quick' : 'casual';
+      this.state.expected = Array.isArray(b.pids) ? b.pids.map(String) : [];
+      this.state.joinDeadline = Date.now() + QUICK_JOIN_MS;
+      this.state.gcAt = 0;
+      await this.save();
+      await this.ctx.storage.setAlarm(this.state.joinDeadline);
+      return json({ ok: true, code: this.state.code, mode: this.state.mode });
+    }
     const m = /\/room\/([A-Za-z0-9_-]{3,12})\/ws/.exec(url.pathname);
     const code = (m ? m[1] : 'ROOM').toUpperCase();
     if (!this.state) { this.state = this.newState(code); await this.save(); }
@@ -122,7 +147,7 @@ export class UnoRoom extends DurableObject {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ pid: null });
-    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.2.2', room: this.publicRoom() });
+    this.send(server, { t: 'welcome', service: 'uno-mp', ver: VERSION, room: this.publicRoom() });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -221,6 +246,16 @@ export class UnoRoom extends DurableObject {
     ws.serializeAttachment({ pid });
     this.broadcast();
     this.ctx.waitUntil(this.save());
+    // 快速匹配房：凑齐全部匹配到的玩家就自动开局（没来的由 AI 补齐 / 超时兜底在 alarm 里）
+    const st2 = this.state;
+    if (st2.mode === 'quick' && st2.phase === 'lobby' && st2.expected.length) {
+      const allIn = st2.expected.every((p2) => st2.seats.some((s) => s && s.pid === p2 && s.online));
+      if (allIn) {
+        this.startGame();
+        this.kick();
+        this.ctx.waitUntil(this.runBotsPaced());
+      }
+    }
   }
 
   startGame() {
@@ -367,6 +402,20 @@ export class UnoRoom extends DurableObject {
     this.broadcast();
     this.ctx.waitUntil(this.save());
     this.ctx.waitUntil(this.schedule());
+    this.touchGC();
+  }
+
+  // 空房回收：没有在线真人且不在对局中 → ROOM_TTL_MS 后清理（有真人回来就取消）
+  touchGC() {
+    const st = this.state;
+    if (!st) return;
+    const anyOnline = st.seats.some((s) => s && s.online && !s.bot);
+    if (!anyOnline && st.phase !== 'playing') {
+      if (!st.gcAt) st.gcAt = Date.now() + ROOM_TTL_MS;
+      this.ctx.waitUntil(this.ctx.storage.setAlarm(st.gcAt));
+    } else {
+      st.gcAt = 0;
+    }
   }
 
   // AI 回合：照经典人机场的思考节奏 —— 思考 0.6~1.0s → 出牌/摸牌 → 出牌后停 750ms / 摸牌后停 950ms，
@@ -438,7 +487,27 @@ export class UnoRoom extends DurableObject {
 
   async alarm() {
     const st = this.state;
-    if (!st || st.phase !== 'playing' || !st.game) return;
+    if (!st) return;
+    // 空房回收
+    if (st.gcAt && Date.now() >= st.gcAt) {
+      const anyOnline = st.seats.some((s) => s && s.online && !s.bot);
+      if (!anyOnline && st.phase !== 'playing') {
+        this.state = this.newState(st.code);
+        await this.save();
+        return;
+      }
+      st.gcAt = 0;
+    }
+    // 快速匹配房：到点还有人没进来 → 不等了，现有真人 + AI 补齐直接开
+    if (st.phase === 'lobby') {
+      if (st.mode === 'quick' && st.joinDeadline && Date.now() + 50 >= st.joinDeadline && st.seats.some((s) => s && s.online && !s.bot)) {
+        this.startGame();
+        this.kick();
+        this.ctx.waitUntil(this.runBotsPaced());
+      }
+      return;
+    }
+    if (st.phase !== 'playing' || !st.game) return;
     if (st.timerAt && Date.now() + 50 < st.timerAt) return;   // 旧闹钟
     const g = st.game;
     const cur = st.seats[g.current];
@@ -464,7 +533,7 @@ export class UnoRoom extends DurableObject {
     const st = this.state, g = st.game;
     return {
       t: 'state',
-      room: { code: st.code, phase: st.phase, host: st.hostPid },
+      room: { code: st.code, phase: st.phase, host: st.hostPid, mode: st.mode || 'casual' },
       you: seatIdx,
       seats: st.seats.map((s, i) => s ? {
         name: s.name, avatar: s.avatar, skin: s.skin, frame: s.frame, title: s.title,
@@ -495,5 +564,98 @@ export class UnoRoom extends DurableObject {
 
   async webSocketError(ws) {
     try { await this.webSocketClose(ws); } catch (e) {}
+  }
+}
+
+/* ============ 快速匹配（全局队列 DO） ============ */
+function randomRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+export class Matchmaker extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.ctx = ctx; this.env = env; this._pumping = false;
+  }
+  async fetch(request) {
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ pid: null });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, message) {
+    let msg = null;
+    try { msg = JSON.parse(typeof message === 'string' ? message : new TextDecoder().decode(message)); } catch (e) { return; }
+    if (!msg || typeof msg.t !== 'string') return;
+    if (msg.t === 'ping') { try { ws.send(JSON.stringify({ t: 'pong', ts: msg.ts || 0 })); } catch (e) {} return; }
+    if (msg.t === 'queue') {
+      const pid = String(msg.pid || '').slice(0, 40) || ('p' + Math.random().toString(36).slice(2, 10));
+      ws.serializeAttachment({ pid, rp: Number(msg.rp) || 0, since: Date.now(), room: null });
+      this.pumpSoon();
+      return;
+    }
+    if (msg.t === 'cancel') { try { ws.close(4002, 'cancel'); } catch (e) {} }
+  }
+  async webSocketClose() { this.pumpSoon(); }
+  async webSocketError() { this.pumpSoon(); }
+  pumpSoon() { this.ctx.waitUntil(this.pump()); }
+  async pump() {
+    if (this._pumping) return;
+    this._pumping = true;
+    try {
+      const waiting = [];
+      for (const ws of this.ctx.getWebSockets()) {
+        const a = ws.deserializeAttachment() || {};
+        if (a.pid && !a.room) waiting.push({ ws, a });
+      }
+      if (!waiting.length) return;
+      waiting.sort((x, y) => x.a.since - y.a.since);   // 等得最久的优先
+      let group = null;
+      if (waiting.length >= 2) {
+        const anchor = waiting[0];
+        // 优先凑 RP 最接近的 2~4 人；实在没人就跨段位
+        const rest = waiting.slice(1).sort((x, y) => Math.abs(x.a.rp - anchor.a.rp) - Math.abs(y.a.rp - anchor.a.rp));
+        group = [anchor, ...rest.slice(0, 3)];
+      } else if (Date.now() - waiting[0].a.since >= QUICK_WAIT_MS) {
+        group = [waiting[0]];   // 等不到真人：跨段位 AI 补齐，单人直接开
+      }
+      if (!group) { await this.ctx.storage.setAlarm(Date.now() + 1000); return; }
+      await this.form(group);
+      if (waiting.length > group.length) await this.ctx.storage.setAlarm(Date.now() + 300);   // 剩下的人下一轮再配
+    } finally {
+      this._pumping = false;
+    }
+  }
+  async alarm() { this.ctx.waitUntil(this.pump()); }
+  async form(group) {
+    const code = randomRoomCode();
+    const pids = group.map((g) => g.a.pid);
+    const stub = this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
+    const r = await stub.fetch(new Request('https://room/init', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, mode: 'quick', pids }) }));
+    if (!r.ok) return;
+    for (const g of group) {
+      try { g.ws.serializeAttachment(Object.assign({}, g.a, { room: code })); } catch (e) {}
+      try { g.ws.send(JSON.stringify({ t: 'matched', code, mode: 'quick', n: pids.length })); } catch (e) {}
+    }
+  }
+}
+
+/* ============ 神话限量编号（全服唯一自增计数） ============ */
+export class SerialCounter extends DurableObject {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const corsH = { 'Access-Control-Allow-Origin': '*' };
+    const cur = (await this.ctx.storage.get('serial')) || 0;
+    if (url.pathname === '/serial/peek') return json({ ok: true, n: cur }, corsH);
+    if (url.pathname === '/serial/next') {
+      const next = cur + 1;
+      await this.ctx.storage.put('serial', next);
+      return json({ ok: true, n: next }, corsH);
+    }
+    return json({ ok: false, error: 'not found' }, corsH, 404);
   }
 }

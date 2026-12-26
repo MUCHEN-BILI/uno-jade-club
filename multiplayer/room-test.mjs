@@ -194,5 +194,91 @@ const iPlay = log.findIndex((x, i) => i > iDraw && x.last.act === 'play');
 const gap = iDraw >= 0 && iPlay >= 0 ? log[iPlay].at - log[iDraw].at : 0;
 check('19 摸牌节奏：先广播摸牌、950ms 后再广播出牌，总分 ≥ 2.3s', iDraw >= 0 && iPlay === iDraw + 1 && gap >= 900 && dtDraw >= 2300 && room2.state.game.current === 2, JSON.stringify({ iDraw, iPlay, gap, total: dtDraw, cur: room2.state.game.current }));
 
+
+// ---------- B5：快速匹配 / 房间回收 / 限量编号 ----------
+const r426m = await mod.default.fetch(new Request('https://uno-mp.test/match/ws'), env);
+check('20 /match/ws 非 WebSocket 返回 426', r426m.status === 426, 'status=' + r426m.status);
+const r503 = await mod.default.fetch(new Request('https://uno-mp.test/serial/next'), {});
+check('21 未配置计数器时 /serial/next 返回 503', r503.status === 503, 'status=' + r503.status);
+
+// 21.5 快速匹配：2 人排队立刻成组并收到 matched
+const mctx = makeCtx();
+const mm = new mod.Matchmaker(mctx, { ROOMS: { idFromName: (n) => n, get: (name) => ({ fetch: async (req) => { const b = await req.json(); mctx._inits.push({ name, b }); return new Response(JSON.stringify({ ok: true }), { status: 200 }); } }) } });
+mctx._inits = [];
+const mw1 = new FakeWS(), mw2 = new FakeWS();
+mctx.acceptWebSocket(mw1); mctx.acceptWebSocket(mw2);
+await mm.webSocketMessage(mw1, JSON.stringify({ t: 'queue', pid: 'pA', rp: 100 }));
+await mm.webSocketMessage(mw2, JSON.stringify({ t: 'queue', pid: 'pB', rp: 120 }));
+await new Promise((r) => setTimeout(r, 30));
+const matched1 = mw1.sent.filter((m) => m.t === 'matched').pop();
+const matched2 = mw2.sent.filter((m) => m.t === 'matched').pop();
+const initCall = mctx._inits[0];
+check('22 快速匹配：2 人排队立刻成组、同一房间码、房间标记 quick', !!matched1 && !!matched2 && matched1.code === matched2.code && matched1.mode === 'quick' && initCall && initCall.b.mode === 'quick' && initCall.b.pids.length === 2 && initCall.b.pids.includes('pA') && initCall.b.pids.includes('pB'), JSON.stringify({ m1: matched1, m2: matched2, init: initCall && initCall.b }));
+
+// 22.5 快速匹配：单人等待超时后跨段位 AI 补齐（单人成组）
+const mctx2 = makeCtx();
+const mm2 = new mod.Matchmaker(mctx2, { ROOMS: { idFromName: (n) => n, get: (name) => ({ fetch: async (req) => { const b = await req.json(); mctx2._inits.push({ name, b }); return new Response(JSON.stringify({ ok: true }), { status: 200 }); } }) } });
+mctx2._inits = [];
+const mw3 = new FakeWS(); mctx2.acceptWebSocket(mw3);
+await mm2.webSocketMessage(mw3, JSON.stringify({ t: 'queue', pid: 'pSolo', rp: 50 }));
+await new Promise((r) => setTimeout(r, 30));
+const soloBefore = mw3.sent.filter((m) => m.t === 'matched').length;
+mw3.serializeAttachment(Object.assign({}, mw3.deserializeAttachment(), { since: Date.now() - 6000 }));
+await mm2.pump();
+const matched3 = mw3.sent.filter((m) => m.t === 'matched').pop();
+check('23 快速匹配：单人等待超时 → 跨段位单人成组（AI 补齐）', soloBefore === 0 && !!matched3 && matched3.n === 1 && mctx2._inits.length === 1, JSON.stringify({ soloBefore, matched3, inits: mctx2._inits.length }));
+
+// 24 快速房：/init 后所有匹配玩家进房 → 自动开局
+const qctx = makeCtx();
+const qroom = new mod.UnoRoom(qctx, {});
+await qctx._p;
+const initRes = await qroom.fetch(new Request('https://room/init', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: 'QUIK', mode: 'quick', pids: ['qA', 'qB'] }) }));
+const initJson = await initRes.json();
+const qw1 = new FakeWS(), qw2 = new FakeWS();
+for (const w of [qw1, qw2]) { qctx.acceptWebSocket(w); w.serializeAttachment({ pid: null }); }
+await sendMsg(qroom, qw1, { t: 'join', pid: 'qA', name: '快A' });
+const afterOne = { phase: qroom.state.phase, mode: qroom.state.mode };
+await sendMsg(qroom, qw2, { t: 'join', pid: 'qB', name: '快B' });
+await new Promise((r) => setTimeout(r, 30));
+const afterTwo = { phase: qroom.state.phase, cur: qroom.state.game && qroom.state.game.current, seats: qroom.state.seats.filter(Boolean).length, bots: qroom.state.seats.filter((s) => s && s.bot).length, mode: qroom.state.mode };
+check('24 快速房 /init 标记 quick；人没齐不开局，凑齐自动开局 + AI 补齐 4 人', initJson.ok && initJson.mode === 'quick' && afterOne.phase === 'lobby' && afterOne.mode === 'quick' && afterTwo.phase === 'playing' && afterTwo.seats === 4 && afterTwo.bots === 2 && afterTwo.mode === 'quick', JSON.stringify({ initJson, afterOne, afterTwo }));
+
+// 25 快速房超时兜底：有人一直没进房 → alarm 到点用现有真人 + AI 开局
+const qctx2 = makeCtx();
+const qroom2 = new mod.UnoRoom(qctx2, {});
+await qctx2._p;
+await qroom2.fetch(new Request('https://room/init', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: 'WAIT', mode: 'quick', pids: ['wA', 'wMissing'] }) }));
+const qw4 = new FakeWS(); qctx2.acceptWebSocket(qw4); qw4.serializeAttachment({ pid: null });
+await sendMsg(qroom2, qw4, { t: 'join', pid: 'wA', name: '等A' });
+const waitBefore = qroom2.state.phase;
+qroom2.state.joinDeadline = Date.now() - 10;
+await qroom2.alarm();
+await new Promise((r) => setTimeout(r, 20));
+check('25 快速房等待超时：alarm 到点不再等，现有真人 + AI 直接开局', waitBefore === 'lobby' && qroom2.state.phase === 'playing' && qroom2.state.seats.filter(Boolean).length === 4, JSON.stringify({ waitBefore, phase: qroom2.state.phase }));
+
+// 26 空房回收：最后一名真人离开后设定回收时间，到点 alarm 清空房间
+const gctx = makeCtx();
+const groom = new mod.UnoRoom(gctx, {});
+await gctx._p;
+groom.state = groom.newState('GARB');
+const gw = new FakeWS(); gctx.acceptWebSocket(gw); gw.serializeAttachment({ pid: null });
+await sendMsg(groom, gw, { t: 'join', pid: 'gA', name: '房主' });
+const gcBefore = groom.state.gcAt;
+gw.closed = true;
+await groom.webSocketClose(gw);
+const gcAfter = groom.state.gcAt;
+groom.state.gcAt = Date.now() - 5;
+await groom.alarm();
+check('26 空房回收：真人全走 → 记录回收时间 → 到点清空座位/状态', gcBefore === 0 && gcAfter > Date.now() && groom.state.seats.every((s) => !s) && groom.state.phase === 'lobby' && groom.state.game === null, JSON.stringify({ gcBefore, gcAfter, seats: groom.state.seats, phase: groom.state.phase }));
+
+// 27 神话限量编号：全局自增不重复
+const cctx = makeCtx();
+const counter = new mod.SerialCounter(cctx, {});
+const s1 = await (await counter.fetch(new Request('https://c/serial/next'))).json();
+const s2 = await (await counter.fetch(new Request('https://c/serial/next'))).json();
+const s3 = await (await counter.fetch(new Request('https://c/serial/next'))).json();
+const pk = await (await counter.fetch(new Request('https://c/serial/peek'))).json();
+check('27 限量编号：连续取号 1/2/3 不重复，peek 返回当前最大号', s1.n === 1 && s2.n === 2 && s3.n === 3 && pk.n === 3, JSON.stringify({ s1, s2, s3, pk }));
+
 console.log(`==== ${results.filter(Boolean).length}/${results.length} passed ====`);
 if (results.some((x) => !x)) process.exit(1);

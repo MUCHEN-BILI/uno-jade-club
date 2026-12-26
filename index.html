@@ -2150,6 +2150,9 @@ body.touch #hammer{width:calc(98px * var(--invScale,1))!important;height:calc(98
 .mode-card.stack .mc-tag{background:rgba(255,160,90,.2);color:#ffe0c4;border:1px solid rgba(255,180,120,.5)}
 .mode-card .mc-soon{position:absolute;left:0;right:0;bottom:0;padding:4px 0;font-size:10px;font-weight:900;letter-spacing:2px;background:rgba(0,0,0,.45);color:#ffd27a;border-top:1px solid rgba(246,217,138,.3)}
 .online-quick{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.online-rank{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px;padding:7px 12px;border-radius:10px;background:rgba(122,77,20,.08);border:1px solid rgba(122,77,20,.22);font-size:12px;font-weight:800;color:#5a4322;letter-spacing:.5px}
+.online-rank b{font-size:14px;letter-spacing:1px}
+.online-rank small{font-weight:700;color:#8a6a3a;font-size:10.5px}
 .online-quick .btn{flex:none}
 .online-quick-tip{font-size:11px;color:#8a6a3a;text-align:left;line-height:1.45}
 .ev-list,.log-list{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}
@@ -2496,12 +2499,13 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
     <h2>🌐 联机对战</h2>
     <div class="online-sub">经典场 · 2~4 人实时对战，空位自动 AI 补齐</div>
     <div id="onlineEntry">
-      <div class="online-quick"><button class="btn primary" id="onlineQuick">⚡ 快速对决</button><span class="online-quick-tip">自动匹配段位相近的牌友，人不够 AI 补齐（联机 2.0 上线，先用房间码约朋友）</span></div>
+      <div class="online-rank" id="onlineRankBox"></div>
+      <div class="online-quick"><button class="btn primary" id="onlineQuick">快速对决</button><span class="online-quick-tip">按段位匹配相近的牌友，人不够 AI 补齐；结算按人机局 UO 的 150% 并计段位分</span></div>
       <div class="online-entry">
-        <button class="btn" id="onlineCreate">➕ 创建房间（娱乐）</button>
+        <button class="btn" id="onlineCreate">创建房间（娱乐）</button>
         <div class="online-join"><input id="onlineCode" maxlength="6" placeholder="房间码" autocomplete="off" spellcheck="false"><button class="btn" id="onlineJoin">加入房间</button></div>
       </div>
-      <div class="online-tip">创建房间后把房间码发给朋友，朋友输入房间码就能加入；人不够时开始对局会自动用 AI 补满 4 人。</div>
+      <div class="online-tip">快速对决：随机匹配 + 段位分 + UO 收益（每日有限额，早 8 点重置）。创建房间：约朋友纯娱乐，不计 UO 与段位。</div>
     </div>
     <div id="onlineRoom" style="display:none">
       <div class="online-code-row"><span>房间码</span><b id="onlineRoomCode"></b><button class="setting-btn" id="onlineCopy">复制</button><button class="setting-btn" id="onlineShare">邀请好友</button><span class="online-ping" id="onlinePing"></span></div>
@@ -3273,7 +3277,7 @@ function sparkBurst(x,y,color='#ffd76a',count=12){
 /* ============ 商城 & 存档系统 ============ */
 const SAVE_KEY='uno_save_v1';
 const DEFAULT_SAVE={
-  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, avatarUrl:'', toyGifts:{follow:false,triple:false}, frag:{}, tutorial:null, tutGameDone:false,
+  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, avatarUrl:'', toyGifts:{follow:false,triple:false}, frag:{}, tutorial:null, tutGameDone:false, rank:null,
   owned:{skins:['classic'],frames:[],titles:[]},
   equipped:{skin:'classic',frame:'',title:''}
 };
@@ -5048,8 +5052,82 @@ $('menuNet').onclick = ()=>{openOnlineLobby('');};
 $('netClose').onclick = closeNetPanel;
 $('netTest').onclick = mpTestConnection;
 
+/* ============ B5：段位系统（分制 RP）+ 快速对决额度 ============ */
+const RANK_TIERS=[
+  {k:'bronze',name:'青铜',c:'#c98a5a'},
+  {k:'silver',name:'白银',c:'#cfd8e3'},
+  {k:'gold',name:'黄金',c:'#f2c14e'},
+  {k:'plat',name:'白金牌友',c:'#7fe3d4'},
+  {k:'diamond',name:'钻石牌友',c:'#8ec5ff'},
+  {k:'master',name:'大师牌佬',c:'#d39bff'},
+  {k:'apex',name:'巅峰牌佬',c:'#ff9d6b'}
+];
+const RANK_SUBS=['III','II','I'];
+const RANK_PLACE_N=5;
+const MP_QUICK_DAILY=20;   // 快速对决每日额度（早 8 点 = UTC 0 点重置）
+function rankNew(){return {tier:0,sub:0,rp:0,placed:0,pw:0,streak:0,shield:1,seasonWins:0,seasonLosses:0};}
+function rankOf(){const r=SAVE.rank&&typeof SAVE.rank==='object'?SAVE.rank:null;return r||null;}
+function rankName(r){if(!r||(r.placed|0)<RANK_PLACE_N)return '定级赛';const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];return t.name+' '+RANK_SUBS[Math.max(0,Math.min(2,r.sub|0))];}
+function rankLabel(r){if(!r||(r.placed|0)<RANK_PLACE_N)return '定级赛 '+((r&&r.placed)||0)+'/'+RANK_PLACE_N;return rankName(r)+' · '+Math.max(0,r.rp|0)+' 分';}
+function rankScore(){const r=rankOf();if(!r)return 0;return (r.tier|0)*300+(r.sub|0)*100+(r.rp|0);}
+/* 结算：定级赛 5 局；常规 胜 +20 / 负 -15（白金及以上 -18）；胜者即最高分 +3；连胜每场 +2（上限 +6）；连败保护 -2；
+   满 100 分晋级保留溢出；0 分再扣掉段（大段 1 次保段） */
+function rankApply(res){
+  const r=rankOf()||(SAVE.rank=rankNew());
+  const before={tier:r.tier|0,sub:r.sub|0,rp:r.rp|0,name:rankLabel(r)};
+  const out={before,delta:0,promoted:false,demoted:false,protected:false,placement:false,after:null};
+  if((r.placed|0)<RANK_PLACE_N){
+    r.placed=(r.placed|0)+1;if(res.won)r.pw=(r.pw|0)+1;
+    out.placement=true;
+    if(r.placed>=RANK_PLACE_N){
+      const w=r.pw|0;
+      if(w>=4){r.tier=1;r.sub=w>=5?2:0;r.rp=w>=5?40:10;}
+      else if(w===3){r.tier=0;r.sub=2;r.rp=60;}
+      else if(w===2){r.tier=0;r.sub=1;r.rp=40;}
+      else{r.tier=0;r.sub=0;r.rp=20*w;}
+      r.streak=0;r.shield=1;r.seasonWins=0;r.seasonLosses=0;
+      out.delta=r.rp;
+      out.after={tier:r.tier,sub:r.sub,rp:r.rp,name:rankLabel(r)};
+    }
+    return out;
+  }
+  let d;
+  if(res.won){r.streak=(r.streak|0)>0?(r.streak|0)+1:1;d=20+3+Math.min(6,Math.max(0,(r.streak-1)*2));}
+  else{r.streak=(r.streak|0)<0?(r.streak|0)-1:-1;d=-((r.tier|0)>=3?18:15);if(r.streak<=-2)d+=2;}
+  let rp=(r.rp|0)+d;
+  const maxTier=RANK_TIERS.length-1;
+  while(rp>=100&&!((r.tier|0)===maxTier&&(r.sub|0)===2)){
+    rp-=100;
+    if((r.sub|0)<2)r.sub=(r.sub|0)+1;else{r.tier=(r.tier|0)+1;r.sub=0;r.shield=1;}
+    out.promoted=true;
+  }
+  if((r.tier|0)===maxTier&&(r.sub|0)===2)rp=Math.min(rp,999);
+  if(rp<0){
+    if((r.shield|0)>0&&((r.sub|0)>0||(r.tier|0)>0)){r.shield=0;rp=0;out.protected=true;}
+    else{
+      if((r.sub|0)>0)r.sub=(r.sub|0)-1;
+      else if((r.tier|0)>0){r.tier=(r.tier|0)-1;r.sub=2;r.shield=1;}
+      rp=(r.tier|0)>0||(r.sub|0)>0?100+Math.max(rp,-100):0;
+      out.demoted=true;
+    }
+  }
+  r.rp=rp;
+  if(res.won)r.seasonWins=(r.seasonWins|0)+1;else r.seasonLosses=(r.seasonLosses|0)+1;
+  out.delta=d;
+  out.after={tier:r.tier,sub:r.sub,rp:r.rp,name:rankLabel(r)};
+  return out;
+}
+function mpQuota(){
+  const today=new Date().toISOString().slice(0,10);   // UTC 0 点 = 北京时间早 8 点
+  let q=null;try{q=JSON.parse(localStorage.getItem('uno_mp_quota')||'null');}catch(e){}
+  if(!q||q.day!==today)q={day:today,used:0};
+  return q;
+}
+function mpQuotaLeft(){return Math.max(0,MP_QUICK_DAILY-(mpQuota().used|0));}
+function mpQuotaUse(){const q=mpQuota();q.used=(q.used|0)+1;try{localStorage.setItem('uno_mp_quota',JSON.stringify(q));}catch(e){}}
+
 /* ============ 联机对战（经典场 · 2~4 人 + AI 补齐） ============ */
-const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0};
+const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null};
 const ONLINE_CN={red:'红',yellow:'黄',blue:'蓝',green:'绿'};
 function onlineCardName(c,color){
   if(!c)return '';
@@ -5077,15 +5155,23 @@ function openOnlineLobby(code){
   $('onlineEntry').style.display='';$('onlineRoom').style.display='none';
   $('onlineStatus').textContent='';$('onlineRoomStatus').textContent='';
   $('onlineCode').value=code||'';
+  renderOnlineRankBox();
   fitMenu();
 }
 function closeOnlineLobby(){$('onlineOverlay').classList.remove('show');}
+function renderOnlineRankBox(){
+  const el=$('onlineRankBox');if(!el)return;
+  const r=rankOf()||rankNew();
+  const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];
+  const placing=(r.placed|0)<RANK_PLACE_N;
+  el.innerHTML='<span>当前段位</span><b style="color:'+(placing?'#8a6a3a':t.c)+'">'+onlineEsc(rankLabel(r))+'</b><small>'+(placing?'定级赛 5 局定初始段位':'胜 +20 / 负 -15 · 连胜有加分')+'</small><small>今日快速对决 '+mpQuotaLeft()+'/'+MP_QUICK_DAILY+'</small>';
+}
 function onlineCreateRoom(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];onlineJoinCode(code);}
-function onlineJoinCode(code){
+function onlineJoinCode(code,quick){
   code=String(code||'').trim().toUpperCase();
   if(!/^[A-Z0-9]{3,6}$/.test(code)){onlineStatus('房间码是 3~6 位字母/数字','bad');return;}
   if(!mpBase()){onlineStatus('未配置联机服务器地址','bad');return;}
-  ONLINE.inGame=false;ONLINE.on=true;ONLINE.reconnectTries=0;ONLINE.state=null;
+  ONLINE.inGame=false;ONLINE.on=true;ONLINE.quick=!!quick;ONLINE.reconnectTries=0;ONLINE.state=null;
   onlineStatus('正在连接房间 '+code+' …');
   onlineConnect(code);
 }
@@ -5097,7 +5183,7 @@ function onlineConnect(code){
   let ws;
   try{ws=new WebSocket(url);}catch(e){onlineStatus('无法连接服务器','bad');return;}
   ONLINE.ws=ws;
-  ws.onopen=()=>{ONLINE.reconnectTries=0;try{ws.send(JSON.stringify(Object.assign({t:'join'},onlineMyInfo())));}catch(e){}onlineStartPing();};
+  ws.onopen=()=>{ONLINE.reconnectTries=0;try{ws.send(JSON.stringify(Object.assign({t:'join',quick:ONLINE.quick?1:0},onlineMyInfo())));}catch(e){}onlineStartPing();};
   ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}onlineOnMessage(m);};
   ws.onclose=()=>{onlineStopPing();if(ONLINE.on&&ONLINE.code===code){if(!ONLINE.inGame)onlineStatus('连接断开，正在重连…','bad');onlineReconnect();}};
   ws.onerror=()=>{};
@@ -5109,12 +5195,12 @@ function onlineStartPing(){
     if(!ONLINE.on||!ONLINE.ws)return;
     if(ONLINE.ws.readyState===1){try{ONLINE.ws.send(JSON.stringify({t:'ping',ts:Date.now()}));}catch(e){}}
     // 看门狗：25 秒没收到任何消息（含 pong）→ 判定连接假死，主动重连
-    if(Date.now()-(ONLINE.lastMsgAt||0)>25000){
+    if(Date.now()-(ONLINE.lastMsgAt||0)>35000){
       try{ONLINE.ws.onclose=null;ONLINE.ws.close();}catch(e){}
       ONLINE.ws=null;onlineStopPing();
       if(ONLINE.on&&ONLINE.code)onlineReconnect();
     }
-  },10000);
+  },15000);
 }
 function onlineStopPing(){if(ONLINE.pingTimer){clearInterval(ONLINE.pingTimer);ONLINE.pingTimer=null;}}
 function updateOnlinePing(){
@@ -5126,17 +5212,37 @@ function updateOnlinePing(){
 function onlineReconnect(){
   if(!ONLINE.on||!ONLINE.code)return;
   const k=++ONLINE.reconnectTries;
-  if(k>6){toast('联机连接已断开');onlineLeave();return;}
+  const max=ONLINE.inGame?6:3;
+  if(k>max){toast('土豆服务器发芽了，实在连不上…先打人机吧');onlineLeave();return;}
+  onlineStatus('土豆服务器发芽了，拔根重连中('+k+'/'+max+')…','bad');
   setTimeout(()=>{if(ONLINE.on&&ONLINE.code)onlineConnect(ONLINE.code);},Math.min(4000,700*k));
+}
+function onlineStopMatch(){
+  if(ONLINE.matchTimer){clearTimeout(ONLINE.matchTimer);ONLINE.matchTimer=null;}
+  if(ONLINE.matchWs){try{ONLINE.matchWs.onclose=null;ONLINE.matchWs.close();}catch(e){}ONLINE.matchWs=null;}
+}
+function onlineQuickMatch(){
+  if(!mpBase()){onlineStatus('未配置联机服务器地址','bad');return;}
+  if(mpQuotaLeft()<=0){onlineStatus('今日快速对决额度已用完：早 8 点重置，人机仍可玩','bad');toast('今日快速对决额度已用完，早 8 点重置，人机仍可玩',2400);return;}
+  onlineStopMatch();
+  const url=mpBase().replace(/^http/i,'ws')+'/match/ws';
+  let ws;try{ws=new WebSocket(url);}catch(e){onlineStatus('无法连接匹配服务器','bad');return;}
+  ONLINE.matchWs=ws;ONLINE.inGame=false;ONLINE.on=true;ONLINE.quick=true;ONLINE.reconnectTries=0;ONLINE.state=null;
+  onlineStatus('正在匹配段位相近的牌友…');
+  ws.onopen=()=>{try{ws.send(JSON.stringify({t:'queue',pid:onlinePid(),rp:rankScore(),name:(myName||'牌友').slice(0,12)}));}catch(e){}};
+  ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.t==='matched'&&m.code){onlineStopMatch();onlineStatus('匹配成功！正在进入房间 '+m.code+' …','ok');onlineJoinCode(m.code,true);}};
+  ws.onclose=()=>{if(ONLINE.matchWs===ws)ONLINE.matchWs=null;};
+  ws.onerror=()=>{};
+  ONLINE.matchTimer=setTimeout(()=>{if(ONLINE.matchWs){onlineStopMatch();ONLINE.on=false;onlineStatus('匹配超时了，请再试一次（也可以先用房间码约朋友）','bad');}},20000);
 }
 function onlineSend(obj){
   if(ONLINE.ws&&ONLINE.ws.readyState===1){try{ONLINE.ws.send(JSON.stringify(obj));return true;}catch(e){}}
   toast('连接已断开，正在重连…');return false;
 }
 function onlineLeave(){
-  onlineStopPing();
+  onlineStopPing();onlineStopMatch();
   const wasOn=ONLINE.on;
-  ONLINE.on=false;ONLINE.inGame=false;ONLINE.code='';ONLINE.lastPhase='';ONLINE.lastSeq=0;
+  ONLINE.on=false;ONLINE.inGame=false;ONLINE.code='';ONLINE.lastPhase='';ONLINE.lastSeq=0;ONLINE.quick=false;ONLINE.mode='casual';
   try{if(ONLINE.ws){if(ONLINE.ws.readyState===1&&wasOn)ONLINE.ws.send(JSON.stringify({t:'leave'}));ONLINE.ws.onclose=null;ONLINE.ws.close();}}catch(e){}
   ONLINE.ws=null;ONLINE.state=null;
   $('onlineOverlay').classList.remove('show');$('endOverlay').classList.remove('show');
@@ -5176,7 +5282,7 @@ function onlineRenderLobby(st){
   $('onlineStart').style.display=ONLINE.host?'':'none';
   $('onlineReady').style.display=ONLINE.host?'none':'';
   $('onlineReady').textContent=(seats[my]&&seats[my].ready)?'取消准备':'准备';
-  onlineRoomStatus(ONLINE.host?'你是房主 · 点「开始对局」，空位自动 AI 补齐':'等待房主开始对局…');
+  onlineRoomStatus((st.room&&st.room.mode)==='quick'?'快速对决 · 人齐自动开局，空位 AI 补齐':(ONLINE.host?'你是房主 · 点「开始对局」，空位自动 AI 补齐':'等待房主开始对局…'));
   if(phase!=='menu'||players.length){phase='menu';players=[];discard=[];gameOver=false;busy=false;try{render();}catch(e){}}
   fitMenu();
 }
@@ -5184,6 +5290,7 @@ function onlineRenderGame(st){
   const g=st.game;if(!g)return;
   ONLINE.inGame=true;ONLINE.on=true;ONLINE.snap=null;
   const my=st.you;
+  ONLINE.mode=(st.room&&st.room.mode)||'casual';
   if(st.room.phase==='playing'&&ONLINE.lastPhase!=='playing'){ONLINE.rewarded=false;ONLINE.lastTopId=null;ONLINE.lastSeq=0;}
   ONLINE.lastPhase=st.room.phase;
   ['onlineOverlay','menuOverlay','modeOverlay','charOverlay','matchOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
@@ -5232,12 +5339,26 @@ function onlineRenderGame(st){
   if(gameOver){
     const won=(g.winner===my);
     const wname=(st.seats[g.winner]&&st.seats[g.winner].name)||'对手';
-    $('winnerText').textContent=won?'🎉 你赢了！':(wname+' 获胜');
-    $('scoreText').textContent=won?'联机对战胜利 · 漂亮！':'联机对战 · 再来一局扳回来';
+    $('winnerText').textContent=won?'你赢了！':(wname+' 获胜');
+    const mode=(st.room&&st.room.mode)||'casual';
+    ONLINE.mode=mode;
     if(!ONLINE.rewarded){
       ONLINE.rewarded=true;
-      const add=won?120:30;SAVE.beans+=add;saveGame();
-      $('scoreText').textContent+=' · 🪙+'+add+' UO';
+      if(mode==='quick'){
+        const add=Math.round((won?120:30)*1.5);   // 快速对决 = 人机局 UO 的 150%
+        SAVE.beans+=add;mpQuotaUse();
+        const rr=rankApply({won});saveGame();
+        let rtxt='';
+        if(rr.placement){
+          rtxt=rr.after?('定级完成 → '+rr.after.name):('定级赛进度 '+((SAVE.rank&&SAVE.rank.placed)||0)+'/'+RANK_PLACE_N);
+        }else{
+          const sign=rr.delta>=0?'+':'';
+          rtxt='段位 '+(sign+rr.delta)+' → '+rr.after.name+(rr.promoted?'（晋级！）':'')+(rr.demoted?'（掉段）':'')+(rr.protected?'（保段生效）':'');
+        }
+        $('scoreText').textContent=(won?'快速对决胜利 · 漂亮！':'快速对决 · 再来一局扳回来')+' · UO +'+add+' · '+rtxt;
+      }else{
+        $('scoreText').textContent=(won?'娱乐房间胜利 · 不计 UO 与段位':'娱乐房间 · 再来一局（不计收益）');
+      }
       try{checkAchievements();}catch(e){}
     }
     try{SND.end(won);}catch(e){}
@@ -6821,7 +6942,7 @@ $('menuMore').onclick=()=>{if(phase==='menu')openModeSelect();};
 $('menuEvent').onclick=openEvents;
 $('menuLog').onclick=openChangelog;
 if($('modeStack'))$('modeStack').onclick=()=>{$('modeOverlay').classList.remove('show');renderCharSelect('stack');$('charOverlay').classList.add('show');};
-if($('onlineQuick'))$('onlineQuick').onclick=()=>{toast('⚡ 快速对决即将上线（联机 2.0）· 先用创建房间 / 房间码约朋友');};
+if($('onlineQuick'))$('onlineQuick').onclick=onlineQuickMatch;
 if($('onlineNetTest'))$('onlineNetTest').onclick=openNetPanel;
 if($('eventsGiftBtn'))$('eventsGiftBtn').onclick=()=>{closeEvents();if(TOY.on)openToyGifts();else toast('🎁 三连福利在 B 站 Toy 环境可参与');};
 if($('eventsLogBtn'))$('eventsLogBtn').onclick=()=>{closeEvents();openChangelog();};
@@ -7074,7 +7195,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2430';
+window.__BUILD__='2026-12-26.2440';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

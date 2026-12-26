@@ -10,6 +10,18 @@ routes = [
 name = "ROOMS"
 class_name = "UnoRoom"
 
+[[durable_objects.bindings]]
+name = "MATCH"
+class_name = "Matchmaker"
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "SerialCounter"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["UnoRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Matchmaker", "SerialCounter"]

@@ -4887,6 +4887,7 @@ const LINES={
 };
 let bubbleTimer={};
 function say(who,text,dur=1800){
+  if(!players.length)return;   // P10：已退出对局（牌桌已清空）后残留的延时台词不再冒泡
   const el=who===0?$('myBubble'):$('opp'+who)?.querySelector('.bubble');
   if(!el)return;el.textContent=text;el.classList.add('show');
   clearTimeout(bubbleTimer[who]);bubbleTimer[who]=setTimeout(()=>el.classList.remove('show'),dur);
@@ -5255,6 +5256,7 @@ function flyIn(card,cb){
 /*__FLIP__block__END*/
 /* 斗地主式开局发牌：从抽牌堆逐张飞到四个座位，发完停顿再开始 */
 function dealOpening(done){
+  const _dg=gen;   // P10：退出对局后 gen 会 ++，发牌的排队回调据此失效，不再往牌桌塞牌/误启动回合
   dealing=true;document.body.classList.add('dealing');
   _refreshStageRect();   // 一次读取，后面28张测量都用缓存，避免强制布局
   const W=106,H=156;
@@ -5284,10 +5286,11 @@ function dealOpening(done){
   const taken=[0,0,0,0];
   const seq=order.map(seat=>({seat,k:taken[seat]++}));
   let doneCount=0;
-  const finishOne=()=>{doneCount++;if(doneCount>=seq.length){setTimeout(()=>{dealing=false;document.body.classList.remove('dealing');done&&done();},420);}};
+  const finishOne=()=>{doneCount++;if(doneCount>=seq.length){setTimeout(()=>{dealing=false;document.body.classList.remove('dealing');if(gen!==_dg)return;done&&done();},420);}};
   seq.forEach((it,index)=>{
     setTimeout(()=>{
       try{
+        if(gen!==_dg)return;
         if(it.seat===0){
           const m=handMeta[it.k];if(!m){finishOne();return;}
           const el=m.el;
@@ -5298,6 +5301,7 @@ function dealOpening(done){
             {transform:'translate('+(m.cx-W/2)+'px,'+(m.cy-H/2)+'px) rotate('+m.rot+'deg) scale(1)',opacity:1,offset:1}
           ],{duration:360,easing:'cubic-bezier(.3,.7,.35,1)',fill:'forwards'});
           anim.onfinish=()=>{
+            if(gen!==_dg){try{anim.cancel();}catch(e){}return;}
             anim.cancel();
             el.style.cssText=m.css;
             el.style.transition='none';
@@ -5315,6 +5319,7 @@ function dealOpening(done){
             {transform:'translate('+(m.cx-11)+'px,'+(m.cy-15.5)+'px) rotate(0deg) scale(1)',opacity:1,offset:1}
           ],{duration:360,easing:'cubic-bezier(.3,.7,.35,1)',fill:'forwards'});
           anim.onfinish=()=>{
+            if(gen!==_dg){try{anim.cancel();}catch(e){}return;}
             anim.cancel();
             el.style.cssText='';
             el.style.transition='none';
@@ -6127,9 +6132,10 @@ function onlineLeave(){
   ONLINE.ws=null;ONLINE.state=null;
   $('onlineOverlay').classList.remove('show');$('endOverlay').classList.remove('show');
   try{resetUno();setHammer(false);tutCoachOff();}catch(e){}
-  phase='menu';players=[];discard=[];gameOver=false;busy=false;currentColor='red';
+  phase='menu';gen++;
   $('menuOverlay').classList.add('show');
   try{render();}catch(e){}
+  clearTableStage();
   fitMenu();
 }
 function onlineOnMessage(m){
@@ -6163,7 +6169,7 @@ function onlineRenderLobby(st){
   $('onlineReady').style.display=ONLINE.host?'none':'';
   $('onlineReady').textContent=(seats[my]&&seats[my].ready)?'取消准备':'准备';
   onlineRoomStatus((st.room&&st.room.mode)==='quick'?'快速对决 · 人齐自动开局，空位 AI 补齐':(ONLINE.host?'你是房主 · 点「开始对局」，空位自动 AI 补齐':'等待房主开始对局…'));
-  if(phase!=='menu'||players.length){phase='menu';players=[];discard=[];gameOver=false;busy=false;try{render();}catch(e){}}
+  if(phase!=='menu'||players.length){phase='menu';players=[];discard=[];gameOver=false;busy=false;try{render();}catch(e){}clearTableStage();}
   fitMenu();
 }
 function onlineRenderGame(st){
@@ -7505,6 +7511,79 @@ function uiConfirm(text,onOk,okLabel,title){
 function closeConfirm(){ $('confirmOverlay').classList.remove('show'); _confirmCb=null; }
 $('confirmCancel').onclick=()=>closeConfirm();
 $('confirmOk').onclick=()=>{const cb=_confirmCb;_confirmCb=null;$('confirmOverlay').classList.remove('show');if(cb)cb();};
+/* P10：清空牌桌对局界面 —— 退出对局/回大厅/联机退出时调用。
+   之前只把 #menuOverlay 盖上，但主菜单底色是半透明的（中心 rgba .62），
+   会透出上一局的手牌 / 弃牌堆 / 抽牌堆 / 对手头像与小牌 / 气泡 / 倒计时等，
+   看起来像"对局没清干净留了一层"。这里把牌桌 DOM 与相关状态全部复位到初始态。 */
+function clearTableStage(){
+  try{
+    if(typeof stopTurnTimer==='function')try{stopTurnTimer();}catch(e){}
+    try{if(typeof stackClearPotato==='function')stackClearPotato();}catch(e){}
+    try{if(typeof setHammer==='function')setHammer(false);}catch(e){}
+    try{if(typeof resetSkillState==='function')resetSkillState();}catch(e){}
+    // 手牌
+    const hand=$('hand');
+    if(hand){hand.innerHTML='';hand.classList.remove('two-row');}
+    const pArea=hand&&hand.parentElement;if(pArea)pArea.classList.remove('two-row');
+    try{if(typeof clearHandHover==='function')clearHandHover();}catch(e){}
+    try{if(typeof clearHandSel==='function')clearHandSel();}catch(e){}
+    // 弃牌堆（保留容器与"当前颜色"指示器）、抽牌堆
+    const ds=$('discardSlot');
+    if(ds){ds.querySelectorAll('.card,.stack-badge').forEach(e=>e.remove());ds._sig='';}
+    const dp=$('drawPile');
+    if(dp){dp.innerHTML='';dp._sig='';dp.classList.remove('can-draw');}
+    const dot=$('colorDot');if(dot)dot.className='color-dot blue';
+    // 对手 1~3
+    const defAv=['🤖','👾','🃏'],defNm=['电脑 · 左','电脑 · 上','电脑 · 右'];
+    for(let i=1;i<=3;i++){
+      const el=$('opp'+i);if(!el)continue;
+      const b=el.querySelector('.bubble');
+      if(b){try{clearTimeout(bubbleTimer[i]);}catch(e){}b.textContent='';b.classList.remove('show');}
+      const av=el.querySelector('.avatar');
+      if(av){av._src='';av.style.backgroundImage='';av.textContent=defAv[i-1];}
+      const mh=el.querySelector('.mini-hand');if(mh)mh.innerHTML='';
+      const ring=el.querySelector('.frame-ring');
+      if(ring){ring.className='frame-ring';try{ring.style.removeProperty('--fc');}catch(e){}}
+      const ot=el.querySelector('.op-title');if(ot){ot.textContent='';ot.style.display='none';}
+      const pn=el.querySelector('.pname');if(pn)pn.textContent=defNm[i-1];
+      const pc=el.querySelector('.pcount');if(pc)pc.textContent='';
+      const pm=el.querySelector('.potato-mark');if(pm)pm.remove();
+      const oc=el.querySelector('.opp-char');if(oc){oc.style.display='none';oc.textContent='';}
+      el.classList.remove('active','out');el._sig='';
+    }
+    // 自己信息区（头像/名字/气泡/手牌数）；头像框与称号属于装备展示，保留给 applyEquipped 管
+    const me=$('meInfo');
+    if(me){
+      const av=me.querySelector('.avatar');
+      if(av){av._src='';av.style.backgroundImage='';av.textContent='😎';}
+      const pn=me.querySelector('.pname');if(pn)pn.textContent='你';
+      me.classList.remove('active','out');
+    }
+    const mb=$('myBubble');
+    if(mb){try{clearTimeout(bubbleTimer[0]);}catch(e){}mb.textContent='';mb.classList.remove('show');}
+    const mc=$('myCount');if(mc)mc.textContent='';
+    const pb=$('passBtn');if(pb)pb.style.display='none';
+    try{showUnoCallBtn(false);}catch(e){}
+    const dv=$('devWinBtn');if(dv)dv.style.display='none';
+    const uf=$('unoFlash');if(uf)uf.classList.remove('go');
+    const uk=$('unoCallBtn');if(uk)uk.classList.remove('show');
+    try{hint('');}catch(e){}; const th=$('turnHint');if(th)th.classList.remove('show');
+    // 飞牌层 / 一次性特效
+    try{const _fl=$('flyLayer');if(_fl)_fl.innerHTML='';}catch(e){}
+    document.querySelectorAll('.flyer,.legend-fx,.legend-intro-fx').forEach(e=>e.remove());
+    pendingDiscardEl=null;pendingDiscardId=null;
+    document.body.classList.remove('dealing');
+    // 内存状态复位（players 为空时 render 会早退，不会再往牌桌写东西）
+    players=[];discard=[];deck=[];currentColor='red';gameOver=false;busy=false;dealing=false;
+    current=0;dir=1;drawStack=0;stackType=null;hinted=null;
+    try{renderSkillHUD();}catch(e){}
+    try{renderStackUI();}catch(e){}
+    // 再兜一次：renderSkillHUD/renderStackUI 等可能触发 render()
+    if(hand){hand.innerHTML='';}
+    if(ds){ds.querySelectorAll('.card,.stack-badge').forEach(e=>e.remove());ds._sig='';}
+    if(dp){dp.innerHTML='';dp._sig='';}
+  }catch(e){}
+}
 function exitGame(){
   if(!inGameNow()||gameOver)return;
   uiConfirm('确定退出当前对局？本局进度不会保留',doExitGame,'退出对局','退出游戏');
@@ -7523,6 +7602,7 @@ function doExitGame(){
   $('legendIntro').classList.remove('show');
   clearHandHover();clearHandSel();hideHint();
   try{if(typeof tutCoachOff==='function')tutCoachOff();}catch(e){}
+  clearTableStage();
   $('menuOverlay').classList.add('show');
   $('nameInput').value=SAVE.name||'';
   refreshAvatarPick();
@@ -7540,7 +7620,7 @@ $('againBtn').onclick=()=>{
   startGame();
 };
 $('menuStart').onclick=()=>{if(phase==='menu')startMatch('classic');};
-$('backMenuBtn').onclick=()=>{$('endOverlay').classList.remove('show');if(typeof ONLINE!=='undefined'&&ONLINE.on){onlineLeave();return;}$('menuOverlay').classList.add('show');phase='menu';$('nameInput').value=SAVE.name||'';refreshAvatarPick();fitMenu();};
+$('backMenuBtn').onclick=()=>{$('endOverlay').classList.remove('show');if(typeof ONLINE!=='undefined'&&ONLINE.on){onlineLeave();return;}phase='menu';gen++;clearTableStage();$('menuOverlay').classList.add('show');$('nameInput').value=SAVE.name||'';refreshAvatarPick();fitMenu();};
 function openRules(){try{document.activeElement&&document.activeElement.blur();}catch(e){}pauseGame();$('rulesOverlay').classList.add('show');}
 function closeRules(){$('rulesOverlay').classList.remove('show');resumeGame();}
 $('rulesBtn').onclick=openRules;
@@ -8651,7 +8731,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2660';
+window.__BUILD__='2026-12-26.2670';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

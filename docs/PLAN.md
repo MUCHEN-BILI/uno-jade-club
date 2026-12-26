@@ -4,7 +4,7 @@
 > 原则：**纯免费、无广告、无充值、无属性加成**；玩法与房间全开，不绑 B 站号；三连/关注只送外观和 UO。
 > 节奏：按批次小步走，每批结束都保持「可运行 + 自测通过 + 可回滚（git tag）」。
  
-> 当前版本：`2026-12-26.2660`（…B7：触屏轻载+强制原画解锁 + 全量性能自测 + 陪跑传说改色 + 旋转缩放修复（2530/2640）+ 旋转现场日志（2650）+ 横屏铺满全屏（2660））
+> 当前版本：`2026-12-26.2670`（B0 ~ B6 已完成；B6.7 限定池整屏 + 抽卡动画；B7：触屏轻载+强制原画解锁 + 全量性能自测 + 陪跑传说改色 + 旋转缩放修复（2530/2640）+ 旋转日志（2650）+ 横屏铺满（2660）+ 退出清牌桌（2670））
 
 ### 进度
 
@@ -178,6 +178,7 @@
   - 实测（同页 A/B，`@6x` CPU 降速，2 秒主线程 Task）：对局 1855ms → **103ms**（18x）；商城皮肤页 1975ms → **66ms**（30x）；冻结后对局置闲 0 个运行中动画、商城只剩 3 个瞬时过渡。截图 shots2/p4-game-touch-high.png、p4-shop-touch-high.png。
   - 待做 / 评估：真机 GPU 侧（图层/显存）没条件测；DPR 上限在纯 DOM 渲染下无直接手段，暂未做；`verify-perf3` 的开局 <200ms@6x 阈值处于临界（188~256ms 波动，属既有抖动，非本次引入）。
 - **性能自测（2520）**：设置 →「⏱ 性能自测」按钮 → 经典场开局 + AI 托管自动出牌 30 秒（局终自动续下一局）；顶部 HUD 实时显示 FPS / 帧耗 / 剩余秒；结束后出报告（平均 FPS、中位/95/99% 帧耗、最差单帧、1% Low、最低 1 秒、掉帧>33ms / 卡顿>50ms / 冻帧>100ms 计数、评级 A/B/C/D），可一键复制或导出 `uno-perf-YYYYMMDD-HHMM.txt`。
+- **退出对局清空牌桌（2670）**：用户反馈退出对局回主菜单后，半透明菜单底下透出上一局的手牌/对手/气泡/弃牌堆（截图确认：hand 7、mini-card 21、弃牌 1）。根因：doExitGame 只把 #menuOverlay 盖上（菜单底色中心 rgba .62），从未清对局 DOM；render() 在 players=[] 时早退也不重建，结算回大厅/联机退出同病。修：新增 clearTableStage() —— 清空 #hand、弃牌堆卡/叠加徽章、抽牌堆、对手 mini-hand/头像(回 emoji)、名字(回默认)、气泡/称号/头像框/计数、自己头像名字计数、passBtn/unoCallBtn/devWinBtn/unoFlash/倒计时/锤子/技能 HUD/叠加 HUD、flyLayer 与一次性特效，并 players/discard/deck 置空、清 body.dealing；say() 加 players 为空即 return（残留延时台词不再冒泡）；dealOpening 加 gen 守卫（发牌队列在退出后失效，不会把牌塞回牌桌或误启动回合）；doExitGame / backMenuBtn / onlineLeave / onlineRenderLobby 四处统一调用。验证 test-exit-clean.js：退出后 hand/mini/discard/drawPile/气泡全 0、名字头像复位；再开局 7/21/2 正常；结算回大厅同样归零。
 - **横屏铺满全屏（2660）**：2650 真机日志：Toy 横屏 safeArea={top:54,left:30} → 舞台 766×306@(30,54)，360 高只剩 306、左空 30 → 这就是「没铺满」；旋转瞬间的旧竖屏状态(top:92)已被 toy-skip 拦下（瞬时压缩已修）。2660：applyToyContainer 里横屏一律把 #wrap padding 清零 → 舞台 796×360 scale(0.5) stageW=1592 铺满；宿主右上角悬浮钮(≈80×48 CSS)用 CSS 让位：body.toy .hall-stats / .sc-top-right margin-right:330px（实测右边界 619/620 CSS，钮从 ~716 起）；对局顶栏右边界 695/1592 逻辑本就安全。验证：796×360 touch 截图 menu/game/settings/shop 正常。
 - **旋转现场日志（2650）**：2640 真机反馈「未改善，仍没铺满屏幕」。录像只能推算（0.873× 等比缩小），无法确认是哪种输入（padding/vv/容器 safeArea/嵌套缩放）。故加 window.__rotLog：每次 fit / applyToyContainer（含 skip 原因与原始 safeArea）/ resize / orientationchange / vv-resize / ResizeObserver / visibilitychange 都记一行（win、wrap、pad、vv、tf、stageW、stage rect），保留 48 条，并写进「复制诊断」输出。
 - **旋转缩放修复二轮（2640，录像实锤）**：用户录像（5.15s，640×1414 竖屏录屏）逐帧拆解：2.84~3.08s 游戏整体呈 ~0.873× 的等比缩小（多行多列边线扫描：Y 边 102/117、214/245、388/443 与 X 边 886→929 均同一比例；非拉伸），3.12s 起恢复。0.873×360≈314 → 缺的 ~46px 正是竖屏安全区 top24+bottom20：旋转过渡期容器把「竖屏安全区」塞进 #wrap padding，转横屏后 fit() 用 360-44 算 vh → scale 0.439(应为 0.5)，随后容器发来正确横屏安全区才弹回。修：① fit() 里横屏时上下 padding 反常(>max(16,8%))且左右≈0 → 按 0 算（竖屏反之）；② 方向翻转时清空 #wrap 全部 padding 再 fit（_clearWrapPadOnFlip，resize/orientationchange）；③ applyToyContainer 收到与当前方向矛盾的 safeArea 直接忽略。

@@ -7910,7 +7910,12 @@ document.addEventListener('click',e=>{
 /* ============ B站 Toy 平台接入（按官方 SDK 文档 2026-12-17 实现） ============
    只在 Toy 容器里（SDK 加载成功且 isSupport 通过）启用；本地/普通浏览器完全不受影响 */
 const TOY={sdk:null,on:false,app:false,cloud:false,cloudOk:false,relation:null,actions:null,triple:false,bvid:''};
-const TOY_CFG={aids:[],bvid:'',authorMid:''};   // 可选：写死要检测三连的视频 aid / BV 号、作者 mid；留空自动取作者最近视频
+/* 三连活动配置：只需填下面这一行（作者确定后改这里，不用动逻辑）
+   authorMid：B站个人主页链接 https://space.bilibili.com/123456 里的数字 123456
+   bvid：专属活动视频 BV 号（如 BV1xx411c7XX），发布后填；只填 bvid 也能检测三连
+   aids：可选，与 bvid 对应的 aid 数字；留空则用 videos:[{bvid}] 让 SDK 换算
+   全部留空时：三连检测兜底取作者最近 6 条视频（当前跳最新一期），关注跳转需等 mid 配置 */
+const TOY_CFG={aids:[],bvid:'',authorMid:''};   // ← 填 authorMid / bvid
 try{SAVE.toyGifts=SAVE.toyGifts||{follow:false,triple:false};}catch(e){}
 
 async function toyBoot(){
@@ -7939,11 +7944,16 @@ async function toyBoot(){
     fit();fitMenu();setTimeout(fit,120);setTimeout(fitMenu,120);
     // ④ 拉云存档
     if(TOY.cloud&&SAVE.toySynced&&SAVE.toyOpenId)cloudLoad();
-    // ⑤ 礼遇（关注 / 三连）
+    // ⑤ 礼遇（关注 / 三连）：顺带预取作者 mid 缓存起来，保证点击时能在用户手势内同步跳转
     try{
       if(await sdk.isSupport('getAuthorRelation')){
         const b=$('toyGiftBtn');if(b)b.style.display='';
         setTimeout(()=>checkToyGifts(false),2600);
+      }
+      if(!TOY_CFG.authorMid){
+        const ap=await sdk.getAuthorProfile();
+        const mid=ap&&ap.data&&(ap.data.mid||ap.data.uid);
+        if(mid)TOY.authorMid=String(mid);
       }
     }catch(e){}
   }catch(e){}
@@ -8123,7 +8133,7 @@ async function checkToyGifts(manual){
     TOY.relation={following};
     let aids=(TOY_CFG.aids||[]).slice();
     let bvid=TOY_CFG.bvid||'';
-    if(!aids.length){
+    if(!aids.length&&!bvid){
       try{
         const rv=await TOY.sdk.getAuthorVideoRange({});
         const items=(rv&&rv.items)||[];
@@ -8133,9 +8143,10 @@ async function checkToyGifts(manual){
     }
     TOY.bvid=bvid;
     let triple=false,act=null;
-    if(aids.length){
+    const reqArg=aids.length?{aids}:(bvid?{videos:[{bvid}]}:null);
+    if(reqArg){
       try{
-        const res=await TOY.sdk.getVideoUserActions({aids});
+        const res=await TOY.sdk.getVideoUserActions(reqArg);
         const items=(res&&res.items)||[];
         for(const it of items){if(it&&it.status==='ok'&&it.liked&&it.coinCount>0&&it.favorited){triple=true;act=it;break;}}
         if(!act){for(const it of items){if(it&&it.status==='ok'){act=it;break;}}}
@@ -8191,19 +8202,22 @@ function openToyGifts(){
 $('toyGiftBtn').onclick=()=>{if(TOY.on)openToyGifts();else toast('🎁 三连福利在 B 站 Toy 环境打开可参与');};
 $('giftClose').onclick=()=>$('toyGiftOverlay').classList.remove('show');
 $('giftRefresh').onclick=()=>checkToyGifts(true);
-$('giftGoFollow').onclick=async()=>{
-  try{
-    if(TOY_CFG.authorMid){await TOY.sdk.navigate({type:'space',id:String(TOY_CFG.authorMid)});return;}
-    try{const ap=await TOY.sdk.getAuthorProfile();const mid=ap&&ap.data&&(ap.data.mid||ap.data.uid);if(mid){await TOY.sdk.navigate({type:'space',id:String(mid)});return;}}catch(e){}
-    toast('请在 B 站 App 里点关注后回来刷新');
-  }catch(e){toast('跳转失败，请在 B 站 App 里关注作者');}
+$('giftGoFollow').onclick=()=>{
+  const mid=TOY_CFG.authorMid||TOY.authorMid||'';
+  if(mid&&TOY.on&&TOY.sdk){
+    // 必须在 click 手势内同步调用 navigate，await 之后再跳会被平台拦截
+    TOY.sdk.navigate({type:'space',id:String(mid)}).catch(()=>toast('跳转失败，请在 B站 App 内手动关注作者'));
+    return;
+  }
+  toast('作者主页尚未绑定：请在 B站 App 搜索作者关注，或把主页链接发给作者配置');
 };
-$('giftGoVideo').onclick=async()=>{
-  try{
-    if(TOY.bvid){await TOY.sdk.navigate({type:'video',id:TOY.bvid});return;}
-    if(TOY_CFG.bvid){await TOY.sdk.navigate({type:'video',id:TOY_CFG.bvid});return;}
-    toast('请到作者视频页点赞投币收藏后回来刷新');
-  }catch(e){toast('跳转失败，请到作者视频页操作');}
+$('giftGoVideo').onclick=()=>{
+  const bv=TOY_CFG.bvid||TOY.bvid||'';
+  if(bv&&TOY.on&&TOY.sdk){
+    TOY.sdk.navigate({type:'video',id:bv}).catch(()=>toast('跳转失败，请到作者视频页手动三连'));
+    return;
+  }
+  toast('专属活动视频尚未发布/绑定，可先到作者主页对最新视频三连');
 };
 toyBoot();
 

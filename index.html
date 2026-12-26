@@ -3271,7 +3271,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2721</span>
+          <span class="hc-desc">v2026-12-26.2722</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3305,6 +3305,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2722 · 商城与动画层级冲突根治</div><div class="log-txt">定位到盲盒/抽奖动画消失的真正原因是 B6.1 商城改独立整屏（fixed 132）后盖住了原动画层；改为动画播放期间直接隐藏商城、关闭后恢复，不再争抢层级。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2721 · 盲盒翻卡兼容重写</div><div class="log-txt">把盲盒翻卡从 3D 翻转（preserve-3d / backface-visibility / CSS 变量位移 / 入场动画）彻底改为 2D 亮牌 + 绝对像素定位 + 显式可见性，兼容 Toy WebView 的渲染差异。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2720 · 盲盒翻卡动画兜底</div><div class="log-txt">把盲盒与抽奖动画层挂到 body 脱离舞台缩放裁切；撕包支持点击或向下拖 60px，触屏手势打断也自动撕开，并加双保险确保翻卡必现。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2719 · 联机体验与动画层级修复</div><div class="log-txt">修复联机 AI 头像每轮换一次（按玩家固定）、新增轮到你时的醒目提示与音效、中途退出交 AI 托管打完且不计经济、随机匹配连退超 2 把休息 5 分钟（仅排位，娱乐房不限，Worker 0.6.5）；修复商城打开时盲盒翻卡动画被盖住的问题，盲盒与抽奖动画统一置顶。</div></div>
@@ -4671,7 +4672,7 @@ async function poolPull(n){
   poolLast=out;
   renderPoolPage();
   try{SND.gacha(hasMyth?'legend':(out.some(r=>r.kind==='legend')?'epic':'rare'));}catch(e){}
-  try{playWishFx(out);}catch(e){}
+  try{playWishFx(out);}catch(e){try{const sh=$('shopOverlay');if(sh)sh.style.visibility='';}catch(_){}}
   return out;
 }
 /* ============ B6.7 二游风抽卡动画：流星光束 → 卡背翻转 → 亮牌（单抽 / 十连） ============ */
@@ -4692,6 +4693,7 @@ function wishItemHTML(r){
 }
 function playWishFx(results){
   const fx=$('wishFx');if(!fx||!results||!results.length)return;
+  try{const sh=$('shopOverlay');if(sh)sh.style.visibility='hidden';}catch(e){}  // 动画期间隐藏商城，彻底避开层级冲突
   const top=wishTop(results);
   wishState={results,top,phase:'intro',timers:[],done:false,ten:results.length>1};
   fx.className='wish-fx r-'+top;
@@ -4748,6 +4750,7 @@ function wishFinal(){
 }
 function wishClose(){
   const fx=$('wishFx');if(fx){fx.className='wish-fx';fx.classList.remove('show');fx.innerHTML='';}
+  try{const sh=$('shopOverlay');if(sh)sh.style.visibility='';}catch(e){}
   const st=wishState;wishState=null;
   try{renderPoolPage();}catch(e){}
   if(st&&st.results){
@@ -4833,7 +4836,9 @@ if($('hofRefresh'))$('hofRefresh').onclick=()=>openHallOfFame();
 /* ============ 开盒动画：撕卡包 → 发牌（背面）→ 逐张翻牌 ============ */
 let gfxState=null,gfxDrag=null;
 function openGachaFx(cards){
-  const fx=$('gachaFx');fx.classList.add('show');fx.classList.remove('done');
+  const fx=$('gachaFx');
+  try{const sh=$('shopOverlay');if(sh)sh.style.visibility='hidden';}catch(e){}  // 动画期间隐藏商城，彻底避开层级冲突
+  fx.classList.add('show');fx.classList.remove('done');
   $('gfxStage').innerHTML=`
     <div class="gp-pack" id="gpPack">
       <div class="gp-strip"><span>UNO · 盲盒</span></div>
@@ -4951,6 +4956,7 @@ function closeGachaFx(){
   const fx=$('gachaFx');if(!fx||!fx.classList.contains('show'))return;
   fx.classList.remove('show','done');$('gfxStage').innerHTML='';gfxState=null;gfxDrag=null;
   $('gfxHint').textContent='';$('gfxBanner').className='gfx-banner';
+  try{const sh=$('shopOverlay');if(sh)sh.style.visibility='';}catch(e){}
   try{renderShop();}catch(e){}
 }
 /* 撕包：按住卡包向下拖 ≥60px 撕开，或直接点一下卡包撕开（鼠标/触屏通用） */
@@ -9574,7 +9580,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2721';
+window.__BUILD__='2026-12-26.2722';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

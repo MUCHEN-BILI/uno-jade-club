@@ -104,12 +104,12 @@
     {
       "id": "end",
       "name": "结尾·换你来",
-      "title": "在 B 站 抢编号",
+      "title": "在 B 站 打 UNO",
       "lines": [
         { "v": "male", "voice": "哦对，这牌馆是我自己做的，B 站 Toy", "sub": "哦对 这牌馆是我自己做的 B 站 Toy", "hl": ["B 站 Toy"], "style": "normal" },
-        { "v": "female", "voice": "在哪找啊？", "sub": "在哪找啊", "hl": ["哪找"], "style": "girl" },
-        { "v": "male", "voice": "评论区、简介都有，点开直接打", "sub": "评论区 简介都有 点开直接打", "hl": ["评论区"], "style": "hook" },
-        { "v": "female", "voice": "换你来，能抢到几号？", "sub": "换你来 能抢到几号", "hl": ["几号"], "style": "cta" },
+        { "v": "female", "voice": "在哪开啊？", "sub": "在哪开啊", "hl": ["哪开"], "style": "girl" },
+        { "v": "male", "voice": "置顶评论点一下，直接开打", "sub": "置顶评论点一下 直接开打", "hl": ["置顶评论"], "style": "hook" },
+        { "v": "female", "voice": "换你来，这把怎么出？", "sub": "换你来 这把怎么出", "hl": ["怎么出"], "style": "cta" },
         { "v": "male", "voice": "本视频配音由人工智能合成", "sub": "本视频配音由人工智能合成", "hl": [], "style": "disclaimer" }
       ]
     }

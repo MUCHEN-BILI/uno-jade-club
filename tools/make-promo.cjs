@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const PROMO = path.join(ROOT, 'promo');
 const OUT = path.join(PROMO, '.video');
-const FRAMES = path.join(PROMO, '.frames', 'v7');
+const FRAMES = path.join(PROMO, '.frames', 'v10');
 const NEW_FF = 'D:/doooo/.ffmpeg-new/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe';
 const OLD_FF = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe';
 const FFMPEG = fs.existsSync(NEW_FF) ? NEW_FF : OLD_FF;
@@ -208,43 +208,51 @@ async function initTable(p) {
   await p.evaluate(() => {
     SAVE.equipped.skin = 'rankapex';
     gameMode = 'classic'; startGame();
-    players[0].hand = [
-      {id:'p1',type:'num',color:'red',value:7},
-      {id:'p2',type:'draw2',color:'red'},
-      {id:'p3',type:'wd4',color:'wild'},
-      {id:'p4',type:'num',color:'yellow',value:3},
-      {id:'p5',type:'wd',color:'wild'},
-      {id:'p6',type:'num',color:'green',value:9},
-      {id:'p7',type:'draw2',color:'yellow'},
-      {id:'p8',type:'num',color:'blue',value:2}
-    ];
-    players[0].hand.forEach(c => c._skin = 'rankapex');
-    currentColor = 'red'; render();
-    for (let i=0;i<20;i++) window.__clock.step(1000/60);
+    // 让发牌动画的排队回调全部失效，避免旧手牌节点事后塞回 #hand
+    gen++;
+    const fl = document.getElementById('flyLayer'); if (fl) fl.innerHTML = '';
+    dealing = false; document.body.classList.remove('dealing');
+    players[0].hand = [{id:9001,type:'num',color:'red',value:7,_skin:'rankapex'}];
+    discard = [{id:9000,type:'num',color:'blue',value:4}];
+    currentColor = 'blue'; render();
+    for (let i=0;i<10;i++) window.__clock.step(1000/60);
   });
   return { step: 0 };
 }
 async function sceneTable(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  if (state.step === 0 && u >= 0.32) {
-    state.step = 1;
-    await p.evaluate(() => {
-      const i = players[0].hand.findIndex(c => c.type === 'draw2' && canPlay(c, players[0]));
-      if (i >= 0) onCardClick(i);
-    }).catch(()=>{});
+  // 每句字幕对应一次真实状态变化，镜头跟随焦点，不再定住
+  const actions = [
+    [0.16, () => {   // 对面甩 +4，手牌一下变四张
+      discard.push({id:9002,type:'wd4',color:'wild'});
+      players[0].hand = [
+        {id:9001,type:'num',color:'red',value:7,_skin:'rankapex'},
+        {id:9003,type:'num',color:'blue',value:2,_skin:'rankapex'},
+        {id:9004,type:'num',color:'yellow',value:5,_skin:'rankapex'},
+        {id:9005,type:'draw2',color:'green',_skin:'rankapex'}
+      ];
+      currentColor = 'wild'; render();
+    }],
+    [0.45, () => { discard.push({id:9006,type:'draw2',color:'red'}); currentColor='red'; render(); }],
+    [0.55, () => { discard.push({id:9007,type:'wd4',color:'wild'}); currentColor='wild'; render(); }],
+    [0.66, () => { discard.push({id:9008,type:'wild',color:'wild'}); render(); }],
+    [0.82, () => {
+      players[0].hand.push({id:9009,type:'wild',color:'wild',_skin:'rankapex'});
+      render();
+      $('colorOverlay').classList.add('show');
+    }]
+  ];
+  while (state.step < actions.length && u >= actions[state.step][0]) {
+    await p.evaluate(actions[state.step][1]).catch(()=>{});
+    state.step++;
   }
-  if (state.step === 1 && u >= 0.62) {
-    state.step = 2;
-    await p.evaluate(() => {
-      const i = players[0].hand.findIndex(c => c.type === 'wd4' && canPlay(c, players[0]));
-      if (i >= 0) onCardClick(i);
-    }).catch(()=>{});
-  }
-  let s = 1, fx = W/2, fy = H/2, shake = 0;
-  if (u < 0.25) s = lerp(1, 1.12, easeInOut(u/0.25));
-  else if (u < 0.62) { s = 1.12; fy = H/2 + 40; }
-  else if (u < 0.78) { s = 1.20; fy = H/2 + 60; shake = Math.sin(u*500)*5; }
-  else s = lerp(1.20, 1.02, easeInOut(clamp((u-0.78)/0.22,0,1)));
+  let s = 1.15, fx = W/2, fy = H/2 + 170, shake = 0;
+  if (u < 0.16) { s = lerp(1.05,1.32,easeInOut(u/0.16)); fy = H/2 + 170; }
+  else if (u < 0.29) { s = 1.22; fy = lerp(H/2+170, H/2-140, easeInOut((u-0.16)/0.13)); }
+  else if (u < 0.45) { s = 1.30; fy = lerp(H/2-140, H/2+170, easeInOut((u-0.29)/0.16)); shake = Math.sin(u*700)*6; }
+  else if (u < 0.65) { s = 1.26; fy = H/2 - 140; }
+  else if (u < 0.82) { s = 1.20; fy = H/2 - 120; }
+  else { s = 1.12; fy = H/2; }
   await camera(p, s, fx, fy, '#wrap', shake);
 }
 
@@ -429,7 +437,7 @@ async function initEnd(p) {
       .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
     fitMenu();
   });
-  await injectTitle(p, '在 B 站 抢编号', '评论区 · 简介 找链接');
+  await injectTitle(p, '在 B 站 打 UNO', '置顶评论 · 点开直接玩');
   return {};
 }
 async function sceneEnd(p, u, t, state) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按 promo-script.json 合成男女双声 AI 配音与精确逐句时间轴。"""
+"""按 promo-script.json 合成男女双声 AI 配音与对齐时间轴（含 xfade 时间压缩）。"""
 import asyncio, json, os, re, subprocess, sys
 import edge_tts
 
@@ -36,8 +36,7 @@ async def synth(text, voice, path):
             last_end = max(last_end, (off + du) / 10_000_000)
     with open(path, 'wb') as f:
         f.write(audio)
-    # 词级边界不含句尾静音，补 0.18s 呼吸余量
-    return round(last_end + 0.18, 3) if last_end > 0 else 0.0
+    return round(last_end + 0.15, 3) if last_end > 0 else 0.0
 
 
 def ts(sec):
@@ -51,6 +50,7 @@ def ts(sec):
 async def main():
     cfg = json.load(open(SCRIPT, encoding='utf-8'))
     os.makedirs(OUT, exist_ok=True)
+    XF = float(cfg.get('xfade', 0))
     lines = []
     t = 0.0
     for si, sc in enumerate(cfg['scenes']):
@@ -60,25 +60,27 @@ async def main():
             path = os.path.join(OUT, f'L{si:02d}_{li:02d}.mp3')
             for attempt in range(3):
                 try:
-                    d = await synth(ln['text'], v, path)
+                    d = await synth(ln['voice'], v, path)
                     break
-                except Exception as e:
+                except Exception:
                     if attempt == 2:
                         raise
                     await asyncio.sleep(0.8)
+            # xfade 会吃掉前 si 个转场各 XF 秒，音轨同步前移以保证音画字幕严格对齐
+            shift = si * XF
             lines.append({'scene': si, 'sceneId': sc['id'], 'voice': ln['v'],
-                          'text': ln['text'], 'path': path, 'start': t, 'end': t + d, 'dur': d})
-            print(f"  [{si}:{li}] {ln['v']:6s} {d:5.2f}s  {ln['text']}")
+                          'text': ln['sub'], 'hl': ln.get('hl', []), 'style': ln.get('style', 'normal'),
+                          'path': path, 'start': round(t - shift, 4), 'end': round(t + d - shift, 4), 'dur': d})
+            print(f"  [{si}:{li}] {ln['v']:6s} {d:5.2f}s  {ln['sub']}")
             t += d + cfg['gapLine']
-        # 去掉句尾多出的 gapLine，再加幕间停顿
         t -= cfg['gapLine']
-        sc['audioStart'] = round(s_start, 4)
-        sc['audioEnd'] = round(t, 4)
+        sc['audioStart'] = round(s_start - si * XF, 4)
+        sc['audioEnd'] = round(t - si * XF, 4)
         sc['audioDur'] = round(t - s_start, 4)
         t += cfg['gapScene']
 
-    total = round(sum(s['audioDur'] for s in cfg['scenes']) + cfg['gapScene'] * (len(cfg['scenes']) - 1), 3)
-    # 拼接音轨：用 adelay 将每句对齐到绝对时间，再 amix
+    total_raw = sum(s['audioDur'] for s in cfg['scenes']) + cfg['gapScene'] * (len(cfg['scenes']) - 1)
+    total = round(total_raw - XF * (len(cfg['scenes']) - 1), 3)
     inputs = []
     filt = []
     for i, ln in enumerate(lines):
@@ -98,7 +100,7 @@ async def main():
 
     json.dump({'config': cfg, 'lines': lines, 'total': total, 'voiceWav': wav, 'srt': srt},
               open(os.path.join(OUT, 'timeline.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
-    print(f'\n✓ 配音合成完成：{len(lines)} 句，总时长 {total:.2f}s')
+    print(f'\n✓ 配音完成：{len(lines)} 句，xfade 压缩后总时长 {total:.2f}s')
     for s in cfg['scenes']:
         print(f"  幕 {s['id']:10s} {s['audioStart']:6.2f} → {s['audioEnd']:6.2f}  ({s['audioDur']:.2f}s)")
 

@@ -1,57 +1,81 @@
 {
-  "title": "UNO 翡翠牌馆 · 宣传片样片",
+  "title": "UNO 翡翠牌馆 · 真人向宣传片",
   "fps": 60,
   "width": 1920,
   "height": 1080,
+  "xfade": 0,
   "voices": {
-    "male": { "id": "zh-CN-YunxiNeural", "rate": "+8%", "pitch": "-2Hz" },
-    "female": { "id": "zh-CN-XiaoyiNeural", "rate": "+10%", "pitch": "+2Hz" }
+    "male": { "id": "zh-CN-YunxiNeural", "rate": "+10%", "pitch": "-2Hz" },
+    "female": { "id": "zh-CN-XiaoyiNeural", "rate": "+12%", "pitch": "+3Hz" }
   },
-  "gapLine": 0.22,
-  "gapScene": 0.45,
+  "gapLine": 0.16,
+  "gapScene": 0.32,
   "scenes": [
     {
       "id": "pool",
-      "name": "神话十连",
+      "name": "钩子·反差",
       "lines": [
-        { "v": "male", "text": "全服，只有两百份。" },
-        { "v": "male", "text": "黄铜大本钟，抽到就有唯一编号。" }
+        { "v": "male", "voice": "我就想打把 UNO…", "sub": "我就想打把 UNO", "hl": ["UNO"], "style": "hook" },
+        { "v": "male", "voice": "结果一进池子，全服就两百个号，还带编号的？", "sub": "结果一进池子 全服就两百个号 还带编号的", "hl": ["两百个号"], "style": "hook" },
+        { "v": "female", "voice": "啊？你不是来打牌的吗？", "sub": "啊？你不是来打牌的吗", "hl": ["打牌"], "style": "girl" }
       ]
     },
     {
       "id": "hall",
       "name": "钟楼名册",
       "lines": [
-        { "v": "female", "text": "等等，我不是只想打把 UNO 吗？" },
-        { "v": "female", "text": "怎么一进来，就开始抢编号了……" }
+        { "v": "male", "voice": "你看这个名册，一号到两百号，谁占了写得明明白白", "sub": "你看这个名册 一号到两百号 谁占了写得明明白白", "hl": ["一号到两百号"], "style": "normal" },
+        { "v": "female", "voice": "完了，我手已经点下去了", "sub": "完了 我手已经点下去了", "hl": ["点下去了"], "style": "punch" },
+        { "v": "male", "voice": "而且前面清了档，后面的人自动往前补，一号抢不走", "sub": "前面清档 后面自动往前补 一号抢不走", "hl": ["一号抢不走"], "style": "normal" }
       ]
     },
     {
       "id": "table",
-      "name": "牌桌玩法",
+      "name": "牌桌·叠牌",
       "lines": [
-        { "v": "male", "text": "经典、技能决斗、叠叠叠，三种玩法。" },
-        { "v": "male", "text": "+2、+4 一路往上叠，万能牌四色随你切。" },
-        { "v": "male", "text": "想找真人打？随机匹配，两个人就能开局。" }
+        { "v": "male", "voice": "行吧，先打一局冷静一下", "sub": "行吧 先打一局冷静一下", "hl": ["冷静一下"], "style": "normal" },
+        { "v": "male", "voice": "+2 接 +4，一路往上叠，谁怂谁全吃", "sub": "+2 接 +4 一路往上叠 谁怂谁全吃", "hl": ["+4"], "style": "hook" },
+        { "v": "male", "voice": "万能牌到手里，颜色我说了算", "sub": "万能牌到手里 颜色我说了算", "hl": ["我说了算"], "style": "normal" }
+      ]
+    },
+    {
+      "id": "uno",
+      "name": "喊 UNO 名场面",
+      "lines": [
+        { "v": "female", "voice": "等等…你刚才是不是没喊 UNO？", "sub": "等等 你刚才是不是没喊 UNO", "hl": ["没喊 UNO"], "style": "punch" },
+        { "v": "male", "voice": "我喊了，我发誓", "sub": "我喊了 我发誓", "hl": ["我发誓"], "style": "girl" },
+        { "v": "female", "voice": "没喊，我看见了。联机里这玩意儿是真抓人", "sub": "没喊 我看见了 联机里这玩意儿是真抓人", "hl": ["真抓人"], "style": "punch" },
+        { "v": "male", "voice": "…行，这波我认", "sub": "行 这波我认", "hl": ["这波我认"], "style": "normal" }
+      ]
+    },
+    {
+      "id": "modes",
+      "name": "三种玩法",
+      "lines": [
+        { "v": "male", "voice": "一个人玩也不闷，技能决斗能放技能", "sub": "一个人玩也不闷 技能决斗能放技能", "hl": ["放技能"], "style": "normal" },
+        { "v": "male", "voice": "叠叠叠更离谱，烫手山芋一路传，塞到二十八张直接爆", "sub": "叠叠叠更离谱 烫手山芋一路传 塞到二十八张直接爆", "hl": ["二十八张"], "style": "hook" },
+        { "v": "female", "voice": "三条命是吧，听着就很损", "sub": "三条命是吧 听着就很损", "hl": ["很损"], "style": "girl" }
       ]
     },
     {
       "id": "showcase",
       "name": "十五套卡面",
       "lines": [
-        { "v": "female", "text": "十五套卡面，从经典一路攒到巅峰牌佬。" },
-        { "v": "female", "text": "神话限定、排位专属，全都能自己肝出来。" },
-        { "v": "female", "text": "哦，巅峰那套……得打到最高段位才给。" }
+        { "v": "female", "voice": "不过说真的，卡面是有点东西", "sub": "不过说真的 卡面是有点东西", "hl": ["有点东西"], "style": "girl" },
+        { "v": "female", "voice": "十五套，从经典一路攒到神话限定", "sub": "十五套 从经典一路攒到神话限定", "hl": ["十五套"], "style": "normal" },
+        { "v": "male", "voice": "最上面那套得打到巅峰牌佬才给，白嫖不了", "sub": "最上面那套得打到巅峰牌佬才给 白嫖不了", "hl": ["巅峰牌佬"], "style": "punch" },
+        { "v": "female", "voice": "…那我先攒着", "sub": "那我先攒着", "hl": ["先攒着"], "style": "girl" }
       ]
     },
     {
       "id": "online",
-      "name": "联机与段位",
+      "name": "联机与收尾",
       "lines": [
-        { "v": "male", "text": "联机排位有段位，也有专属奖励。" },
-        { "v": "male", "text": "点开视频下方链接就能玩，不花钱，图一乐。" },
-        { "v": "female", "text": "还有……记得喊 UNO！" },
-        { "v": "male", "text": "本视频配音由人工智能合成。" }
+        { "v": "male", "voice": "想拉人一起就点随机匹配，两个真人就能开", "sub": "想拉人一起就点随机匹配 两个真人就能开", "hl": ["两个真人"], "style": "normal" },
+        { "v": "male", "voice": "打排位有段位，最高那档直接送卡套和五千 UO", "sub": "打排位有段位 最高那档直接送卡套和五千 UO", "hl": ["五千 UO"], "style": "hook" },
+        { "v": "female", "voice": "所以…到底点哪儿开始啊？", "sub": "所以 到底点哪儿开始啊", "hl": ["点哪儿"], "style": "girl" },
+        { "v": "male", "voice": "视频下面那个链接，点开就能玩，不花钱，图一乐", "sub": "视频下面那个链接 点开就能玩 不花钱 图一乐", "hl": ["图一乐"], "style": "cta" },
+        { "v": "male", "voice": "本视频配音由人工智能合成", "sub": "本视频配音由人工智能合成", "hl": [], "style": "disclaimer" }
       ]
     }
   ]

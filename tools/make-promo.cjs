@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 宣传片整片流水线：配音驱动剪辑（1080p60 实机画面 + AI 男女双声 + 逐句字幕 + BGM + 封面）
+/* 宣传片整片流水线 v2：配音驱动剪辑 + 7 幕实机 + xfade 转场 + 语义花字 + BGM + 封面
    用法：NODE_PATH=D:/doooo/2026-12-14-18-26-42/node_modules node tools/make-promo.cjs */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -10,7 +10,9 @@ const ROOT = path.resolve(__dirname, '..');
 const PROMO = path.join(ROOT, 'promo');
 const OUT = path.join(PROMO, '.video');
 const FRAMES = path.join(PROMO, '.frames');
-const FFMPEG = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe';
+const NEW_FF = 'D:/doooo/.ffmpeg-new/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe';
+const OLD_FF = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe';
+const FFMPEG = fs.existsSync(NEW_FF) ? NEW_FF : OLD_FF;
 const GAME = 'file:///' + ROOT.replace(/\\/g, '/') + '/index.html';
 const SHOWCASE = 'file:///' + ROOT.replace(/\\/g, '/') + '/promo/skin-showcase.html';
 const W = 1920, H = 1080, FPS = 60;
@@ -58,10 +60,11 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const easeInOut = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u+2, 3)/2;
 const easeOut = u => 1 - Math.pow(1-u, 3);
+const easeIn = u => u*u*u;
 
-function camera(p, s, fx = W/2, fy = H/2, sel = '#wrap') {
-  const tx = clamp(W/2 - fx*s, W*(1-s), 0);
-  const ty = clamp(H/2 - fy*s, H*(1-s), 0);
+function camera(p, s, fx = W/2, fy = H/2, sel = '#wrap', shake = 0) {
+  const tx = clamp(W/2 - fx*s, W*(1-s), 0) + shake;
+  const ty = clamp(H/2 - fy*s, H*(1-s), 0) + shake * 0.5;
   return p.evaluate(([sel, s, tx, ty]) => {
     const el = document.querySelector(sel);
     if (el) { el.style.transformOrigin = '0 0'; el.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${s.toFixed(4)})`; }
@@ -82,26 +85,26 @@ async function setupBase(p) {
   });
 }
 
-/* ── 幕 1：神话池十连出货 ── */
+/* ── 幕 1：神话十连（钩子反差） ── */
 async function scenePool(p, u, t, state) {
   let rate = 1;
-  if (u > 0.38 && u < 0.72) rate = 0.3;
+  if (u > 0.36 && u < 0.72) rate = 0.28;
   await p.evaluate(([dt, r]) => { window.__clock.setRate(r); window.__clock.step(dt); }, [1000/FPS, rate]);
-  if (!state.clicked && u >= 0.33) {
+  if (!state.clicked && u >= 0.30) {
     state.clicked = true;
     await p.locator('#poolBtn10').click({ force: true }).catch(()=>{});
   }
-  const btn = state.btn;
-  const bx = btn.x + btn.width/2, by = btn.y + btn.height/2;
-  let s = 1, fx = W/2, fy = H/2;
-  if (u < 0.10) { s = 1; }
-  else if (u < 0.22) { const k = easeInOut(clamp((u-0.10)/0.12,0,1)); s = lerp(1,1.6,k); fx = lerp(W/2,bx,k); fy = lerp(H/2,by,k); }
-  else if (u < 0.31) { s = 1.6; fx = bx; fy = by; }
-  else if (u < 0.38) { const k = easeOut(clamp((u-0.31)/0.07,0,1)); s = lerp(1.6,1,k); fx = lerp(bx,W/2,k); fy = lerp(by,H/2,k); }
-  else if (u < 0.72) { s = lerp(1,1.12,easeInOut(clamp((u-0.38)/0.34,0,1))); }
-  else if (u < 0.88) { s = 1.12; }
-  else { s = lerp(1.12,1,easeInOut(clamp((u-0.88)/0.12,0,1))); }
-  await camera(p, s, fx, fy);
+  const btn = state.btn, bx = btn.x + btn.width/2, by = btn.y + btn.height/2;
+  let s = 1, fx = W/2, fy = H/2, shake = 0;
+  if (u < 0.08) s = 1;
+  else if (u < 0.20) { const k = easeInOut(clamp((u-0.08)/0.12,0,1)); s = lerp(1,1.75,k); fx = lerp(W/2,bx,k); fy = lerp(H/2,by,k); }
+  else if (u < 0.29) { s = 1.75; fx = bx; fy = by; }
+  else if (u < 0.36) { const k = easeOut(clamp((u-0.29)/0.07,0,1)); s = lerp(1.75,1,k); fx = lerp(bx,W/2,k); fy = lerp(by,H/2,k); }
+  else if (u < 0.72) { s = lerp(1,1.16,easeInOut(clamp((u-0.36)/0.36,0,1))); }
+  else if (u < 0.90) { s = 1.16; }
+  else s = lerp(1.16,1.02,easeInOut(clamp((u-0.90)/0.10,0,1)));
+  if (u >= 0.30 && u < 0.33) shake = Math.sin(u*600)*8;  // 点击瞬间轻震
+  await camera(p, s, fx, fy, '#wrap', shake);
 }
 async function initPool(p) {
   await setupBase(p);
@@ -127,21 +130,18 @@ async function initPool(p) {
   return { btn: await p.locator('#poolBtn10').boundingBox(), clicked: false };
 }
 
-/* ── 幕 2：大厅 → 钟楼名册 ── */
+/* ── 幕 2：钟楼名册 ── */
 async function initHall(p) {
   await setupBase(p);
   await p.evaluate(() => {
     const names=['沐晨','阿呆','铁蛋','小翠','牌佬','星尘','钟楼客','夜航'];
     const cells=[];
     for(let i=1;i<=200;i++){
-      const o=i<=12?{n:i,name:names[(i-1)%names.length],ts:1766000000000-(i*86400000)}:null;
-      if(o){
-        cells.push('<div class="hof-card owned"><div class="hof-ribbon">No.'+poolPad3(i)+'</div>'+
-          '<div class="hof-ava"><span class="hof-monogram">'+o.name.slice(0,1)+'</span></div>'+
-          '<div class="hof-name">'+o.name+'</div><div class="hof-date">12/'+(26-(i%12))+'</div></div>');
-      }else{
-        cells.push('<div class="hof-card"><div class="hof-ribbon dim">No.'+poolPad3(i)+'</div><div class="hof-seal"></div><div class="hof-name dim">待揭晓</div></div>');
-      }
+      const o=i<=12?{n:i,name:names[(i-1)%names.length]}:null;
+      if(o) cells.push('<div class="hof-card owned"><div class="hof-ribbon">No.'+poolPad3(i)+'</div>'+
+        '<div class="hof-ava"><span class="hof-monogram">'+o.name.slice(0,1)+'</span></div>'+
+        '<div class="hof-name">'+o.name+'</div><div class="hof-date">12/'+(26-(i%12))+'</div></div>');
+      else cells.push('<div class="hof-card"><div class="hof-ribbon dim">No.'+poolPad3(i)+'</div><div class="hof-seal"></div><div class="hof-name dim">待揭晓</div></div>');
     }
     $('hofGrid').innerHTML=cells.join('');
     $('hofSub').textContent='第 1 期全服限量 200 份 · 已出 12 份 · 剩余 188 份';
@@ -151,28 +151,26 @@ async function initHall(p) {
 }
 async function sceneHall(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  if (!state.opened && u >= 0.28) {
+  if (!state.opened && u >= 0.04) {
     state.opened = true;
     await p.evaluate(() => $('hallOfFameOverlay').classList.add('show'));
   }
-  let s = 1.0;
-  if (u < 0.28) s = lerp(1, 1.06, easeInOut(u/0.28));
-  else s = lerp(1.06, 1.16, easeInOut(clamp((u-0.28)/0.5,0,1)));
-  await camera(p, s, W/2, H/2 - (u > 0.28 ? 40 : 0));
+  let s = 1, fx = W/2, fy = H/2;
+  if (u < 0.04) s = 1;
+  else if (u < 0.52) { const k = easeInOut(clamp((u-0.04)/0.48,0,1)); s = lerp(1.04,1.42,k); fx = lerp(W/2,420,k); fy = lerp(H/2,300,k); }
+  else { const k = easeInOut(clamp((u-0.52)/0.48,0,1)); s = lerp(1.42,1.18,k); fx = lerp(420,1480,k); fy = lerp(300,620,k); }
+  await camera(p, s, fx, fy);
 }
 
-/* ── 幕 3：真实牌桌对局 ── */
+/* ── 幕 3：牌桌 +2 / +4 / 万能牌 ── */
 async function initTable(p) {
   await setupBase(p);
   await p.evaluate(() => {
     SAVE.equipped.skin = 'rankapex';
-    gameMode = 'classic';
-    startGame();
-    // 注入一套好看的手牌用于展示
-    const ids = [];
+    gameMode = 'classic'; startGame();
     players[0].hand = [
       {id:'p1',type:'num',color:'red',value:7},
-      {id:'p2',type:'draw2',color:'blue'},
+      {id:'p2',type:'draw2',color:'red'},
       {id:'p3',type:'wd4',color:'wild'},
       {id:'p4',type:'num',color:'yellow',value:3},
       {id:'p5',type:'wd',color:'wild'},
@@ -181,37 +179,100 @@ async function initTable(p) {
       {id:'p8',type:'num',color:'blue',value:2}
     ];
     players[0].hand.forEach(c => c._skin = 'rankapex');
-    currentColor = 'red';
-    render();
+    currentColor = 'red'; render();
     for (let i=0;i<20;i++) window.__clock.step(1000/60);
   });
-  return { played: 0, wild: false };
+  return { step: 0 };
 }
 async function sceneTable(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  if (state.played === 0 && u >= 0.34) {
-    state.played = 1;
+  if (state.step === 0 && u >= 0.32) {
+    state.step = 1;
     await p.evaluate(() => {
-      const idx = players[0].hand.findIndex(c => canPlay(c, players[0]));
-      if (idx >= 0) onCardClick(idx);
+      const i = players[0].hand.findIndex(c => c.type === 'draw2' && canPlay(c, players[0]));
+      if (i >= 0) onCardClick(i);
     }).catch(()=>{});
   }
-  if (!state.wild && u >= 0.72) {
-    state.wild = true;
+  if (state.step === 1 && u >= 0.62) {
+    state.step = 2;
     await p.evaluate(() => {
-      // 展示万能牌四色选择盘的视觉高亮
-      const w = document.querySelector('#hand .card.wild');
-      if (w) w.classList.add('picked');
+      const i = players[0].hand.findIndex(c => c.type === 'wd4' && canPlay(c, players[0]));
+      if (i >= 0) onCardClick(i);
+    }).catch(()=>{});
+  }
+  let s = 1, fx = W/2, fy = H/2, shake = 0;
+  if (u < 0.25) s = lerp(1, 1.12, easeInOut(u/0.25));
+  else if (u < 0.62) { s = 1.12; fy = H/2 + 40; }
+  else if (u < 0.78) { s = 1.20; fy = H/2 + 60; shake = Math.sin(u*500)*5; }
+  else s = lerp(1.20, 1.02, easeInOut(clamp((u-0.78)/0.22,0,1)));
+  await camera(p, s, fx, fy, '#wrap', shake);
+}
+
+/* ── 幕 4：喊 UNO 名场面 ── */
+async function initUno(p) {
+  await setupBase(p);
+  await p.evaluate(() => {
+    gameMode = 'classic'; startGame();
+    SAVE.equipped.skin = 'rankapex';
+    players[0].hand = [{id:'uno1',type:'num',color:'red',value:3,_skin:'rankapex'}];
+    players[0].hand.forEach(c => c._skin = 'rankapex');
+    resetUno();
+    unoCall = {active:true, who:0, called:false, checked:false, deadline:Date.now()+UNO_CALL_WINDOW};
+    showUnoCallBtn(true); startUnoCountdown();
+    hint('⚠️ 你只剩1张！快点「喊 UNO!」，否则会被逮！', true);
+    render();
+    for (let i=0;i<10;i++) window.__clock.step(1000/60);
+  });
+  return { caught: false };
+}
+async function sceneUno(p, u, t, state) {
+  await p.evaluate(() => window.__clock.step(1000/60));
+  if (!state.caught && u >= 0.58) {
+    state.caught = true;
+    await p.evaluate(() => {
+      try { resolveUnoCatch(1); } catch(e){}
+      showUnoCallBtn(false); stopUnoCountdown();
+      toast('🔨 被逮到了！没喊 UNO，罚抽 2 张', 3000);
+    }).catch(()=>{});
+  }
+  let s = 1, fx = W/2, fy = H/2, shake = 0;
+  if (u < 0.28) { const k = easeInOut(u/0.28); s = lerp(1,1.38,k); fx = lerp(W/2,1620,k); fy = lerp(H/2,860,k); }
+  else if (u < 0.56) { s = 1.38; fx = 1620; fy = 860; }
+  else if (u < 0.64) { s = 1.22; fx = 1200; fy = 600; shake = Math.sin(u*600)*10; }
+  else { const k = easeInOut(clamp((u-0.64)/0.36,0,1)); s = lerp(1.22,1.02,k); fx = lerp(1200,W/2,k); fy = lerp(600,H/2,k); }
+  await camera(p, s, fx, fy, '#wrap', shake);
+}
+
+/* ── 幕 5：三种玩法 → 叠叠叠 ── */
+async function initModes(p) {
+  await setupBase(p);
+  await p.evaluate(() => {
+    openModeSelect();
+    for (let i=0;i<10;i++) window.__clock.step(1000/60);
+  });
+  return { switched: false };
+}
+async function sceneModes(p, u, t, state) {
+  await p.evaluate(() => window.__clock.step(1000/60));
+  if (!state.switched && u >= 0.48) {
+    state.switched = true;
+    await p.evaluate(() => {
+      $('modeOverlay').classList.remove('show');
+      gameMode = 'stack'; startGame();
+      players[0].hand = Array.from({length:24},(_,k)=>({
+        id:'st'+k,type:k%5===0?'wd4':(k%3===0?'draw2':'num'),
+        color:['red','yellow','blue','green'][k%4],value:k%10,_skin:'rankapex'
+      }));
+      currentColor = 'red'; render();
     }).catch(()=>{});
   }
   let s = 1, fx = W/2, fy = H/2;
-  if (u < 0.25) s = lerp(1, 1.10, easeInOut(u/0.25));
-  else if (u < 0.65) { s = 1.10; fx = W/2; fy = H/2 + 30; }
-  else s = lerp(1.10, 1.02, easeInOut(clamp((u-0.65)/0.35,0,1)));
+  if (u < 0.48) { const k = easeInOut(u/0.48); s = lerp(1,1.14,k); fy = lerp(H/2,H/2+20,k); }
+  else { const k = easeInOut(clamp((u-0.48)/0.52,0,1)); s = lerp(1.06,1.18,k); fy = lerp(H/2,H/2+90,k); }
   await camera(p, s, fx, fy);
 }
 
-/* ── 幕 4：卡套图鉴 15 款依次弹出 ── */
+/* ── 幕 6：十五套卡面 ── */
 async function initShowcase(p) {
   await p.goto(SHOWCASE, { waitUntil: 'load' });
   await p.evaluate(() => { for (let i=0;i<10;i++) window.__clock.step(1000/60); });
@@ -220,11 +281,14 @@ async function initShowcase(p) {
 async function sceneShowcase(p, u, t, state) {
   if (!state.revealed) { state.revealed = true; await p.evaluate(() => playReveal()); }
   await p.evaluate(() => window.__clock.step(1000/60));
-  const s = lerp(1, 1.07, easeInOut(clamp(u/0.8,0,1)));
-  await camera(p, s, W/2, H/2, '.shell');
+  let s = 1, fx = W/2, fy = H/2;
+  if (u < 0.55) { const k = easeInOut(u/0.55); s = lerp(1,1.10,k); fx = lerp(W/2,1100,k); }
+  else if (u < 0.80) { const k = easeInOut(clamp((u-0.55)/0.25,0,1)); s = lerp(1.10,1.30,k); fx = lerp(1100,320,k); fy = lerp(H/2,220,k); }
+  else { const k = easeInOut(clamp((u-0.80)/0.20,0,1)); s = lerp(1.30,1.05,k); fx = lerp(320,W/2,k); fy = lerp(220,H/2,k); }
+  await camera(p, s, fx, fy, '.shell');
 }
 
-/* ── 幕 5：联机独立界面 + 段位殿堂 → 回大厅 ── */
+/* ── 幕 7：联机段位 → 回大厅 ── */
 async function initOnline(p) {
   await setupBase(p);
   await p.evaluate(() => {
@@ -237,66 +301,98 @@ async function initOnline(p) {
 }
 async function sceneOnline(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  if (!state.rankOpen && u >= 0.42) {
+  if (!state.rankOpen && u >= 0.34) {
     state.rankOpen = true;
     await p.locator('#rankOpenBtn').click({ force: true }).catch(()=>{});
   }
   if (!state.closed && u >= 0.86) {
     state.closed = true;
-    await p.evaluate(() => {
-      $('rankOverlay').classList.remove('show');
-      $('onlineOverlay').classList.remove('show');
-      fitMenu();
-    });
+    await p.evaluate(() => { $('rankOverlay').classList.remove('show'); $('onlineOverlay').classList.remove('show'); fitMenu(); });
   }
-  let s = 1;
-  if (u < 0.42) s = lerp(1, 1.06, easeInOut(u/0.42));
-  else if (u < 0.86) s = lerp(1.06, 1.02, easeInOut(clamp((u-0.42)/0.44,0,1)));
-  else s = lerp(1.02, 1, easeInOut(clamp((u-0.86)/0.14,0,1)));
-  await camera(p, s, W/2, H/2);
+  let s = 1, fx = W/2, fy = H/2;
+  if (u < 0.34) { const k = easeInOut(u/0.34); s = lerp(1,1.10,k); fy = lerp(H/2,H/2+60,k); }
+  else if (u < 0.86) { const k = easeInOut(clamp((u-0.34)/0.52,0,1)); s = lerp(1.02,1.16,k); fy = lerp(H/2,H/2-40,k); }
+  else s = lerp(1.16,1.0,easeInOut(clamp((u-0.86)/0.14,0,1)));
+  await camera(p, s, fx, fy);
 }
 
-const SCENES = { pool: [initPool, scenePool], hall: [initHall, sceneHall],
-  table: [initTable, sceneTable], showcase: [initShowcase, sceneShowcase], online: [initOnline, sceneOnline] };
+const SCENES = { pool:[initPool,scenePool], hall:[initHall,sceneHall], table:[initTable,sceneTable],
+  uno:[initUno,sceneUno], modes:[initModes,sceneModes], showcase:[initShowcase,sceneShowcase], online:[initOnline,sceneOnline] };
+const TRANSITIONS = ['fadewhite','slideleft','fadeblack','wipeup','circlecrop','dissolve'];
+
+function buildAss(lines) {
+  const assTime = s => {
+    const cs = Math.max(0, Math.round(s * 100));
+    const h = Math.floor(cs / 360000), m = Math.floor(cs / 6000) % 60, sec = Math.floor(cs / 100) % 60, c = cs % 100;
+    return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(c).padStart(2,'0')}`;
+  };
+  // 语义三色：钩子明黄 / 收益金 / 警告玫红 / 吐槽粉 / CTA 荧光绿（ASS 为 BGR）
+  const HL = { hook:'&H15CCFA&', punch:'&H5E3FF4&', girl:'&HC79EFF&', cta:'&H5EC522&', normal:'&H66D1FF&', disclaimer:'' };
+  const STYLES = {
+    Normal:     { fs:44, c:'&H00FFFFFF', o:3, align:2, ml:90,  mr:90,  mv:24,  b:1 },
+    Girl:       { fs:43, c:'&H00FFF3E6', o:3, align:1, ml:170, mr:90,  mv:150, b:1 }, // 左偏上，对谈错位
+    Hook:       { fs:52, c:'&H00FFF6DC', o:4, align:2, ml:80,  mr:80,  mv:36,  b:1 },
+    Punch:      { fs:50, c:'&H00FFFFFF', o:4, align:2, ml:80,  mr:80,  mv:40,  b:1 },
+    Cta:        { fs:52, c:'&H00FFFFFF', o:4, align:2, ml:80,  mr:80,  mv:28,  b:1 },
+    Disclaimer: { fs:22, c:'&H00C8C8C8', o:2, align:9, ml:90,  mr:40,  mv:26,  b:0 },
+  };
+  const map = { normal:'Normal', girl:'Girl', hook:'Hook', punch:'Punch', cta:'Cta', disclaimer:'Disclaimer' };
+  const head = `[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n` +
+    `[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n` +
+    Object.entries(STYLES).map(([nm, x]) =>
+      `Style: ${nm},Microsoft YaHei,${x.fs},${x.c},${x.c},&H00101010,&H80000000,${x.b},0,0,0,100,100,0,0,1,${x.o},1,${x.align},${x.ml},${x.mr},${x.mv},1`).join('\n') +
+    `\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
+
+  const esc = s => s.replace(/[{}]/g, '');
+  const body = lines.map(l => {
+    const sn = map[l.style] || 'Normal';
+    let text = esc(l.text || '');
+    const kw = (l.hl || [])[0];
+    if (kw && HL[l.style] && text.includes(kw)) {
+      const idx = text.indexOf(kw);
+      const pop = (l.style === 'hook' || l.style === 'punch' || l.style === 'cta') ? 128 : 116;
+      text = text.slice(0, idx) + `{\\c${HL[l.style]}\\fscx${pop}\\fscy${pop}}` + kw + '{\\r}' + text.slice(idx + kw.length);
+    }
+    let pre = '{\\fad(60,40)}';
+    if (l.style === 'hook' || l.style === 'punch' || l.style === 'cta')
+      pre = '{\\fscx114\\fscy114\\t(0,170,\\fscx100\\fscy100)\\fad(50,40)}';
+    else if (l.style === 'girl')
+      pre = '{\\fscx106\\fscy106\\t(0,150,\\fscx100\\fscy100)\\fad(70,40)}';
+    return `Dialogue: 0,${assTime(l.start)},${assTime(l.end)},${sn},,0,0,0,,${pre}${text}`;
+  });
+  return head + body.join('\n') + '\n';
+}
 
 function makeBgm(path, seconds) {
-  // 轻快电子 BGM：C大调琶音 + 和弦垫 + 轻鼓，44.1kHz 16bit 立体声
   const sr = 22050, n = Math.floor(seconds * sr);
   const buf = Buffer.alloc(n * 4);
   const chords = [[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
   const arp = [0,1,2,1,2,1,0,1];
   for (let i=0;i<n;i++) {
-    const t = i/sr;
-    const ci = Math.floor(t/4) % 4;
-    const ch = chords[ci];
-    const beat = (t % 0.5)/0.5;
-    const ai = Math.floor(t/0.25) % arp.length;
-    const f = ch[arp[ai]] * 2;
+    const t = i/sr, ci = Math.floor(t/4) % 4, ch = chords[ci];
+    const beat = (t % 0.5)/0.5, ai = Math.floor(t/0.25) % arp.length, f = ch[arp[ai]] * 2;
     const pad = ch.reduce((a,ff)=>a+Math.sin(2*Math.PI*ff*t)*0.055,0) * (0.7+0.3*Math.sin(2*Math.PI*0.25*t));
     const lead = Math.sin(2*Math.PI*f*t) * Math.exp(-beat*2.2) * 0.09;
     const kick = Math.sin(2*Math.PI*(110-60*((t%0.5)/0.5))*t) * Math.exp(-((t%0.5)*26)) * 0.16;
     const hat = ((Math.sin(t*17345)*43758.5)%1) * Math.exp(-((t%0.25)*60)) * 0.025;
-    let v = Math.max(-1, Math.min(1, pad + lead + kick + hat));
-    const s = Math.round(v * 26000);
+    const s = Math.round(Math.max(-1, Math.min(1, pad + lead + kick + hat)) * 26000);
     buf.writeInt16LE(s, i*4); buf.writeInt16LE(s, i*4+2);
   }
-  fs.writeFileSync(path, Buffer.concat([Buffer.from('RIFF'), (()=>{const b=Buffer.alloc(4);b.writeUInt32LE(36+buf.length);return b;})(),
-    Buffer.from('WAVEfmt '), (()=>{const b=Buffer.alloc(4);b.writeUInt32LE(16);return b;})(),
-    (()=>{const b=Buffer.alloc(2);b.writeUInt16LE(1);return b;})(),
-    (()=>{const b=Buffer.alloc(2);b.writeUInt16LE(2);return b;})(),
-    (()=>{const b=Buffer.alloc(4);b.writeUInt32LE(sr);return b;})(),
-    (()=>{const b=Buffer.alloc(4);b.writeUInt32LE(sr*4);return b;})(),
-    (()=>{const b=Buffer.alloc(2);b.writeUInt16LE(4);return b;})(),
-    (()=>{const b=Buffer.alloc(2);b.writeUInt16LE(16);return b;})(),
-    Buffer.from('data'), (()=>{const b=Buffer.alloc(4);b.writeUInt32LE(buf.length);return b;})(), buf]));
+  const u32 = v => { const b=Buffer.alloc(4); b.writeUInt32LE(v); return b; };
+  const u16 = v => { const b=Buffer.alloc(2); b.writeUInt16LE(v); return b; };
+  fs.writeFileSync(path, Buffer.concat([Buffer.from('RIFF'), u32(36+buf.length), Buffer.from('WAVEfmt '),
+    u32(16), u16(1), u16(2), u32(sr), u32(sr*4), u16(4), u16(16), Buffer.from('data'), u32(buf.length), buf]));
 }
 
 (async () => {
   const tlPath = path.join(PROMO, '.voice', 'timeline.json');
   if (!fs.existsSync(tlPath)) throw new Error('请先运行 python tools/promo-voice.py');
   const tl = JSON.parse(fs.readFileSync(tlPath, 'utf8'));
+  const XF = Number(tl.config.xfade || 0);
+  const HAS_XFADE = FFMPEG === NEW_FF && XF > 0;
   if (!fs.existsSync(FRAMES)) fs.mkdirSync(FRAMES, { recursive: true });
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
+  console.log('ffmpeg:', FFMPEG, '| xfade:', HAS_XFADE);
 
   const b = await chromium.launch({ channel: 'msedge', headless: true });
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -305,59 +401,71 @@ function makeBgm(path, seconds) {
   p.on('pageerror', e => console.log('PAGEERR', e.message));
 
   const SKIP = new Set((process.env.SKIP_SCENES || '').split(',').filter(Boolean));
-  const concat = [];
+  const clips = [];
   for (const sc of tl.config.scenes) {
     const mp4 = path.join(OUT, `${sc.id}.mp4`);
     if (SKIP.has(sc.id) && fs.existsSync(mp4)) {
-      concat.push(`file '${mp4.replace(/\\/g,'/')}'`);
-      console.log(`↷ 幕 ${sc.id}: 复用已有素材`);
-      continue;
+      clips.push(mp4); console.log(`↷ 幕 ${sc.id}: 复用已有素材`); continue;
     }
     const [init, frame] = SCENES[sc.id];
     const sd = path.join(FRAMES, sc.id);
-    fs.mkdirSync(sd, { recursive: true });
+    if (!fs.existsSync(sd)) fs.mkdirSync(sd, { recursive: true });
     const state = await init(p);
     const dur = sc.audioDur + tl.config.gapScene;
     const N = Math.round(dur * FPS);
+    const idx = tl.config.scenes.indexOf(sc);
+    const last = idx === tl.config.scenes.length - 1;
+    const tcol = idx % 2 === 0 ? 'white' : 'black';   // 白闪 / 黑场交替卡点转场
+    const vfs = [];
+    if (idx > 0) vfs.push(`fade=t=in:st=0:d=0.18:color=${tcol}`);
+    if (!last) vfs.push(`fade=t=out:st=${(N/FPS - 0.22).toFixed(3)}:d=0.22:color=${tcol}`);
+    else vfs.push(`fade=t=out:st=${(N/FPS - 0.6).toFixed(3)}:d=0.6:color=black`);
     const t0 = Date.now();
     for (let i = 0; i < N; i++) {
-      const t = i / FPS, u = i / N;
-      await frame(p, u, t, state);
+      await frame(p, i/N, i/FPS, state);
       await p.screenshot({ path: path.join(sd, `f${String(i).padStart(5,'0')}.jpg`), type: 'jpeg', quality: 92 });
     }
     const ff = spawnSync(FFMPEG, ['-y','-loglevel','error','-framerate',String(FPS),
-      '-i', path.join(sd,'f%05d.jpg'), '-c:v','libx264','-preset','fast','-crf','16',
+      '-i', path.join(sd,'f%05d.jpg'), '-vf', vfs.join(','),
+      '-c:v','libx264','-preset','fast','-crf','16',
       '-pix_fmt','yuv420p','-r',String(FPS), mp4], { stdio: 'inherit' });
     if (ff.status !== 0) throw new Error('编码失败 ' + sc.id);
-    concat.push(`file '${mp4.replace(/\\/g,'/')}'`);
+    clips.push(mp4);
     console.log(`✓ 幕 ${sc.id}: ${N} 帧 / ${dur.toFixed(2)}s，耗时 ${((Date.now()-t0)/1000).toFixed(1)}s`);
   }
   await b.close();
 
-  const list = path.join(OUT, 'list.txt');
-  fs.writeFileSync(list, concat.join('\n') + '\n');
   const silent = path.join(OUT, 'silent.mp4');
-  spawnSync(FFMPEG, ['-y','-loglevel','error','-f','concat','-safe','0','-i',list,'-c','copy',silent], { stdio: 'inherit' });
+  if (HAS_XFADE) {
+    const args = [];
+    clips.forEach(c => args.push('-i', c));
+    let cur = '[0:v]', off = 0;
+    const fx = [];
+    for (let i = 1; i < clips.length; i++) {
+      // 从各段实际帧数算精确时长，避免音频时长与视频帧数差
+      const d0 = Number(tl.config.scenes[i-1].audioDur) + tl.config.gapScene;
+      off = off + d0 - XF;
+      const tr = TRANSITIONS[(i - 1) % TRANSITIONS.length];
+      fx.push(`${cur}[${i}:v]xfade=transition=${tr}:duration=${XF}:offset=${off.toFixed(3)}[v${i}]`);
+      cur = `[v${i}]`;
+    }
+    const ff = spawnSync(FFMPEG, ['-y','-loglevel','error', ...args, '-filter_complex', fx.join(';'),
+      '-map', cur, '-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p','-r',String(FPS), silent], { stdio: 'inherit' });
+    if (ff.status !== 0) throw new Error('xfade 转场失败');
+    console.log('✓ xfade 转场完成：', TRANSITIONS.slice(0, clips.length-1).join(' → '));
+  } else {
+    const list = path.join(OUT, 'list.txt');
+    fs.writeFileSync(list, clips.map(c => `file '${c.replace(/\\/g,'/')}'`).join('\n') + '\n');
+    spawnSync(FFMPEG, ['-y','-loglevel','error','-f','concat','-safe','0','-i',list,'-c','copy',silent], { stdio: 'inherit' });
+  }
 
   const bgm = path.join(OUT, 'bgm.wav');
   makeBgm(bgm, tl.total + 2);
-
-  // 生成 1920×1080 坐标系的 ASS 字幕（避免 libass 默认 PlayRes 缩放导致字号放大）
-  const assTime = s => {
-    const cs = Math.round(s * 100);
-    const h = Math.floor(cs / 360000), m = Math.floor(cs / 6000) % 60, sec = Math.floor(cs / 100) % 60, c = cs % 100;
-    return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(c).padStart(2,'0')}`;
-  };
   const ass = path.join(OUT, 'subs.ass');
-  const head = `[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n` +
-    `[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n` +
-    `Style: Default,Microsoft YaHei,44,&H00FFFFFF,&H00FFFFFF,&H00101410,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,90,90,22,1\n\n` +
-    `[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
-  fs.writeFileSync(ass, head + tl.lines.map(l =>
-    `Dialogue: 0,${assTime(l.start)},${assTime(l.end)},Default,,0,0,0,,${l.text}`).join('\n') + '\n', 'utf8');
+  fs.writeFileSync(ass, buildAss(tl.lines), 'utf8');
 
   const final = path.join(PROMO, 'uno-jade-promo.mp4');
-  const fc = `[2:a]volume=0.22[bg];[1:a][bg]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[ducked];` +
+  const fc = `[2:a]volume=0.20[bg];[1:a][bg]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[ducked];` +
              `[1:a][ducked]amix=inputs=2:duration=first,volume=1.1,alimiter=limit=0.9[a]`;
   const f2 = spawnSync(FFMPEG, ['-y','-loglevel','error','-i',silent,'-i',tl.voiceWav,'-i',bgm,
     '-filter_complex',fc,'-map','0:v','-map','[a]',
@@ -367,9 +475,7 @@ function makeBgm(path, seconds) {
   if (f2.status !== 0) throw new Error('最终合成失败');
   console.log('✓ 成片:', final, (fs.statSync(final).size/1024/1024).toFixed(2), 'MB');
 
-  // 封面：抽神话卡特写帧并压标题
   const cover = path.join(PROMO, 'uno-jade-cover.png');
-  const poolMp4 = path.join(OUT, 'pool.mp4');
-  spawnSync(FFMPEG, ['-y','-loglevel','error','-ss','6.2','-i',poolMp4,'-frames:v','1',cover], { stdio: 'inherit' });
+  spawnSync(FFMPEG, ['-y','-loglevel','error','-ss','6.2','-i',path.join(OUT,'pool.mp4'),'-frames:v','1',cover], { stdio: 'inherit' });
   console.log('✓ 封面:', cover);
 })().catch(e => { console.error('✗', e); process.exit(1); });

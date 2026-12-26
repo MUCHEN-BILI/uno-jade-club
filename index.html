@@ -1580,8 +1580,9 @@ button{font-family:inherit}
 @keyframes packBurst{0%{transform:scale(1)}35%{transform:scale(1.1);filter:brightness(1.8)}100%{transform:scale(.4);opacity:0;filter:brightness(2.4)}}
 /* 卡片（2D 亮牌，兼容所有 WebView，不依赖 3D/backface） */
 .gp-cards{position:relative;width:100%;height:100%}
-.gp-card{position:absolute;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;cursor:pointer;
-  opacity:1;display:block;visibility:visible;animation:none!important}
+.gp-card{position:fixed;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;cursor:pointer;
+  opacity:1;display:block;visibility:visible;animation:none!important;z-index:2}
+.gfx-ver{position:absolute;top:16px;left:18px;z-index:9;font-size:11px;font-weight:800;letter-spacing:1px;color:rgba(246,217,138,.65);pointer-events:none}
 .gp-card:hover:not(.flipped){z-index:4}
 .gp-inner{position:relative;width:100%;height:100%;transition:transform .2s ease}
 .gp-card:hover:not(.flipped) .gp-inner{transform:translateY(-10px)}
@@ -3271,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2722</span>
+          <span class="hc-desc">v2026-12-26.2723</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3305,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2723 · 盲盒视口定位兜底</div><div class="log-txt">盲盒卡牌改用视口坐标固定定位，彻底脱离父容器布局；动画页左上角加版本号水印便于确认上传版本。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2722 · 商城与动画层级冲突根治</div><div class="log-txt">定位到盲盒/抽奖动画消失的真正原因是 B6.1 商城改独立整屏（fixed 132）后盖住了原动画层；改为动画播放期间直接隐藏商城、关闭后恢复，不再争抢层级。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2721 · 盲盒翻卡兼容重写</div><div class="log-txt">把盲盒翻卡从 3D 翻转（preserve-3d / backface-visibility / CSS 变量位移 / 入场动画）彻底改为 2D 亮牌 + 绝对像素定位 + 显式可见性，兼容 Toy WebView 的渲染差异。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2720 · 盲盒翻卡动画兜底</div><div class="log-txt">把盲盒与抽奖动画层挂到 body 脱离舞台缩放裁切；撕包支持点击或向下拖 60px，触屏手势打断也自动撕开，并加双保险确保翻卡必现。</div></div>
@@ -3691,6 +3693,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="wish-fx" id="wishFx"></div>
   <div class="gacha-fx" id="gachaFx">
     <button class="gfx-skip" id="gfxSkip">跳过 ✕</button>
+    <div class="gfx-ver" id="gfxVer">v2723</div>
     <div class="gfx-stage" id="gfxStage"></div>
     <div class="gfx-banner" id="gfxBanner"></div>
     <div class="gfx-hint" id="gfxHint"></div>
@@ -4900,7 +4903,7 @@ function showGfxCards(){
   const cards=gfxState.cards,n=cards.length;
   st.innerHTML='<div class="gp-cards" id="gpCards"></div>';
   const wrap=$('gpCards');
-  const cx=(st.clientWidth||window.innerWidth)/2,cy=(st.clientHeight||window.innerHeight)/2;
+  const cx=(window.innerWidth||st.clientWidth||1280)/2,cy=(window.innerHeight||st.clientHeight||720)/2;
   const spread=Math.min(132,420/Math.max(n,1));
   cards.forEach((c,i)=>{
     const off=i-(n-1)/2;
@@ -4908,7 +4911,8 @@ function showGfxCards(){
     const x=off*spread,y=Math.abs(off)*10;
     const el=document.createElement('div');
     el.className='gp-card rar-'+c.rar;
-    // 绝对像素定位 + 显式可见性，不依赖 CSS 变量/transform/animation，保证 Toy WebView 必显
+    // 视口绝对像素定位，不依赖任何父容器尺寸/定位，保证 Toy WebView 必显
+    el.style.position='fixed';
     el.style.left=Math.round(cx+x-61)+'px';
     el.style.top=Math.round(cy+y-87)+'px';
     el.style.transform='rotate('+rot.toFixed(1)+'deg)';
@@ -9580,7 +9584,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2722';
+window.__BUILD__='2026-12-26.2723';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

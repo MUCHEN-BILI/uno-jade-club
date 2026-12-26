@@ -1724,7 +1724,7 @@ button{font-family:inherit}
 #confirmOverlay{z-index:132}
 .confirm-modal{width:420px;max-width:90%;padding:24px 26px 20px;text-align:center}
 .cf-title{font-size:19px;font-weight:900;color:#2a1c0e;margin-bottom:8px;letter-spacing:1px}
-.cf-text{font-size:13px;color:#6b5330;line-height:1.6;margin-bottom:16px}
+.cf-text{font-size:13px;color:#6b5330;line-height:1.6;margin-bottom:16px;white-space:pre-line}
 .confirm-modal .gift-actions{margin-top:6px}
 
 /* ── 技能场 UI 升级：深色主题模式选择 / 角色选择 / 技能 HUD ── */
@@ -3125,7 +3125,8 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
       <div class="setting-row"><div><div class="setting-label">♪ 背景音乐</div><div class="setting-desc">对局时的欢快循环 BGM</div></div><div class="toggle" id="setBgmToggle"></div></div>
       <div class="setting-row"><div><div class="setting-label">🔊 游戏音效</div><div class="setting-desc">出牌、抽牌、胜负提示音</div></div><div class="toggle" id="setSfxToggle"></div></div>
       <div class="setting-row"><div><div class="setting-label">🎧 真实音效</div><div class="setting-desc" id="setRealSfxDesc">Card Table 真实牌声（出牌/摸牌/洗牌更自然）；关闭则用经典合成音</div></div><div class="toggle" id="setRealSfxToggle"></div></div>
-      <div class="setting-row"><div><div class="setting-label">⚡ 画质</div><div class="setting-desc">低=极简最流畅 / 中=性能均衡 / 高=原画全特效；触屏设备统一自动采用轻载外观（阴影变薄、不放粒子、去光斑）保流畅，桌面端不变</div></div><div class="quality-seg" id="setQualitySeg"><button class="qseg" data-q="0">低</button><button class="qseg" data-q="1">中</button><button class="qseg" data-q="2">高</button></div></div>
+      <div class="setting-row"><div><div class="setting-label">⚡ 画质</div><div class="setting-desc">低=极简最流畅 / 中=性能均衡 / 高=原画全特效；触屏设备默认自动采用轻载外观（阴影变薄、不放粒子、去光斑）保流畅——想要原画全特效请开下方「强制原画全特效」，桌面端不受影响</div></div><div class="quality-seg" id="setQualitySeg"><button class="qseg" data-q="0">低</button><button class="qseg" data-q="1">中</button><button class="qseg" data-q="2">高</button></div></div>
+      <div class="setting-row" id="rowForceHQ" style="display:none"><div><div class="setting-label">🔥 强制原画全特效（解锁）</div><div class="setting-desc">触屏设备默认自动采用轻载外观保流畅。开启后无视轻载，按所选画质真实呈现（大阴影 / 全屏光斑层 / 环境动画 / 粒子全回来）——<b>可能会严重卡顿</b>，仅在你想尝原画全特效时开，可随时关</div></div><div class="toggle" id="setForceHQToggle"></div></div>
       <!--__Q__settings-row__END-->
       <div class="setting-row"><div><div class="setting-label">🎴 牌面皮肤</div><div class="setting-desc">当前使用：<span id="setSkinName">经典原版</span></div></div><button class="setting-btn" id="setGoShop">前往商城</button></div>
       <div class="setting-row"><div><div class="setting-label">🎯 对手难度</div><div class="setting-desc" id="setDiffDesc">轻松 · 对手少用功能牌、出牌更慢，适合休闲取胜</div></div><button class="setting-btn" id="setDiffBtn">切换</button></div>
@@ -3811,7 +3812,7 @@ function sparkBurst(x,y,color='#ffd76a',count=12){
 /* ============ 商城 & 存档系统 ============ */
 const SAVE_KEY='uno_save_v1';
 const DEFAULT_SAVE={
-  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, avatarUrl:'', toyGifts:{follow:false,triple:false}, frag:{}, tutorial:null, tutGameDone:false, rank:null,
+  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, forceHQ:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, avatarUrl:'', toyGifts:{follow:false,triple:false}, frag:{}, tutorial:null, tutGameDone:false, rank:null,
   owned:{skins:['classic'],frames:[],titles:[]},
   equipped:{skin:'classic',frame:'',title:''}
 };
@@ -6866,6 +6867,7 @@ function syncSettingsUI(){
   $('setBgmToggle').classList.toggle('on',BGM.playing);
   $('setSfxToggle').classList.toggle('on',SFX_ON);
   $('setAiSkinToggle').classList.toggle('on',SAVE.aiRandomSkin!==false);
+  if($('setForceHQToggle')){ $('setForceHQToggle').classList.toggle('on',!!SAVE.forceHQ); if($('rowForceHQ'))$('rowForceHQ').style.display=IS_TOUCH?'':'none'; }
   syncQualityUI();
   syncDiffUI();
   if($('setRealSfxToggle'))$('setRealSfxToggle').classList.toggle('on',REAL_SFX_ON);
@@ -6882,6 +6884,17 @@ $('setBgmToggle').onclick=()=>{
 $('setAiSkinToggle').onclick=()=>{
   SAVE.aiRandomSkin=SAVE.aiRandomSkin===false;saveGame();
   $('setAiSkinToggle').classList.toggle('on',SAVE.aiRandomSkin!==false);
+};
+/* 强制原画全特效（解锁）：默认关；开启需二次确认 + 明确警告卡顿 */
+if($('setForceHQToggle'))$('setForceHQToggle').onclick=()=>{
+  if(SAVE.forceHQ){
+    SAVE.forceHQ=false; saveGame(); applyPerf(); syncSettingsUI();
+    toast('已恢复触屏轻载（自动保流畅）');
+    return;
+  }
+  uiConfirm('⚠️ 强制开启「原画全特效」后，手机上有可能会明显卡顿、掉帧（实测：高画质原样在部分机型上平均掉到 40~45fps，并出现 200~300ms 的卡顿）。\n\n开启后会无视触屏轻载，按当前所选画质真实呈现（大阴影、全屏光斑层、环境动画、粒子全部回来）。觉得卡随时回到这里关闭。',
+    ()=>{ SAVE.forceHQ=true; saveGame(); applyPerf(); syncSettingsUI(); toast('🔥 已解锁：按所选画质真实呈现（触屏轻载已关闭）',2000); },
+    '仍要开启','⚠️ 强制原画全特效');
 };
 $('setSfxToggle').onclick=()=>{
   SFX_ON=!SFX_ON;$('setSfxToggle').classList.toggle('on',SFX_ON);
@@ -7246,7 +7259,7 @@ function perfTestFinish(){
         audioInfo=(typeof BGM!=='undefined'&&BGM.playing?'BGM 开':'BGM 关')+' · '+(SFX_ON?'音效 开':'音效 关')+' · '+(REAL_SFX_ON?'真实音效 开':'真实音效 关')+(ac?' · AudioCtx '+ac.state+' '+Math.round(ac.sampleRate)+'Hz base '+(ac.baseLatency||0).toFixed(3)+'s':' · AudioCtx 未建');
       }catch(e){}
       const vv=window.visualViewport;
-      L.push('── 环境：'+audioInfo+' ｜ 屏 '+(screen.width||0)+'×'+(screen.height||0)+' · vv '+(vv?Math.round(vv.width)+'×'+Math.round(vv.height):'-')+' ｜ 可见性事件 '+(vis.length?vis.join(','):'0')+' ｜ 失焦(blur) '+blurCount+' 次 ｜ 画质档 '+(SAVE.quality|0)+' ｜ perfMode '+(SAVE.perfMode?'开':'关')+' ｜ 堆上限 '+(performance.memory?Math.round(performance.memory.jsHeapSizeLimit/1048576)+'MB':'不可用')+' ──');
+      L.push('── 环境：'+audioInfo+' ｜ 屏 '+(screen.width||0)+'×'+(screen.height||0)+' · vv '+(vv?Math.round(vv.width)+'×'+Math.round(vv.height):'-')+' ｜ 可见性事件 '+(vis.length?vis.join(','):'0')+' ｜ 失焦(blur) '+blurCount+' 次 ｜ 画质档 '+(SAVE.quality|0)+' ｜ 强制原画 '+(SAVE.forceHQ?'开':'关')+' ｜ perfMode '+(SAVE.perfMode?'开':'关')+' ｜ 堆上限 '+(performance.memory?Math.round(performance.memory.jsHeapSizeLimit/1048576)+'MB':'不可用')+' ──');
     }catch(e){}
   }catch(e){}
   L.push('──────────────────────────────');
@@ -7346,13 +7359,14 @@ if($('setRealSfxToggle'))$('setRealSfxToggle').onclick=()=>{
 /*__SFX__toggle-handler__END*/
 function applyPerf(){
   const q=SAVE.quality|0;                 // 0低极简 / 1中性能 / 2高原画
-  /* P8 触屏轻载（真机对照 A~E 实测）：Android 机上只有「低画质(lite)」外观能跑干净
-     （Q2 高画质 46.8fps/46 冻帧、Q1 中画质 31fps、Q2 仅关粒子 40.5fps/19 冻帧 vs Q0 低画质 59~67fps/1 冻帧）。
-     成因在高画质专属的重外观：多层大阴影/大内发光、全屏光斑层、环境循环动画。
-     所以触屏设备不论选哪档都套用轻载外观（原画卡面立绘/渐变/字体/皮肤不变，只是阴影变薄、不放粒子、去掉光斑层）；桌面端保持原样。 */
-  SAVE.perfMode=IS_TOUCH||(q<=1);         // 触屏恒关粒子；低、中档也关
+  /* P8 触屏轻载：真机对照实测只有「低画质(lite)」外观能跑干净（Q2 高画质 46.8fps/46 冻帧、Q1 31fps vs Q0 59~67fps/1 冻帧），
+     元凶是高画质专属的重外观（多层大阴影/大内发光、全屏光斑层、环境循环动画）。
+     所以触屏默认套用轻载外观（原画卡面立绘/渐变/字体/皮肤保留，阴影变薄、不放粒子、去光斑层）；
+     想还原原画全特效 → 设置里「强制原画全特效（解锁）」（二次确认）把 SAVE.forceHQ 打开即可无视轻载。桌面端不受影响。 */
+  const slim=IS_TOUCH&&!SAVE.forceHQ;
+  SAVE.perfMode=slim?true:(q<=1);
   document.body.classList.toggle('perf',q<=1);
-  document.body.classList.toggle('lite',(q===0)||IS_TOUCH);
+  document.body.classList.toggle('lite',(q===0)||slim);
 }
 /*__Q__applyperf__END*/
 /* 难度：0 轻松 / 1 普通 / 2 困难。轻松档显著提升玩家胜率 */
@@ -8574,7 +8588,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2620';
+window.__BUILD__='2026-12-26.2630';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

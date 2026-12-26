@@ -19,7 +19,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 const QUICK_WAIT_MS = 5000;    // 快速匹配：单人等待多久后直接开（AI 补齐）
 const QUICK_JOIN_MS = 15000;   // 快速匹配：凑齐后等全部玩家进房的最长时间
 const ROOM_TTL_MS = 5 * 60 * 1000;   // 空房回收：无在线真人多久后清理   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
@@ -42,7 +42,7 @@ export default {
       }
       return env.MATCH.get(env.MATCH.idFromName('global')).fetch(request);
     }
-    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek' || url.pathname === '/serial/state' || url.pathname === '/admin/reset-mythics') {
+    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek' || url.pathname === '/serial/state' || url.pathname === '/serial/list' || url.pathname === '/admin/reset-mythics') {
       if (!env.COUNTER) return json({ ok: false, error: '未配置计数器' }, cors, 503);
       return env.COUNTER.get(env.COUNTER.idFromName('global')).fetch(request);
     }
@@ -644,27 +644,51 @@ export class Matchmaker extends DurableObject {
   }
 }
 
-/* ============ 神话限量编号（全服唯一自增计数 + epoch 清服） ============ */
+/* ============ 神话限量编号（第 1 期全服限量 200 份 + 编号名册 + epoch 清服） ============ */
+const MYTHIC_MAX = 200;
 export class SerialCounter extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; }
   async fetch(request) {
     const url = new URL(request.url);
-    const corsH = { 'Access-Control-Allow-Origin': '*' };
+    const corsH = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'content-type, x-admin-key',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsH });
     const cur = (await this.ctx.storage.get('serial')) || 0;
     const epoch = (await this.ctx.storage.get('epoch')) || 1;
-    if (url.pathname === '/serial/peek' || url.pathname === '/serial/state') return json({ ok: true, n: cur, epoch }, corsH);
+    const owners = (await this.ctx.storage.get('owners')) || [];
+    const pub = () => owners.filter(o => o.epoch === epoch).map(o => ({ n: o.n, name: o.name, avatar: o.avatar, ts: o.ts }));
+    if (url.pathname === '/serial/peek' || url.pathname === '/serial/state')
+      return json({ ok: true, n: cur, max: MYTHIC_MAX, epoch, soldout: cur >= MYTHIC_MAX }, corsH);
+    if (url.pathname === '/serial/list')
+      return json({ ok: true, n: cur, max: MYTHIC_MAX, epoch, soldout: cur >= MYTHIC_MAX, owners: pub() }, corsH);
     if (url.pathname === '/serial/next') {
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      const openId = String(body.openId || '').slice(0, 64);
+      if (!openId) return json({ ok: false, error: 'need_auth', msg: '需先授权 B 站资料才能领取全服编号' }, corsH, 401);
+      if (cur >= MYTHIC_MAX) return json({ ok: false, error: 'soldout', n: cur, max: MYTHIC_MAX, epoch }, corsH);
+      if (owners.some(o => o.oid === openId && o.epoch === epoch))
+        return json({ ok: false, error: 'already_claimed', n: cur, epoch }, corsH);
       const next = cur + 1;
-      await this.ctx.storage.put('serial', next);
-      return json({ ok: true, n: next, epoch }, corsH);
+      const rec = {
+        n: next,
+        name: String(body.name || '神秘牌友').slice(0, 20),
+        avatar: String(body.avatar || '').slice(0, 300),
+        oid: openId, epoch, ts: Date.now()
+      };
+      owners.push(rec);
+      await this.ctx.storage.put({ serial: next, owners });
+      return json({ ok: true, n: next, max: MYTHIC_MAX, epoch, soldout: next >= MYTHIC_MAX }, corsH);
     }
     if (url.pathname === '/admin/reset-mythics' && request.method === 'POST') {
       const key = request.headers.get('x-admin-key') || '';
       if (key !== (this.env.ADMIN_KEY || 'uno-dev-8523')) return json({ ok: false, error: 'forbidden' }, corsH, 403);
-      await this.ctx.storage.put('serial', 0);
       const ne = epoch + 1;
-      await this.ctx.storage.put('epoch', ne);
-      return json({ ok: true, n: 0, epoch: ne }, corsH);
+      await this.ctx.storage.put({ serial: 0, owners: [], epoch: ne });
+      return json({ ok: true, n: 0, max: MYTHIC_MAX, epoch: ne }, corsH);
     }
     return json({ ok: false, error: 'not found' }, corsH, 404);
   }

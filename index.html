@@ -3797,6 +3797,7 @@ const BGM={
 
 function sparkBurst(x,y,color='#ffd76a',count=12){
   if(typeof SAVE!=='undefined'&&SAVE.perfMode)return;   // 性能模式：不生成爆花粒子
+  if(window.__noSpark)return;   // 诊断对照用：仅关粒子
   for(let i=0;i<count;i++){
     const s=document.createElement('div');s.className='spark';s.style.background=color;
     s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);
@@ -7250,7 +7251,7 @@ function perfTestFinish(){
   }catch(e){}
   L.push('──────────────────────────────');
   L.push('评级：'+grade);
-  L.push('—— 对照实验正在运行：B 空闲 8s → C 静音对局 10s → D 低画质对局 10s → E 空白 6s；约 45 秒后本报告自动补齐，等到出现「E 空白对照」那一行再复制 ——');
+  L.push('—— 对照实验正在运行：B 中画质 10s → C 高画质无粒子 10s → D 低画质 10s；约 40 秒后本报告自动补齐，等到出现「D 低画质对局」那一行再复制 ——');
   window.__perfReportTxt=L.join('\n');
   $('perfReportText').textContent=window.__perfReportTxt;
   $('perfReport').classList.add('show');
@@ -7273,19 +7274,14 @@ function perfCtlLine(tag,ms,st){
 function perfCtlRun(L){
   try{ if(L[L.length-1]&&L[L.length-1].indexOf('对照实验正在运行')>=0)L.pop(); }catch(e){}
   const out=function(){ window.__perfReportTxt=L.join('\n'); $('perfReportText').textContent=window.__perfReportTxt; };
-  let bgmWas=false;
-  try{ bgmWas=(typeof BGM!=='undefined'&&BGM.playing); }catch(e){}
-  L.push('── 对照实验（同一台机同一次测试；B~E 依次接在 A 之后） ──');
+  const q0=SAVE.quality|0;
+  L.push('── 对照实验（同一台机同一次测试；画质对照依次接在 A 之后） ──');
   out();
-  const setAud=function(on){
-    try{ if(bgmWas){ if(on)BGM.start(); else BGM.stop(); } }catch(e){}
-    try{ SFX_ON=on; }catch(e){}
-  };
+  const setQ=function(q){ try{ SAVE.quality=q; if(typeof applyPerf==='function')applyPerf(); if(typeof applySkin==='function')applySkin(); }catch(e){} };
   const kick=function(){
     try{ autoPlay=true; if(typeof updateAutoBadge==='function')updateAutoBadge(); if(typeof stopTurnTimer==='function')stopTurnTimer(); if(phase==='human'&&!busy&&!dealing)autoPlayTurn(gen); }catch(e){}
   };
-  const silent=function(){
-    setAud(false);
+  const runOne=function(label,secs,next){
     try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
     setTimeout(function(){
       try{ gameMode='classic'; myChar=null; try{ matchBusy=false; }catch(e){} startGame(); }catch(e){}
@@ -7296,67 +7292,29 @@ function perfCtlRun(L){
           if(phase==='human'&&!busy&&!dealing){
             if(started){ kick(); return; }
             started=true; clearInterval(w); kick();
-            perfCtlCollect(10000,function(st){
+            perfCtlCollect(secs*1000,function(st){
               autoPlay=false; try{ if(typeof updateAutoBadge==='function')updateAutoBadge(); }catch(e){}
-              setAud(true);
-              try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
-              L.push(perfCtlLine('C 静音对局（BGM+音效全关，其余同 A）',10000,st));
+              L.push(perfCtlLine(label,secs*1000,st));
               out();
-              low();
+              next&&next();
             });
           }else if(started){ kick(); }
         }catch(e){}
       },150);
     },300);
   };
-  const low=function(){
-    let q0=2;
-    try{ q0=SAVE.quality|0; SAVE.quality=0; if(typeof applyPerf==='function')applyPerf(); if(typeof applySkin==='function')applySkin(); }catch(e){}
-    try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
-    setTimeout(function(){
-      try{ gameMode='classic'; myChar=null; try{ matchBusy=false; }catch(e){} startGame(); }catch(e){}
-      let started=false;
-      const w=setInterval(function(){
-        try{
-          if(gameOver){ try{ startGame(); }catch(e){} return; }
-          if(phase==='human'&&!busy&&!dealing){
-            if(started){ kick(); return; }
-            started=true; clearInterval(w); kick();
-            perfCtlCollect(10000,function(st){
-              autoPlay=false; try{ if(typeof updateAutoBadge==='function')updateAutoBadge(); }catch(e){}
-              try{ SAVE.quality=q0; if(typeof applyPerf==='function')applyPerf(); if(typeof applySkin==='function')applySkin(); if(typeof syncQualityUI==='function')syncQualityUI(); }catch(e){}
-              try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
-              L.push(perfCtlLine('D 低画质对局（画质=低/极简：关粒子·关阴影·关动画，音频同 A）',10000,st));
-              out();
-              blank();
-            });
-          }else if(started){ kick(); }
-        }catch(e){}
-      },150);
-    },300);
-  };
-  const blank=function(){
-    setTimeout(function(){
-      let wrap=null;
-      try{ wrap=$('wrap'); if(wrap)wrap.style.display='none'; }catch(e){}
-      perfCtlCollect(6000,function(st){
-        try{ if(wrap)wrap.style.display=''; }catch(e){}
-        L.push(perfCtlLine('E 空白对照（整个游戏画面隐藏，仅 rAF 计数）',6000,st));
-        out();
+  setQ(1);
+  runOne('B 中画质对局（q=1：关粒子·关卡片动画·飞牌/弃牌阴影简化；卡面阴影与背景保留）',10,function(){
+    setQ(2); try{ window.__noSpark=true; }catch(e){}
+    runOne('C 高画质·仅关粒子（q=2 + 不生成 spark 粒子）',10,function(){
+      try{ window.__noSpark=false; }catch(e){}
+      setQ(0);
+      runOne('D 低画质对局（q=0：极简）',10,function(){
+        setQ(q0);
+        try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
       });
-    },500);
-  };
-  const idle=function(){
-    try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
-    setTimeout(function(){
-      perfCtlCollect(8000,function(st){
-        L.push(perfCtlLine('B 空闲（主菜单，无对局·无出牌）',8000,st));
-        out();
-        silent();
-      });
-    },600);
-  };
-  idle();
+    });
+  });
 }
 /*__P7B__contrast__END__*/
 function perfCopyReport(){
@@ -8610,7 +8568,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2590';
+window.__BUILD__='2026-12-26.2610';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

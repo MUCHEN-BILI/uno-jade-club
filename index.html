@@ -2042,6 +2042,27 @@ body.lite .overlay,body.lite .modal,body.lite .match-overlay,body.lite .pw-modal
 .hand .card.playable{will-change:transform}
 #hammer{will-change:transform}
 /*__P3__willchange__END*/
+/*__P4__touch-pause__START__*/
+/* 触屏降负：每帧重绘型（box-shadow / filter / background-position）常驻动画在触屏冻结在首帧。
+   可见的静态效果不变（发光/描边/皮肤底图都在），但不再逐帧重绘；桌面端保持原动画。 */
+body.touch .card,
+body.touch .card *,
+body.touch .card::before,body.touch .card::after,
+body.touch .card *::before,body.touch .card *::after,
+body.touch .draw-pile.can-draw,
+body.touch .sk-btn.ready,
+body.touch .avatar.skill-target,
+body.touch .hammer-target,
+body.touch #unoCallBtn,
+body.touch .turn-timer.warn,
+body.touch .tut-pick,
+body.touch .tut-ring,
+body.touch .title-chip,
+body.touch #menuOverlay::before,
+body.touch .li-ico,body.touch .li-name{animation-play-state:paused!important}
+/* 一次性动画不受影响（流星皮肤落地冲击等） */
+body.touch .discard-slot .card.skin-meteor.impact{animation-play-state:running!important}
+/*__P4__touch-pause__END__*/
 .hidden{display:none!important}
 
 /* 锤子：屏幕实际尺寸恒定（舞台被 scale 缩放，这里乘 invScale 抵消） */
@@ -8034,7 +8055,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2500';
+window.__BUILD__='2026-12-26.2510';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

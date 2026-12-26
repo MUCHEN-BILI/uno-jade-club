@@ -1583,7 +1583,6 @@ button{font-family:inherit}
 .gp-card{position:fixed;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;cursor:pointer;
   opacity:1;display:block;visibility:visible;animation:none!important;z-index:2}
 .gfx-ver{position:absolute;top:16px;left:18px;z-index:9;font-size:11px;font-weight:800;letter-spacing:1px;color:rgba(246,217,138,.65);pointer-events:none}
-.gfx-diag{position:absolute;bottom:66px;left:12px;right:12px;z-index:9;font-size:10px;font-family:ui-monospace,Consolas,monospace;color:rgba(255,230,160,.75);text-align:center;pointer-events:none;white-space:pre-wrap}
 .gp-card:hover:not(.flipped){z-index:4}
 .gp-inner{position:relative;width:100%;height:100%;transition:transform .2s ease}
 .gp-card:hover:not(.flipped) .gp-inner{transform:translateY(-10px)}
@@ -3273,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2725</span>
+          <span class="hc-desc">v2026-12-26.2726</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3307,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2726 · 盲盒空池状态收尾</div><div class="log-txt">全皮肤账号盲盒池为空时明确显示「全部抽完 · 暂无新碎片可抽」并禁用开盒；确认出卡后才扣 UO，不再出现扣了又退的假象；清理调试诊断行。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2725 · 盲盒空结果兜底</div><div class="log-txt">空抽取结果直接退款不进动画，动画内部再加兜底卡组，诊断行补充 state/stage/wrap 状态。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2724 · 盲盒卡背全内联与诊断行</div><div class="log-txt">卡背改全内联样式绕过任何 CSS 覆盖，并在画面底部显示实时诊断行，便于定位 Toy 环境卡牌不显示的原因。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2723 · 盲盒视口定位兜底</div><div class="log-txt">盲盒卡牌改用视口坐标固定定位，彻底脱离父容器布局；动画页左上角加版本号水印便于确认上传版本。</div></div>
@@ -3696,8 +3696,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="wish-fx" id="wishFx"></div>
   <div class="gacha-fx" id="gachaFx">
     <button class="gfx-skip" id="gfxSkip">跳过 ✕</button>
-    <div class="gfx-ver" id="gfxVer">v2725</div>
-    <div class="gfx-diag" id="gfxDiag"></div>
+    <div class="gfx-ver" id="gfxVer">v2726</div>
     <div class="gfx-stage" id="gfxStage"></div>
     <div class="gfx-banner" id="gfxBanner"></div>
     <div class="gfx-hint" id="gfxHint"></div>
@@ -4933,23 +4932,7 @@ function showGfxCards(){
     wrap.appendChild(el);
   });
   $('gfxHint').textContent='点击卡牌翻开';
-  gfxDiagUpdate();
   try{SND.deal();}catch(e){}
-}
-function gfxDiagUpdate(){
-  const el=$('gfxDiag');if(!el)return;
-  try{
-    const c=document.querySelector('.gp-card'),r=c&&c.getBoundingClientRect();
-    const cs=c&&getComputedStyle(c),bk=c&&c.querySelector('.gp-f-back'),bs=bk&&getComputedStyle(bk);
-    const top=r?document.elementFromPoint(r.left+r.width/2,r.top+r.height/2):null;
-    el.textContent='cards:'+document.querySelectorAll('.gp-card').length+
-      ' state:'+(gfxState?(gfxState.cards.length+'/'+(gfxState.torn?'torn':'wait')):'null')+
-      ' rect:'+(r?[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join(','):'none')+
-      ' card:'+(cs?cs.opacity+'/'+cs.display+'/'+cs.visibility+'/'+cs.position:'none')+
-      ' stage:'+($('gfxStage')?$('gfxStage').innerHTML.length:0)+
-      ' wrap:'+!!$('gpCards')+
-      ' top:'+(top?(top.id||top.className||top.tagName):'none');
-  }catch(e){el.textContent='diag err '+e.message;}
 }
 function flipGfxCard(el,c){
   if(el.classList.contains('flipped')||!gfxState)return;
@@ -4984,7 +4967,6 @@ function closeGachaFx(){
   const fx=$('gachaFx');if(!fx||!fx.classList.contains('show'))return;
   fx.classList.remove('show','done');$('gfxStage').innerHTML='';gfxState=null;gfxDrag=null;
   $('gfxHint').textContent='';$('gfxBanner').className='gfx-banner';
-  const dg=$('gfxDiag');if(dg)dg.textContent='';
   try{const sh=$('shopOverlay');if(sh)sh.style.visibility='';}catch(e){}
   try{renderShop();}catch(e){}
 }
@@ -5070,11 +5052,11 @@ function renderFragPage(){
   });
 }
 $('gachaBtn').onclick=()=>{
-  if(!gachaUnowned().length){toast('🎉 盲盒已全部集齐，暂无新物品可抽');return;}
+  if(!gachaUnowned().length){toast('🎉 盲盒已全部集齐，暂无新物品可抽');renderShop();return;}
   if(SAVE.beans<GACHA_COST){toast('UO 不够，去打几局吧！');return;}
-  SAVE.beans-=GACHA_COST;
   const cards=gachaPullAll();
-  if(!cards||!cards.length){SAVE.beans+=GACHA_COST;toast('全部物品已集齐，暂无碎片可抽');return;}
+  if(!cards||!cards.length){toast('🎉 盲盒已全部集齐，暂无新物品可抽');renderShop();return;}
+  SAVE.beans-=GACHA_COST;   // 确认真的出卡后才扣，绝不出现「扣了又退」的假象
   saveGame();renderShop();
   openGachaFx(cards);
 };
@@ -7532,9 +7514,9 @@ function renderShop(){
   if(isGacha){
     const left=gachaUnowned().length;
     $('pityFill').style.width=((SAVE.pity||0)/PITY_HARD*100)+'%';
-    $('pityText').textContent=(left?'':'🎉 已全部集齐 · ')+`史诗保底还差 ${Math.max(0,PITY_HARD-(SAVE.pity||0))} 张`+((SAVE.pity||0)>=10?'（软保底已触发）':'')+` · 传说保底还差 ${Math.max(0,LEGEND_PITY-(SAVE.pityLegend||0))} 张`;
+    $('pityText').textContent=(left?'':'🎉 全部抽完 · ')+`史诗保底还差 ${Math.max(0,PITY_HARD-(SAVE.pity||0))} 张`+((SAVE.pity||0)>=10?'（软保底已触发）':'')+` · 传说保底还差 ${Math.max(0,LEGEND_PITY-(SAVE.pityLegend||0))} 张`;
     const gb=$('gachaBtn');
-    if(gb){gb.disabled=(left===0);gb.textContent=(left===0)?'🎉 已全部集齐 · 暂无可抽':'开一盒 · '+GACHA_COST+' UO';}
+    if(gb){gb.disabled=(left===0);gb.textContent=(left===0)?'🎉 全部抽完 · 暂无新碎片可抽':'开一盒 · '+GACHA_COST+' UO';}
     return;
   }
   if(isFrag){renderFragPage();return;}
@@ -9609,7 +9591,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2725';
+window.__BUILD__='2026-12-26.2726';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

@@ -1,85 +1,96 @@
 {
-  "title": "UNO 翡翠牌馆 · 主体先行版",
+  "title": "UNO 翡翠牌馆 · 叙事版",
   "fps": 60,
   "width": 1920,
   "height": 1080,
   "xfade": 0,
   "voices": {
-    "male": { "id": "zh-CN-YunxiNeural", "rate": "+10%", "pitch": "-2Hz" },
-    "female": { "id": "zh-CN-XiaoyiNeural", "rate": "+12%", "pitch": "+3Hz" }
+    "male": { "id": "zh-CN-YunxiNeural", "rate": "+9%", "pitch": "-2Hz" },
+    "female": { "id": "zh-CN-XiaoyiNeural", "rate": "+11%", "pitch": "+3Hz" }
   },
-  "gapLine": 0.15,
+  "gapLine": 0.16,
   "gapScene": 0.30,
   "scenes": [
     {
       "id": "intro",
-      "name": "第1秒立主体",
+      "name": "半夜一个链接",
       "lines": [
-        { "v": "male", "voice": "UNO，能直接点开玩的那种", "sub": "UNO 能直接点开玩的那种", "hl": ["UNO"], "style": "hook" },
-        { "v": "male", "voice": "不用下载，牌已经发到你手里了", "sub": "不用下载 牌已经发到你手里了", "hl": ["发到你手里"], "style": "normal" },
-        { "v": "female", "voice": "…就这么开打了？", "sub": "就这么开打了", "hl": ["开打"], "style": "girl" }
+        { "v": "male", "voice": "半夜一点，我把一个链接甩给我朋友", "sub": "半夜一点 我把一个链接甩给我朋友", "hl": ["甩给我朋友"], "style": "normal" },
+        { "v": "male", "voice": "说，来打把 UNO", "sub": "说 来打把 UNO", "hl": ["打把 UNO"], "style": "hook" },
+        { "v": "female", "voice": "我那会儿都快睡了", "sub": "我那会儿都快睡了", "hl": ["快睡了"], "style": "girl" },
+        { "v": "male", "voice": "点开…牌已经摊桌上了", "sub": "点开 牌已经摊桌上了", "hl": ["摊桌上了"], "style": "normal" }
       ]
     },
     {
       "id": "table",
-      "name": "核心玩法·叠牌",
+      "name": "一张 +4 炸了",
       "lines": [
-        { "v": "male", "voice": "+2 接 +4，一路往上叠，谁怂谁全吃", "sub": "+2 接 +4 一路往上叠 谁怂谁全吃", "hl": ["+4"], "style": "hook" },
-        { "v": "female", "voice": "等等，+2 上真能接 +4？", "sub": "等等 +2 上真能接 +4", "hl": ["真能接"], "style": "girl" },
-        { "v": "male", "voice": "万能牌到手，颜色我说了算", "sub": "万能牌到手 颜色我说了算", "hl": ["我说了算"], "style": "normal" }
+        { "v": "male", "voice": "然后他给我甩了张 +4", "sub": "然后他给我甩了张 +4", "hl": ["+4"], "style": "punch" },
+        { "v": "female", "voice": "你手里就一张 7 吧", "sub": "你手里就一张 7 吧", "hl": ["一张 7"], "style": "girl" },
+        { "v": "male", "voice": "…四张，一下变四张", "sub": "四张 一下变四张", "hl": ["变四张"], "style": "normal" },
+        { "v": "male", "voice": "不对，+2 上还能接 +4，这谁定的规矩", "sub": "不对 +2 上还能接 +4 这谁定的规矩", "hl": ["还能接 +4"], "style": "hook" },
+        { "v": "female", "voice": "万能牌更气人，颜色他选", "sub": "万能牌更气人 颜色他选", "hl": ["颜色他选"], "style": "girl" }
       ]
     },
     {
       "id": "uno",
-      "name": "喊 UNO 冲突",
+      "name": "没喊 UNO",
       "lines": [
-        { "v": "female", "voice": "还有，剩一张不喊 UNO 是真的会被抓", "sub": "还有 剩一张不喊 UNO 是真的会被抓", "hl": ["会被抓"], "style": "punch" },
+        { "v": "female", "voice": "等等，你刚才剩一张没喊", "sub": "等等 你刚才剩一张没喊", "hl": ["没喊"], "style": "punch" },
         { "v": "male", "voice": "我喊了，我发誓", "sub": "我喊了 我发誓", "hl": ["我发誓"], "style": "girl" },
-        { "v": "female", "voice": "没喊，我看见了", "sub": "没喊 我看见了", "hl": ["没喊"], "style": "punch" },
-        { "v": "male", "voice": "…行，这波我认", "sub": "行 这波我认", "hl": ["这波我认"], "style": "normal" }
+        { "v": "female", "voice": "没有，我看见了", "sub": "没有 我看见了", "hl": ["看见了"], "style": "punch" },
+        { "v": "male", "voice": "…行，罚两张就罚两张", "sub": "行 罚两张就罚两张", "hl": ["罚两张"], "style": "normal" }
       ]
     },
     {
       "id": "modes",
-      "name": "玩法与联机",
+      "name": "越打越上头",
       "lines": [
-        { "v": "male", "voice": "一个人打有技能决斗，还有叠叠叠，塞到二十八张直接爆", "sub": "一个人打有技能决斗 还有叠叠叠 塞到二十八张直接爆", "hl": ["二十八张"], "style": "hook" },
-        { "v": "female", "voice": "三条命是吧，听着就很损", "sub": "三条命是吧 听着就很损", "hl": ["很损"], "style": "girl" },
-        { "v": "male", "voice": "想拉人就点随机匹配，两个真人就能开", "sub": "想拉人就点随机匹配 两个真人就能开", "hl": ["两个真人"], "style": "normal" },
-        { "v": "male", "voice": "打排位有段位，最高那档送卡套和五千 UO", "sub": "打排位有段位 最高那档送卡套和五千 UO", "hl": ["五千 UO"], "style": "hook" }
+        { "v": "male", "voice": "本来想打完这把就睡", "sub": "本来想打完这把就睡", "hl": ["就睡"], "style": "normal" },
+        { "v": "male", "voice": "结果又开了叠叠叠，塞我手里二十四张，三条命", "sub": "结果又开了叠叠叠 塞我手里二十四张 三条命", "hl": ["二十四张"], "style": "hook" },
+        { "v": "female", "voice": "你不是最烦这种吗", "sub": "你不是最烦这种吗", "hl": ["最烦"], "style": "girl" },
+        { "v": "male", "voice": "…真香", "sub": "真香", "hl": ["真香"], "style": "punch" },
+        { "v": "male", "voice": "干脆拉了两个人真人开", "sub": "干脆拉了两个人真人开", "hl": ["真人开"], "style": "normal" },
+        { "v": "male", "voice": "排位还带段位，最高那档送卡套和五千 UO", "sub": "排位还带段位 最高那档送卡套和五千 UO", "hl": ["五千 UO"], "style": "hook" }
       ]
     },
     {
       "id": "pool",
-      "name": "转折·撞见神话池",
+      "name": "顺手点进池子",
       "lines": [
-        { "v": "male", "voice": "本来以为就打个牌…", "sub": "本来以为就打个牌", "hl": ["就打个牌"], "style": "normal" },
-        { "v": "male", "voice": "结果里面还藏了个神话池，全服限量两百份", "sub": "结果里面还藏了个神话池 全服限量两百份", "hl": ["两百份"], "style": "hook" },
-        { "v": "female", "voice": "啊？你不是来打牌的吗", "sub": "啊 你不是来打牌的吗", "hl": ["打牌"], "style": "girl" }
+        { "v": "male", "voice": "坏就坏在，我顺手点了下旁边那个池子", "sub": "坏就坏在 我顺手点了下旁边那个池子", "hl": ["顺手"], "style": "normal" },
+        { "v": "male", "voice": "……全服两百个号，还带编号", "sub": "全服两百个号 还带编号", "hl": ["两百个号"], "style": "hook" },
+        { "v": "female", "voice": "啊？你不是来打牌的吗", "sub": "啊 你不是来打牌的吗", "hl": ["打牌"], "style": "girl" },
+        { "v": "male", "voice": "我也想问我自己", "sub": "我也想问我自己", "hl": ["问我自己"], "style": "punch" }
       ]
     },
     {
       "id": "hall",
-      "name": "钟楼名册",
+      "name": "名册",
       "lines": [
-        { "v": "male", "voice": "一号到两百号，谁占了写得明明白白", "sub": "一号到两百号 谁占了写得明明白白", "hl": ["一号到两百号"], "style": "normal" },
-        { "v": "female", "voice": "完了，我手已经点下去了", "sub": "完了 我手已经点下去了", "hl": ["点下去了"], "style": "punch" }
+        { "v": "female", "voice": "你看，一号到两百号，谁占的都挂着", "sub": "你看 一号到两百号 谁占的都挂着", "hl": ["一号到两百号"], "style": "normal" },
+        { "v": "male", "voice": "完了，我手比脑子快", "sub": "完了 我手比脑子快", "hl": ["手比脑子快"], "style": "punch" },
+        { "v": "female", "voice": "抢到几号了", "sub": "抢到几号了", "hl": ["几号"], "style": "girl" },
+        { "v": "male", "voice": "…不告诉你", "sub": "不告诉你", "hl": ["不告诉你"], "style": "normal" }
       ]
     },
     {
       "id": "showcase",
-      "name": "卡套与段位",
+      "name": "卡面倒是没糊弄",
       "lines": [
-        { "v": "female", "voice": "卡面是有点东西，十五套一路攒到巅峰", "sub": "卡面是有点东西 十五套一路攒到巅峰", "hl": ["十五套"], "style": "girl" },
-        { "v": "male", "voice": "最上面那套得打到巅峰牌佬才给，白嫖不了", "sub": "最上面那套得打到巅峰牌佬才给 白嫖不了", "hl": ["巅峰牌佬"], "style": "punch" }
+        { "v": "female", "voice": "这卡面倒是没糊弄", "sub": "这卡面倒是没糊弄", "hl": ["没糊弄"], "style": "girl" },
+        { "v": "male", "voice": "十五套，最上面那套得打到巅峰才给", "sub": "十五套 最上面那套得打到巅峰才给", "hl": ["十五套"], "style": "normal" },
+        { "v": "female", "voice": "那你慢慢攒吧", "sub": "那你慢慢攒吧", "hl": ["慢慢攒"], "style": "girl" }
       ]
     },
     {
       "id": "online",
-      "name": "收尾 CTA",
+      "name": "收尾",
       "lines": [
-        { "v": "female", "voice": "所以…到底点哪儿开始啊？", "sub": "所以 到底点哪儿开始啊", "hl": ["点哪儿"], "style": "girl" },
-        { "v": "male", "voice": "视频下面那个链接，点开就能玩，不花钱，图一乐", "sub": "视频下面那个链接 点开就能玩 不花钱 图一乐", "hl": ["图一乐"], "style": "cta" },
+        { "v": "male", "voice": "哦对，这牌馆是我自己做的", "sub": "哦对 这牌馆是我自己做的", "hl": ["我自己做的"], "style": "normal" },
+        { "v": "male", "voice": "…视频下面那个链接", "sub": "视频下面那个链接", "hl": ["那个链接"], "style": "normal" },
+        { "v": "female", "voice": "点开就能打？", "sub": "点开就能打", "hl": ["点开"], "style": "girl" },
+        { "v": "male", "voice": "嗯，不花钱", "sub": "嗯 不花钱", "hl": ["不花钱"], "style": "cta" },
         { "v": "male", "voice": "本视频配音由人工智能合成", "sub": "本视频配音由人工智能合成", "hl": [], "style": "disclaimer" }
       ]
     }

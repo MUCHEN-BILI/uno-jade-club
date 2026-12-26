@@ -1877,7 +1877,8 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .os-foot b{color:#ffe9a8}
 #onlineEntry{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
 .os-status{margin-top:6px;font-size:12.5px;font-weight:800;color:#d9c48f;min-height:18px;letter-spacing:.5px;position:relative;z-index:2}
-.os-status.ok{color:#7fe3b4}.os-status.bad{color:#ff9b8a}
+.os-status.ok,.online-status.ok{color:#7fe3b4}
+.os-status.bad,.online-status.bad{color:#ff9b8a}
 .os-actions{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 24px 16px;position:relative;z-index:2}
 .os-actions .btn{padding:8px 16px;font-size:12px}
 /* 房间内全屏态 */
@@ -1893,6 +1894,21 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .oseat-name{font-size:14px;color:#fff4d4}
 .oseat-tag{font-size:10.5px;color:#b7c9b8}
 .online-room-actions .btn{padding:11px 26px;font-size:14px}
+/* 匹配等待界面 */
+#onlineMatching{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;flex:1}
+.om-radar{width:118px;height:118px;border-radius:50%;border:1.5px solid rgba(246,217,138,.45);position:relative;
+  background:radial-gradient(circle,rgba(127,227,212,.22),transparent 66%);display:flex;align-items:center;justify-content:center}
+.om-radar::before,.om-radar::after{content:"";position:absolute;border-radius:50%;border:1px dashed rgba(246,217,138,.35);inset:-14px;animation:omPulse 2.6s ease-out infinite}
+.om-radar::after{inset:-28px;animation-delay:1.3s}
+@keyframes omPulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.om-radar svg{width:48px;height:48px}
+.om-title{font-size:26px;font-weight:900;letter-spacing:4px;color:#fff6dc}
+.om-timer{font-size:48px;font-weight:900;letter-spacing:4px;font-family:ui-monospace,Consolas,monospace;color:#ffe9a8;text-shadow:0 0 24px rgba(246,217,138,.4)}
+.om-count{font-size:15px;font-weight:800;color:#d6eadc;letter-spacing:1px}
+.om-count b{font-size:24px;color:#7fe3d4;margin:0 4px}
+.om-bar{width:min(420px,82%);height:8px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(246,217,138,.28);overflow:hidden}
+.om-bar-fill{height:100%;width:0;background:linear-gradient(90deg,#7fe3d4,#ffe9a8);transition:width .4s}
+.om-note{font-size:12px;color:#9fb8a5;letter-spacing:.5px}
 /* 段位殿堂 */
 .rank-scene{background-image:radial-gradient(ellipse at 50% 34%,rgba(246,217,138,.16),transparent 42%),
   radial-gradient(ellipse at 50% 112%,rgba(120,70,20,.22),transparent 55%),
@@ -3120,7 +3136,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2713</span>
+          <span class="hc-desc">v2026-12-26.2714</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3154,6 +3170,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2714 · 真人对局匹配</div><div class="log-txt">随机匹配改为至少 2 位真人开局，新增专属匹配等待界面（已等待秒数、排队人数、5 分钟上限、取消匹配）；不再单人自动开 AI 局，并取消每日 20 局额度限制。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2713 · 段位徽章进阶</div><div class="log-txt">7 档段位徽章改为逐级叠加造型：翼片由单层增至三层上扬光翼，宝石由圆珠进阶为切面钻与星核，并依次解锁冠饰、护角、冰晶格、光环与星芒，升段层次更鲜明。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2712 · 联机与段位界面改版</div><div class="log-txt">联机对战升级为全屏独立界面，提供「随机匹配」与「创建房间」两张大模式卡；新增独立「段位殿堂」页面，手绘翡翠金双翼盾徽 7 档段位图标、分数进度、段位阶梯与赛季统计。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2711 · 神话卡面修正</div><div class="log-txt">「黄铜大本钟」移除旧版程序化指针与叠层小圆盘，回归 AI 生图黄铜钟盘 + 中央数字，卡面更干净统一。</div></div>
@@ -3201,7 +3218,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
             <h4>随机匹配</h4>
             <div class="mc-en">RANDOM MATCH</div>
             <p>按段位匹配相近的牌友，人不够由 AI 补齐；结算按人机局 UO 的 150% 计算并计入段位分。</p>
-            <div class="mc-tags"><span>每日 20 局</span><span>胜负 ±RP</span><span>连胜加分</span></div>
+            <div class="mc-tags"><span>真人 2+ 开局</span><span>胜负 ±RP</span><span>连胜加分</span></div>
             <div class="mc-go">开始匹配 <i>→</i></div>
           </div>
           <div class="mode-card alt" id="onlineCreate" role="button" tabindex="0">
@@ -3222,10 +3239,19 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <button class="btn" id="onlineJoin">加入房间</button>
         </div>
         <div class="os-foot">
-          <span>排位赛：<b>早 8 点重置每日额度</b></span>
+          <span>排位赛：<b>不限局数 · 真人 2 人以上开局</b></span>
           <span>娱乐房：<b>不计 UO 与段位</b></span>
           <span>断线自动重连</span>
         </div>
+      </div>
+      <div id="onlineMatching" style="display:none">
+        <div class="om-radar"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#ffe9a8" stroke-width="2"/><circle cx="24" cy="24" r="10" stroke="#7fe3d4" stroke-width="1.6" stroke-dasharray="3 4"/><path d="M24 24l11-11" stroke="#ffe9a8" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#ffe9a8"/><circle cx="37" cy="15" r="2.4" fill="#7fe3d4"/></svg></div>
+        <div class="om-title">正在匹配真人牌友</div>
+        <div class="om-timer" id="omTimer">00:00</div>
+        <div class="om-count">当前排队 <b id="omCount">1</b> / 2 人 · 至少 2 位真人开局</div>
+        <div class="om-bar"><div class="om-bar-fill" id="omBarFill"></div></div>
+        <div class="om-note" id="omNote">最长等待 5 分钟，有人加入后自动进入对局</div>
+        <div class="os-actions"><button class="btn" id="omCancel">取消匹配</button></div>
       </div>
       <div id="onlineRoom" style="display:none">
         <div class="online-code-row"><span>房间码</span><b id="onlineRoomCode"></b><button class="setting-btn" id="onlineCopy">复制</button><button class="setting-btn" id="onlineShare">邀请好友</button><span class="online-ping" id="onlinePing"></span></div>
@@ -6453,7 +6479,7 @@ function mpQuotaLeft(){return Math.max(0,MP_QUICK_DAILY-(mpQuota().used|0));}
 function mpQuotaUse(){const q=mpQuota();q.used=(q.used|0)+1;try{localStorage.setItem('uno_mp_quota',JSON.stringify(q));}catch(e){}}
 
 /* ============ 联机对战（经典场 · 2~4 人 + AI 补齐） ============ */
-const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null};
+const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null,matchStart:0,matchTick:null,matchCount:1};
 const ONLINE_CN={red:'红',yellow:'黄',blue:'蓝',green:'绿'};
 function onlineCardName(c,color){
   if(!c)return '';
@@ -6480,6 +6506,7 @@ function openOnlineLobby(code){
   closeModeSelect();
   $('onlineOverlay').classList.add('show');
   $('onlineEntry').style.display='';$('onlineRoom').style.display='none';
+  const mm=$('onlineMatching');if(mm)mm.style.display='none';
   $('onlineStatus').textContent='';$('onlineRoomStatus').textContent='';
   $('onlineCode').value=code||'';
   renderOnlineRankBox();
@@ -6547,21 +6574,54 @@ function onlineReconnect(){
 }
 function onlineStopMatch(){
   if(ONLINE.matchTimer){clearTimeout(ONLINE.matchTimer);ONLINE.matchTimer=null;}
+  if(ONLINE.matchTick){clearInterval(ONLINE.matchTick);ONLINE.matchTick=null;}
+  ONLINE.matchStart=0;
+  const mm=$('onlineMatching');if(mm)mm.style.display='none';
   if(ONLINE.matchWs){try{ONLINE.matchWs.onclose=null;ONLINE.matchWs.close();}catch(e){}ONLINE.matchWs=null;}
+}
+function onlineMatchTick(){
+  const el=$('omTimer');if(!el)return;
+  const sec=Math.min(300,Math.floor((Date.now()-ONLINE.matchStart)/1000));
+  const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
+  el.textContent=mm+':'+ss;
+  const bar=$('omBarFill');if(bar)bar.style.width=(sec/300*100).toFixed(1)+'%';
+  const note=$('omNote');if(note)note.textContent='最长等待 5 分钟（还剩 '+String(Math.floor((300-sec)/60)).padStart(2,'0')+':'+String((300-sec)%60).padStart(2,'0')+'），有人加入后自动进入对局';
+}
+function onlineMatchFail(msg){
+  onlineStopMatch();ONLINE.on=false;ONLINE.quick=false;
+  $('onlineEntry').style.display='';
+  onlineStatus(msg,'bad');toast(msg,2600);
+}
+function onlineCancelMatch(){
+  if(ONLINE.matchWs){try{ONLINE.matchWs.send(JSON.stringify({t:'cancel'}));}catch(e){}}
+  onlineMatchFail('已取消匹配');
 }
 function onlineQuickMatch(){
   if(!mpBase()){onlineStatus('未配置联机服务器地址','bad');return;}
-  if(mpQuotaLeft()<=0){onlineStatus('今日快速对决额度已用完：早 8 点重置，人机仍可玩','bad');toast('今日快速对决额度已用完，早 8 点重置，人机仍可玩',2400);return;}
   onlineStopMatch();
+  $('onlineEntry').style.display='none';$('onlineRoom').style.display='none';
+  const mm=$('onlineMatching');if(mm)mm.style.display='flex';
+  ONLINE.matchStart=Date.now();ONLINE.matchCount=1;ONLINE.inGame=false;ONLINE.on=true;ONLINE.quick=true;ONLINE.reconnectTries=0;ONLINE.state=null;
+  if($('omCount'))$('omCount').textContent='1';
+  onlineMatchTick();
+  ONLINE.matchTick=setInterval(onlineMatchTick,500);
   const url=mpBase().replace(/^http/i,'ws')+'/match/ws';
-  let ws;try{ws=new WebSocket(url);}catch(e){onlineStatus('无法连接匹配服务器','bad');return;}
-  ONLINE.matchWs=ws;ONLINE.inGame=false;ONLINE.on=true;ONLINE.quick=true;ONLINE.reconnectTries=0;ONLINE.state=null;
-  onlineStatus('正在匹配段位相近的牌友…');
+  let ws;try{ws=new WebSocket(url);}catch(e){onlineMatchFail('无法连接匹配服务器');return;}
+  ONLINE.matchWs=ws;
   ws.onopen=()=>{try{ws.send(JSON.stringify({t:'queue',pid:onlinePid(),rp:rankScore(),name:(myName||'牌友').slice(0,12)}));}catch(e){}};
-  ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.t==='matched'&&m.code){onlineStopMatch();onlineStatus('匹配成功！正在进入房间 '+m.code+' …','ok');onlineJoinCode(m.code,true);}};
-  ws.onclose=()=>{if(ONLINE.matchWs===ws)ONLINE.matchWs=null;};
+  ws.onmessage=(ev)=>{
+    let m;try{m=JSON.parse(ev.data);}catch(e){return;}
+    if(m.t==='match_status'){
+      ONLINE.matchCount=Math.max(1,m.waiting||1);
+      if($('omCount'))$('omCount').textContent=String(ONLINE.matchCount);
+      return;
+    }
+    if(m.t==='match_timeout'){onlineMatchFail('5 分钟内未凑齐 2 位真人，匹配已结束');return;}
+    if(m.t==='matched'&&m.code){onlineStopMatch();onlineStatus('匹配成功！正在进入房间 '+m.code+' …','ok');onlineJoinCode(m.code,true);}
+  };
+  ws.onclose=()=>{if(ONLINE.matchWs===ws){ONLINE.matchWs=null;if(ONLINE.on&&!ONLINE.inGame&&mm&&mm.style.display!=='none')onlineMatchFail('匹配连接断开，请重试');}};
   ws.onerror=()=>{};
-  ONLINE.matchTimer=setTimeout(()=>{if(ONLINE.matchWs){onlineStopMatch();ONLINE.on=false;onlineStatus('匹配超时了，请再试一次（也可以先用房间码约朋友）','bad');}},20000);
+  ONLINE.matchTimer=setTimeout(()=>{if(ONLINE.matchWs)onlineMatchFail('5 分钟匹配超时，暂未凑齐 2 位真人');},300000);
 }
 function onlineSend(obj){
   if(ONLINE.ws&&ONLINE.ws.readyState===1){try{ONLINE.ws.send(JSON.stringify(obj));return true;}catch(e){}}
@@ -6601,6 +6661,7 @@ function onlineRenderLobby(st){
   try{tutCoachOff();resetUno();setHammer(false);}catch(e){}
   $('onlineOverlay').classList.add('show');$('menuOverlay').classList.remove('show');
   $('onlineEntry').style.display='none';$('onlineRoom').style.display='';
+  const mm=$('onlineMatching');if(mm)mm.style.display='none';
   const seats=st.seats||[],my=st.you;
   $('onlineRoomCode').textContent=st.room.code;
   $('onlineSeats').innerHTML=[0,1,2,3].map(i=>{
@@ -6611,7 +6672,7 @@ function onlineRenderLobby(st){
   $('onlineStart').style.display=ONLINE.host?'':'none';
   $('onlineReady').style.display=ONLINE.host?'none':'';
   $('onlineReady').textContent=(seats[my]&&seats[my].ready)?'取消准备':'准备';
-  onlineRoomStatus((st.room&&st.room.mode)==='quick'?'快速对决 · 人齐自动开局，空位 AI 补齐':(ONLINE.host?'你是房主 · 点「开始对局」，空位自动 AI 补齐':'等待房主开始对局…'));
+  onlineRoomStatus((st.room&&st.room.mode)==='quick'?'真人已齐 · 自动开局，空位 AI 补齐':(ONLINE.host?'你是房主 · 点「开始对局」，空位自动 AI 补齐':'等待房主开始对局…'));
   if(phase!=='menu'||players.length){phase='menu';players=[];discard=[];gameOver=false;busy=false;try{render();}catch(e){}clearTableStage();}
   fitMenu();
 }
@@ -8927,6 +8988,7 @@ $('menuLog').onclick=openChangelog;
 if($('modeStack'))$('modeStack').onclick=()=>{$('modeOverlay').classList.remove('show');renderCharSelect('stack');$('charOverlay').classList.add('show');};
 if($('onlineQuick'))$('onlineQuick').onclick=onlineQuickMatch;
 if($('onlineNetTest'))$('onlineNetTest').onclick=openNetPanel;
+if($('omCancel'))$('omCancel').onclick=onlineCancelMatch;
 if($('eventsGiftBtn'))$('eventsGiftBtn').onclick=()=>{closeEvents();if(TOY.on)openToyGifts();else toast('🎁 三连福利在 B 站 Toy 环境可参与');};
 if($('eventsLogBtn'))$('eventsLogBtn').onclick=()=>{closeEvents();openChangelog();};
 if($('eventsClose'))$('eventsClose').onclick=closeEvents;
@@ -9229,7 +9291,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2713';
+window.__BUILD__='2026-12-26.2714';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

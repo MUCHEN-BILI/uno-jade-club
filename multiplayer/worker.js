@@ -19,8 +19,9 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.4.0';
-const QUICK_WAIT_MS = 5000;    // 快速匹配：单人等待多久后直接开（AI 补齐）
+const VERSION = '0.5.0';
+const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
+const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
 const QUICK_JOIN_MS = 15000;   // 快速匹配：凑齐后等全部玩家进房的最长时间
 const ROOM_TTL_MS = 5 * 60 * 1000;   // 空房回收：无在线真人多久后清理   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
 
@@ -607,23 +608,38 @@ export class Matchmaker extends DurableObject {
     if (this._pumping) return;
     this._pumping = true;
     try {
+      const now = Date.now();
       const waiting = [];
       for (const ws of this.ctx.getWebSockets()) {
         const a = ws.deserializeAttachment() || {};
-        if (a.pid && !a.room) waiting.push({ ws, a });
+        if (a.pid && !a.room) {
+          if (now - (a.since || now) >= MATCH_LIMIT_MS) {
+            try { ws.send(JSON.stringify({ t: 'match_timeout', limit: MATCH_LIMIT_MS })); } catch (e) {}
+            try { ws.serializeAttachment({ pid: null }); } catch (e) {}
+            try { ws.close(4003, 'match_timeout'); } catch (e) {}
+            continue;
+          }
+          waiting.push({ ws, a });
+        }
       }
       if (!waiting.length) return;
       waiting.sort((x, y) => x.a.since - y.a.since);   // 等得最久的优先
       let group = null;
-      if (waiting.length >= 2) {
+      if (waiting.length >= MATCH_MIN_HUMANS) {
         const anchor = waiting[0];
-        // 优先凑 RP 最接近的 2~4 人；实在没人就跨段位
+        // 优先凑 RP 最接近的 2~4 位真人；不跨段位硬凑单人 AI 局
         const rest = waiting.slice(1).sort((x, y) => Math.abs(x.a.rp - anchor.a.rp) - Math.abs(y.a.rp - anchor.a.rp));
         group = [anchor, ...rest.slice(0, 3)];
-      } else if (Date.now() - waiting[0].a.since >= QUICK_WAIT_MS) {
-        group = [waiting[0]];   // 等不到真人：跨段位 AI 补齐，单人直接开
       }
-      if (!group) { await this.ctx.storage.setAlarm(Date.now() + 1000); return; }
+      if (!group) {
+        // 广播当前排队人数；alarm 只设到最早超时点，避免每秒唤醒
+        for (const w of waiting) {
+          try { w.ws.send(JSON.stringify({ t: 'match_status', waiting: waiting.length, need: MATCH_MIN_HUMANS, elapsed: now - w.a.since, limit: MATCH_LIMIT_MS })); } catch (e) {}
+        }
+        const soonest = Math.min(...waiting.map(w => w.a.since + MATCH_LIMIT_MS));
+        await this.ctx.storage.setAlarm(Math.max(now + 1000, soonest));
+        return;
+      }
       await this.form(group);
       if (waiting.length > group.length) await this.ctx.storage.setAlarm(Date.now() + 300);   // 剩下的人下一轮再配
     } finally {

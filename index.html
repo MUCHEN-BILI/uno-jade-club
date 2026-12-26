@@ -3125,7 +3125,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
       <div class="setting-row"><div><div class="setting-label">♪ 背景音乐</div><div class="setting-desc">对局时的欢快循环 BGM</div></div><div class="toggle" id="setBgmToggle"></div></div>
       <div class="setting-row"><div><div class="setting-label">🔊 游戏音效</div><div class="setting-desc">出牌、抽牌、胜负提示音</div></div><div class="toggle" id="setSfxToggle"></div></div>
       <div class="setting-row"><div><div class="setting-label">🎧 真实音效</div><div class="setting-desc" id="setRealSfxDesc">Card Table 真实牌声（出牌/摸牌/洗牌更自然）；关闭则用经典合成音</div></div><div class="toggle" id="setRealSfxToggle"></div></div>
-      <div class="setting-row"><div><div class="setting-label">⚡ 画质</div><div class="setting-desc">低=极简最流畅 / 中=性能均衡 / 高=原画全特效；手机推荐低，电脑推荐高</div></div><div class="quality-seg" id="setQualitySeg"><button class="qseg" data-q="0">低</button><button class="qseg" data-q="1">中</button><button class="qseg" data-q="2">高</button></div></div>
+      <div class="setting-row"><div><div class="setting-label">⚡ 画质</div><div class="setting-desc">低=极简最流畅 / 中=性能均衡 / 高=原画全特效；触屏设备统一自动采用轻载外观（阴影变薄、不放粒子、去光斑）保流畅，桌面端不变</div></div><div class="quality-seg" id="setQualitySeg"><button class="qseg" data-q="0">低</button><button class="qseg" data-q="1">中</button><button class="qseg" data-q="2">高</button></div></div>
       <!--__Q__settings-row__END-->
       <div class="setting-row"><div><div class="setting-label">🎴 牌面皮肤</div><div class="setting-desc">当前使用：<span id="setSkinName">经典原版</span></div></div><button class="setting-btn" id="setGoShop">前往商城</button></div>
       <div class="setting-row"><div><div class="setting-label">🎯 对手难度</div><div class="setting-desc" id="setDiffDesc">轻松 · 对手少用功能牌、出牌更慢，适合休闲取胜</div></div><button class="setting-btn" id="setDiffBtn">切换</button></div>
@@ -7251,11 +7251,13 @@ function perfTestFinish(){
   }catch(e){}
   L.push('──────────────────────────────');
   L.push('评级：'+grade);
-  L.push('—— 对照实验正在运行：B 中画质 10s → C 高画质无粒子 10s → D 低画质 10s；约 40 秒后本报告自动补齐，等到出现「D 低画质对局」那一行再复制 ——');
+  if(window.__perfPhases){
+    L.push('—— 对照实验正在运行：B 中画质 10s → C 高画质无粒子 10s → D 低画质 10s；约 40 秒后本报告自动补齐，等到出现「D 低画质对局」那一行再复制 ——');
+  }
   window.__perfReportTxt=L.join('\n');
   $('perfReportText').textContent=window.__perfReportTxt;
   $('perfReport').classList.add('show');
-  try{ perfCtlRun(L); }catch(e){}
+  if(window.__perfPhases){ try{ perfCtlRun(L); }catch(e){} }
 }
 /*__P7B__contrast__START__*/
 function perfCtlCollect(ms,done){
@@ -7344,9 +7346,13 @@ if($('setRealSfxToggle'))$('setRealSfxToggle').onclick=()=>{
 /*__SFX__toggle-handler__END*/
 function applyPerf(){
   const q=SAVE.quality|0;                 // 0低极简 / 1中性能 / 2高原画
-  SAVE.perfMode=(q<=1);                   // 低、中档关闭粒子（供各粒子函数读取）
+  /* P8 触屏轻载（真机对照 A~E 实测）：Android 机上只有「低画质(lite)」外观能跑干净
+     （Q2 高画质 46.8fps/46 冻帧、Q1 中画质 31fps、Q2 仅关粒子 40.5fps/19 冻帧 vs Q0 低画质 59~67fps/1 冻帧）。
+     成因在高画质专属的重外观：多层大阴影/大内发光、全屏光斑层、环境循环动画。
+     所以触屏设备不论选哪档都套用轻载外观（原画卡面立绘/渐变/字体/皮肤不变，只是阴影变薄、不放粒子、去掉光斑层）；桌面端保持原样。 */
+  SAVE.perfMode=IS_TOUCH||(q<=1);         // 触屏恒关粒子；低、中档也关
   document.body.classList.toggle('perf',q<=1);
-  document.body.classList.toggle('lite',q===0);
+  document.body.classList.toggle('lite',(q===0)||IS_TOUCH);
 }
 /*__Q__applyperf__END*/
 /* 难度：0 轻松 / 1 普通 / 2 困难。轻松档显著提升玩家胜率 */
@@ -8568,7 +8574,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2610';
+window.__BUILD__='2026-12-26.2620';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

@@ -33,6 +33,7 @@ function makeCtx() {
       async setAlarm(t) { alarmAt = t; },
     },
     blockConcurrencyWhile(fn) { ctx._p = Promise.resolve(fn()); return ctx._p; },
+    waitUntil(p) { Promise.resolve(p).catch(() => {}); },
     acceptWebSocket(ws) { sockets.push(ws); },
     getWebSockets() { return sockets.filter((s) => !s.closed); },
     _store: store, _alarm: () => alarmAt,
@@ -106,16 +107,18 @@ if (playable) {
   check('9 无牌可出时摸牌成功（手牌 +1）', after.game.hand.length === 8, JSON.stringify({ hand: after.game.hand.length, cur: after.game.current, drawn: after.game.drawnCardId }));
 }
 
-// ---------- AI 自动行动（alarm） ----------
+// ---------- AI 自动行动（alarm 兜底路径） ----------
 const beforeCounts = room.state.game.hands.map((h) => h.length);
 const beforeTop = room.state.game.discard.length;
-for (let k = 0; k < 6; k++) {
+room._botRun = true;   // 关掉节奏线程，单独验证 alarm 兜底能推进
+for (let k = 0; k < 12; k++) {
   if (room.state.phase !== 'playing') break;
   const cur = room.state.seats[room.state.game.current];
   if (cur && !cur.bot && cur.online) break;   // 轮到真人，停
   room.state.timerAt = 0;
   await room.alarm();
 }
+room._botRun = false;
 check('10 AI 回合自动出牌/摸牌并推进到下一个真人', room.state.phase !== 'playing' || !room.state.seats[room.state.game.current].bot, JSON.stringify({ phase: room.state.phase, cur: room.state.game && room.state.game.current, bot: room.state.game && room.state.seats[room.state.game.current] && room.state.seats[room.state.game.current].bot, discard: room.state.game && room.state.game.discard.length }));
 
 // ---------- 断线重连 / 托管 ----------
@@ -147,6 +150,49 @@ room.state.game = {
 };
 const e3 = room.actPlay(0, 'd1', undefined);
 check('14 +2：下家摸 2 张并被跳过，轮到下下家', e3 === null && room.state.game.hands[1].length === 3 && room.state.game.current === 2 && room.state.game.hands[2].length === 1, JSON.stringify({ e3, h1: room.state.game.hands[1].length, cur: room.state.game.current }));
+
+// ---------- AI 节奏（照经典人机场思考模式） ----------
+const ctx2 = makeCtx();
+const room2 = new mod.UnoRoom(ctx2, {});
+await ctx2._p;
+room2.state = room2.newState('PACE');
+const mkSeat = (pid, seat, name, bot) => ({ pid, seat, name, avatar: '', skin: 'classic', frame: '', title: '', ready: true, online: true, bot });
+room2.state.seats = [mkSeat('pX', 0, '真人', false), mkSeat('bot_1', 1, '机器人·阿呆', true), mkSeat('bot_2', 2, '机器人·小智', true), mkSeat('bot_3', 3, '机器人·铁蛋', true)];
+room2.state.phase = 'playing';
+const mkGame = (over) => Object.assign({ deck: [], hands: [[], [], [], []], discard: [{ id: 't0', color: 'red', type: 'num', value: 5 }], color: 'red', current: 1, dir: 1, drawnCardId: null, winner: null, seq: 0, last: null }, over);
+const ws2 = new FakeWS(); ctx2.acceptWebSocket(ws2); ws2.serializeAttachment({ pid: 'pX' });
+const log = []; const rawSend = ws2.send.bind(ws2); ws2.send = (s) => { rawSend(s); const m = JSON.parse(s); if (m.t === 'state' && m.game && m.game.last) log.push({ at: Date.now(), last: m.game.last }); };
+
+room2.state.game = mkGame({ hands: [[], [{ id: 'b1', color: 'red', type: 'num', value: 7 }, { id: 'b2', color: 'blue', type: 'num', value: 2 }], [], []] });
+const a1 = room2.botStep(1);
+check('15 AI 有牌可出：出一张，last 带牌面/颜色/序号', a1 === 'played' && room2.state.game.current === 2 && room2.state.game.last.act === 'play' && room2.state.game.last.by === 1 && room2.state.game.last.card.id === 'b1' && room2.state.game.last.seq === 1, JSON.stringify(room2.state.game.last));
+
+room2.state.game = mkGame({ deck: [{ id: 'w1', color: 'red', type: 'num', value: 9 }], hands: [[], [{ id: 'b1', color: 'blue', type: 'num', value: 7 }, { id: 'b2', color: 'green', type: 'num', value: 3 }], [], []] });
+const a2 = room2.botStep(1);
+check('16 AI 无牌可出：只摸一张、留在本回合等 950ms，last.act=draw', a2 === 'drew' && room2.state.game.hands[1].length === 3 && room2.state.game.last.act === 'draw' && room2.state.game.last.n === 1 && room2.state.game.current === 1 && room2.state.game.drawnCardId === 'w1', JSON.stringify({ a2, last: room2.state.game.last, cur: room2.state.game.current, drawn: room2.state.game.drawnCardId }));
+const a3 = room2.botStep(1);
+check('17 停够时间后把摸到的那张打出去', a3 === 'played' && room2.state.game.current === 2 && room2.state.game.last.act === 'play' && room2.state.game.last.card.id === 'w1' && room2.state.game.drawnCardId === null, JSON.stringify({ a3, last: room2.state.game.last }));
+
+// 18 出牌节奏：思考 0.62~1.04s + 出牌后停顿 750ms；下一位是真人就停
+room2.state.seats[2].bot = false; room2.state.seats[3].bot = false;
+room2.state.game = mkGame({ hands: [[], [{ id: 'b1', color: 'red', type: 'num', value: 7 }, { id: 'b9', color: 'green', type: 'num', value: 3 }], [], []] });
+log.length = 0;
+let t0 = Date.now();
+await room2.runBotsPaced();
+const dtPlay = Date.now() - t0;
+const nPlay = log.filter((x) => x.last.act === 'play').length;
+check('18 出牌节奏 = 思考(0.62~1.04s)+停顿 750ms，且只广播一次', dtPlay >= 1300 && dtPlay <= 2400 && nPlay === 1 && room2.state.game.current === 2, JSON.stringify({ ms: dtPlay, nPlay, cur: room2.state.game.current }));
+
+// 19 摸牌节奏：思考 → 广播 draw → 停 950ms → 广播 play → 停 750ms
+room2.state.game = mkGame({ deck: [{ id: 'w1', color: 'red', type: 'num', value: 9 }], hands: [[], [{ id: 'b1', color: 'blue', type: 'num', value: 7 }, { id: 'b9', color: 'green', type: 'num', value: 3 }], [], []] });
+log.length = 0;
+t0 = Date.now();
+await room2.runBotsPaced();
+const dtDraw = Date.now() - t0;
+const iDraw = log.findIndex((x) => x.last.act === 'draw');
+const iPlay = log.findIndex((x, i) => i > iDraw && x.last.act === 'play');
+const gap = iDraw >= 0 && iPlay >= 0 ? log[iPlay].at - log[iDraw].at : 0;
+check('19 摸牌节奏：先广播摸牌、950ms 后再广播出牌，总分 ≥ 2.3s', iDraw >= 0 && iPlay === iDraw + 1 && gap >= 900 && dtDraw >= 2300 && room2.state.game.current === 2, JSON.stringify({ iDraw, iPlay, gap, total: dtDraw, cur: room2.state.game.current }));
 
 console.log(`==== ${results.filter(Boolean).length}/${results.length} passed ====`);
 if (results.some((x) => !x)) process.exit(1);

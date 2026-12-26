@@ -5047,7 +5047,18 @@ $('netClose').onclick = closeNetPanel;
 $('netTest').onclick = mpTestConnection;
 
 /* ============ 联机对战（经典场 · 2~4 人 + AI 补齐） ============ */
-const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false};
+const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0};
+const ONLINE_CN={red:'红',yellow:'黄',blue:'蓝',green:'绿'};
+function onlineCardName(c,color){
+  if(!c)return '';
+  const t=c.type;let s;
+  if(t==='num')s=String(c.value);
+  else if(t==='skip')s='跳过';else if(t==='reverse')s='反转';
+  else if(t==='draw2')s='+2';else if(t==='wild')s='万能牌';else if(t==='wd4')s='+4';
+  else s=t;
+  if(c.color==='wild'){const ch=ONLINE_CN[color]||'';return s+(ch?(' → '+ch+'色'):'');}
+  return (ONLINE_CN[c.color]||'')+s;
+}
 const URL_ROOM=(()=>{try{return (new URLSearchParams(location.search).get('room')||'').trim().toUpperCase().slice(0,6);}catch(e){return '';}})();
 let pendingRoom=URL_ROOM;
 function onlinePid(){let p='';try{p=sessionStorage.getItem('uno_mp_pid')||'';}catch(e){}if(!p){p='p'+Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('uno_mp_pid',p);}catch(e){}}return p;}
@@ -5123,7 +5134,7 @@ function onlineSend(obj){
 function onlineLeave(){
   onlineStopPing();
   const wasOn=ONLINE.on;
-  ONLINE.on=false;ONLINE.inGame=false;ONLINE.code='';ONLINE.lastPhase='';
+  ONLINE.on=false;ONLINE.inGame=false;ONLINE.code='';ONLINE.lastPhase='';ONLINE.lastSeq=0;
   try{if(ONLINE.ws){if(ONLINE.ws.readyState===1&&wasOn)ONLINE.ws.send(JSON.stringify({t:'leave'}));ONLINE.ws.onclose=null;ONLINE.ws.close();}}catch(e){}
   ONLINE.ws=null;ONLINE.state=null;
   $('onlineOverlay').classList.remove('show');$('endOverlay').classList.remove('show');
@@ -5171,7 +5182,7 @@ function onlineRenderGame(st){
   const g=st.game;if(!g)return;
   ONLINE.inGame=true;ONLINE.on=true;ONLINE.snap=null;
   const my=st.you;
-  if(st.room.phase==='playing'&&ONLINE.lastPhase!=='playing'){ONLINE.rewarded=false;ONLINE.lastTopId=null;}
+  if(st.room.phase==='playing'&&ONLINE.lastPhase!=='playing'){ONLINE.rewarded=false;ONLINE.lastTopId=null;ONLINE.lastSeq=0;}
   ONLINE.lastPhase=st.room.phase;
   ['onlineOverlay','menuOverlay','modeOverlay','charOverlay','matchOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
   if(st.room.phase==='playing'){$('endOverlay').classList.remove('show');try{BGM.start();}catch(e){}}
@@ -5196,6 +5207,25 @@ function onlineRenderGame(st){
     ONLINE.lastTopId=g.top.id;
     try{SND.play(g.top);}catch(e){}
     try{const r=$('discardSlot').getBoundingClientRect();sparkBurst(r.left+r.width/2,r.top+r.height/2,g.top.color==='wild'?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--'+g.top.color),10);}catch(e){}
+  }
+  // 对手动作提示：谁出了什么牌 / 谁摸了几张（配合服务端分步广播，看得清每一手）
+  const lm=g.last;
+  if(lm&&lm.seq&&lm.seq!==ONLINE.lastSeq){
+    ONLINE.lastSeq=lm.seq;
+    const li=((lm.by-my)%4+4)%4;
+    if(li!==0&&!gameOver){
+      const who=(players[li]&&players[li].name)||'对手';
+      if(lm.act==='play'&&lm.card){
+        let txt=who+' 出了 '+onlineCardName(lm.card,lm.color);
+        if(lm.n>0)txt+='，下家摸 '+lm.n+' 张';
+        toast(txt,1600);
+      }else if(lm.act==='draw'){
+        toast(who+(lm.n>1?(' 摸了 '+lm.n+' 张'):' 摸了一张'),1300);
+        try{if(lm.n>1)SND.drawMany(lm.n);else SND.draw();}catch(e){}
+      }else if(lm.act==='pass'){
+        toast(who+' 过了',1100);
+      }
+    }
   }
   if(gameOver){
     const won=(g.winner===my);
@@ -7003,7 +7033,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2410';
+window.__BUILD__='2026-12-26.2420';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

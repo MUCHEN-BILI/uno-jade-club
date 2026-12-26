@@ -13,7 +13,12 @@ const COLORS = ['red', 'yellow', 'blue', 'green'];
 const BOT_NAMES = ['机器人·阿呆', '机器人·小智', '机器人·铁蛋'];
 const MAX_SEATS = 4;
 const TURN_MS = 45000;   // 人类回合超时
-const BOT_MS = 750;      // AI 每步间隔（节奏感，别太快）
+// AI 节奏：照搬经典人机场的“思考模式”（index.html beginTurn / aiTurn / doPlay）
+const BOT_THINK_MIN = 620;   // 思考下限（经典：520 + rand*320）
+const BOT_THINK_RAND = 420;  // 思考随机量
+const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
+const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
+const BOT_ALARM_MS = 4000;   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
 
 export default {
   async fetch(request, env) {
@@ -25,7 +30,7 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'uno-mp', ver: '0.2.1', time: Date.now() }, cors);
+      return json({ ok: true, service: 'uno-mp', ver: '0.2.2', time: Date.now() }, cors);
     }
     const m = /^\/room\/([A-Za-z0-9_-]{3,12})\/ws$/.exec(url.pathname);
     if (m) {
@@ -117,7 +122,7 @@ export class UnoRoom extends DurableObject {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ pid: null });
-    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.2.1', room: this.publicRoom() });
+    this.send(server, { t: 'welcome', service: 'uno-mp', ver: '0.2.2', room: this.publicRoom() });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -177,7 +182,7 @@ export class UnoRoom extends DurableObject {
       else err = this.actPass(idx);
       if (err) { this.send(ws, { t: 'error', msg: err }); return; }
       this.kick();                          // 先把真人这一步立刻广播出去
-      this.ctx.waitUntil(this.runBotsPaced());  // AI 回合按 750ms 节奏一步步走、每步广播
+      this.ctx.waitUntil(this.runBotsPaced());  // AI 回合按经典思考节奏一步步走、每步广播
     }
   }
 
@@ -232,7 +237,7 @@ export class UnoRoom extends DurableObject {
     let top;
     do { top = deck.pop(); } while (top.type !== 'num');
     const hostIdx = Math.max(0, st.seats.findIndex((s) => s && s.pid === st.hostPid));
-    st.game = { deck, hands, discard: [top], color: top.color, current: hostIdx, dir: 1, drawnCardId: null, winner: null, startedAt: Date.now() };
+    st.game = { deck, hands, discard: [top], color: top.color, current: hostIdx, dir: 1, drawnCardId: null, winner: null, startedAt: Date.now(), seq: 0, last: null };
     st.phase = 'playing';
     st.timerAt = 0; st.timerKind = null;
   }
@@ -255,8 +260,10 @@ export class UnoRoom extends DurableObject {
     g.discard.push(card);
     g.color = chosen || card.color;
     g.drawnCardId = null;
+    let extra = 0;
     if (hand.length === 0) {
       g.winner = seatIdx; st.phase = 'over'; st.timerAt = 0; st.timerKind = null;
+      g.last = { seq: ++g.seq, by: seatIdx, act: 'play', card, color: g.color, n: 0 };
       return null;
     }
     let next = this.nextIdx(seatIdx, g.dir);
@@ -264,11 +271,13 @@ export class UnoRoom extends DurableObject {
     else if (card.type === 'skip') { next = this.nextIdx(next, g.dir); }
     else if (card.type === 'draw2' || card.type === 'wd4') {
       const n = card.type === 'draw2' ? 2 : 4;
+      extra = n;
       const victim = g.hands[next];
       for (let k = 0; k < n; k++) { const c = this.drawOne(g); if (c) victim.push(c); }
       next = this.nextIdx(next, g.dir);
     }
     g.current = next;
+    g.last = { seq: ++g.seq, by: seatIdx, act: 'play', card, color: g.color, n: extra };
     return null;
   }
 
@@ -280,6 +289,7 @@ export class UnoRoom extends DurableObject {
     const card = this.drawOne(g);
     if (!card) { g.current = this.nextIdx(seatIdx, g.dir); return null; }
     g.hands[seatIdx].push(card);
+    g.last = { seq: ++g.seq, by: seatIdx, act: 'draw', n: 1 };
     const top = this.topCard();
     if (this.canPlay(card, top, g.color)) {
       g.drawnCardId = card.id;   // 摸到能出的牌：可以出，也可以点「过」
@@ -296,30 +306,37 @@ export class UnoRoom extends DurableObject {
     if (!g.drawnCardId) return '还没摸牌，不能过';
     g.drawnCardId = null;
     g.current = this.nextIdx(seatIdx, g.dir);
+    g.last = { seq: ++g.seq, by: seatIdx, act: 'pass', n: 0 };
     return null;
   }
 
-  botMove(seatIdx) {
+  // AI 一步：能出就出一张（'played'）；不能出就只摸一张（'drew'，摸到能出的记 drawnCardId，等 BOT_DRAW_WAIT 后再出）
+  botStep(seatIdx) {
     const st = this.state, g = st.game;
-    if (!g || st.phase !== 'playing' || g.current !== seatIdx) return;
+    if (!g || st.phase !== 'playing' || g.current !== seatIdx) return null;
     const hand = g.hands[seatIdx], top = this.topCard();
     const playable = hand.filter((c) => this.canPlay(c, top, g.color));
     if (playable.length) {
       playable.sort((a, b) => (a.color === 'wild' ? 1 : 0) - (b.color === 'wild' ? 1 : 0));
       const card = playable[0];
       const color = card.color === 'wild' ? this.bestColor(hand) : undefined;
-      if (!this.actPlay(seatIdx, card.id, color)) return;
+      return this.actPlay(seatIdx, card.id, color) ? null : 'played';
+    }
+    if (g.drawnCardId) {           // 上一步摸到能出的牌 → 停够时间后打出去
+      const card = hand.find((c) => c.id === g.drawnCardId);
+      if (card) {
+        const color = card.color === 'wild' ? this.bestColor(hand) : undefined;
+        return this.actPlay(seatIdx, card.id, color) ? null : 'played';
+      }
+      g.drawnCardId = null;
     }
     const c = this.drawOne(g);
-    if (c) {
-      hand.push(c);
-      if (this.canPlay(c, top, g.color)) {
-        const color = c.color === 'wild' ? this.bestColor(hand) : undefined;
-        if (!this.actPlay(seatIdx, c.id, color)) return;
-      }
-    }
+    if (!c) { g.current = this.nextIdx(seatIdx, g.dir); return 'pass'; }
+    hand.push(c);
+    g.last = { seq: ++g.seq, by: seatIdx, act: 'draw', n: 1 };
+    if (this.canPlay(c, top, g.color)) { g.drawnCardId = c.id; return 'drew'; }
     g.current = this.nextIdx(seatIdx, g.dir);
-    g.drawnCardId = null;
+    return 'drew';
   }
 
   autoMove(seatIdx) {
@@ -352,13 +369,15 @@ export class UnoRoom extends DurableObject {
     this.ctx.waitUntil(this.schedule());
   }
 
-  // AI 回合：不走 alarm（快），但每步间隔 BOT_MS 并单独广播（看得清每张牌）
+  // AI 回合：照经典人机场的思考节奏 —— 思考 0.6~1.0s → 出牌/摸牌 → 出牌后停 750ms / 摸牌后停 950ms，
+  // 每一步单独广播，客户端逐张渲染并提示“谁出了什么牌”。
   async runBotsPaced() {
     if (this._botRun) return;              // 已有 AI 节奏在跑
     this._botRun = true;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     try {
       let guard = 0;
-      while (guard++ < 8) {
+      while (guard++ < 24) {
         const st = this.state;
         if (!st || st.phase !== 'playing' || !st.game) break;
         const g = st.game;
@@ -366,14 +385,37 @@ export class UnoRoom extends DurableObject {
         if (!cur) break;
         if (!(cur.bot || !cur.online)) break;      // 轮到真人就停
         const seatIdx = g.current;
-        await new Promise((r) => setTimeout(r, BOT_MS));
-        const st2 = this.state;
-        if (!st2 || st2.phase !== 'playing' || !st2.game) break;
-        if (st2.game.current !== seatIdx) break;   // 等待期间轮次变了（重连/退出等）
-        this.botMove(seatIdx);
-        this.broadcast();                          // 每出一张牌就广播一次，客户端逐张渲染
+        const still = () => {
+          const s2 = this.state;
+          return !!(s2 && s2.phase === 'playing' && s2.game && s2.game.current === seatIdx);
+        };
+        // ① 思考（随机 0.6~1.0s，和经典人机场一样）
+        await sleep(BOT_THINK_MIN + Math.random() * BOT_THINK_RAND);
+        if (!still()) break;                       // 等待期间轮次变了（重连/退出等）
+        // ② 行动：出一张 / 摸一张
+        const act = this.botStep(seatIdx);
+        if (!act) break;
+        this.broadcast();                          // 每出一张牌 / 每摸一张牌都单独广播，客户端逐张渲染
         this.ctx.waitUntil(this.save());
         this.ctx.waitUntil(this.schedule());
+        if (act === 'drew') {
+          // ③ 摸牌后停 950ms 再决定（摸到能出的就打出去，否则下一位）
+          await sleep(BOT_DRAW_WAIT);
+          if (!still()) break;
+          const g2 = this.state.game;
+          if (g2 && g2.drawnCardId) {
+            const act2 = this.botStep(seatIdx);
+            if (act2 === 'played') {
+              this.broadcast();
+              this.ctx.waitUntil(this.save());
+              this.ctx.waitUntil(this.schedule());
+              await sleep(BOT_SETTLE);
+            }
+          }
+        } else if (act === 'played') {
+          // ④ 出牌后停 750ms，下一位才开始想（经典人机场同款停顿）
+          await sleep(BOT_SETTLE);
+        }
       }
     } finally {
       this._botRun = false;
@@ -389,7 +431,7 @@ export class UnoRoom extends DurableObject {
     const g = st.game;
     const cur = st.seats[g.current];
     const isBot = !cur || cur.bot || !cur.online;
-    const at = Date.now() + (isBot ? BOT_MS : TURN_MS);
+    const at = Date.now() + (isBot ? BOT_ALARM_MS : TURN_MS);
     st.timerAt = at; st.timerKind = isBot ? 'bot' : 'timeout';
     await this.ctx.storage.setAlarm(at);
   }
@@ -401,7 +443,7 @@ export class UnoRoom extends DurableObject {
     const g = st.game;
     const cur = st.seats[g.current];
     if (!cur) return;
-    if (cur.bot || !cur.online) this.botMove(g.current);
+    if (cur.bot || !cur.online) this.botStep(g.current);
     else this.autoMove(g.current);
     this.broadcast();
     await this.save();
@@ -434,6 +476,7 @@ export class UnoRoom extends DurableObject {
         deckCount: g.deck.length, discardCount: g.discard.length,
         hand: seatIdx >= 0 ? g.hands[seatIdx] : [],
         drawnCardId: g.drawnCardId, winner: g.winner,
+        last: g.last || null,
       } : null,
     };
   }

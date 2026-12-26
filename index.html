@@ -3307,6 +3307,7 @@ window.__ERRLOG=[];
         '联机: '+(typeof ONLINE!=='undefined'&&ONLINE.on?('on '+(ONLINE.inGame?'inGame':'lobby')):'off'),
         '音效: SFX_ON='+(typeof SFX_ON!=='undefined'?SFX_ON:'?')+' 真实音效='+(typeof REAL_SFX_ON!=='undefined'?REAL_SFX_ON:'?')+' 已解码='+(typeof RealSfx!=='undefined'?Object.keys(RealSfx.buffers).length:'?')+' 失败='+(typeof RealSfx!=='undefined'?Object.keys(RealSfx.failed||{}).length:'?')+' audioCtx='+(typeof audioCtx!=='undefined'&&audioCtx?audioCtx.state:'none'),
         '存档: UO='+sv.beans+' 胜/负='+sv.wins+'/'+sv.losses+' 皮肤='+(((sv.owned&&sv.owned.skins)||[]).length),
+        '旋转日志('+((window.__rotLog||[]).length)+'):'+((window.__rotLog&&window.__rotLog.length)?('\n '+window.__rotLog.join('\n ')):' 无'),
         '最近错误('+errs.length+'):'+(errs.length?'\n  '+errs.join('\n  '):' 无')
       ];
       return lines.join('\n');
@@ -7666,20 +7667,23 @@ async function toyBoot(){
 }
 function applyToyContainer(st){
   if(!st)return;
+  const _sa0=st.safeArea||{};
+  const _saStr='o='+(st.orientation||'-')+' sa='+JSON.stringify(_sa0)+(st.viewport?(' vp='+JSON.stringify(st.viewport)):'');
   // 旋转过渡期间可能收到旧方向的容器状态：方向与当前视口不一致就先忽略，等下一次回调
-  try{ const land=window.innerWidth>window.innerHeight; if(st.orientation&&((st.orientation==='landscape')!==land))return; }catch(e){}
+  try{ const land=window.innerWidth>window.innerHeight; if(st.orientation&&((st.orientation==='landscape')!==land)){ _rotLog('toy-skip','why=orient '+_saStr); return; } }catch(e){}
   const sa=st.safeArea||{};
   /* P9 安全区数值也要和当前方向对得上：横屏时上下安全区不该很大（那是竖屏的状态栏/手势条残留值），
      竖屏时左右不该很大；对不上就整条忽略，等下一次容器回调（否则 #wrap 被塞进竖屏 padding → 横屏画面整体缩小） */
   try{
     const land=window.innerWidth>window.innerHeight;
     const t0=sa.top||0,b0=sa.bottom||0,l0=sa.left||0,r0=sa.right||0;
-    if(land){ if((t0+b0)>Math.max(16,window.innerHeight*0.08)&&(l0+r0)<Math.max(8,window.innerWidth*0.03))return; }
-    else{ if((l0+r0)>Math.max(16,window.innerWidth*0.08)&&(t0+b0)<Math.max(8,window.innerHeight*0.03))return; }
+    if(land){ if((t0+b0)>Math.max(16,window.innerHeight*0.08)&&(l0+r0)<Math.max(8,window.innerWidth*0.03)){ _rotLog('toy-skip','why=sa-portrait-in-landscape '+_saStr); return; } }
+    else{ if((l0+r0)>Math.max(16,window.innerWidth*0.08)&&(t0+b0)<Math.max(8,window.innerHeight*0.03)){ _rotLog('toy-skip','why=sa-landscape-in-portrait '+_saStr); return; } }
   }catch(e){}
   const w=$('wrap');
   w.style.paddingTop=(sa.top||0)+'px';w.style.paddingBottom=(sa.bottom||0)+'px';
   w.style.paddingLeft=(sa.left||0)+'px';w.style.paddingRight=(sa.right||0)+'px';
+  _rotLog('toy-apply',_saStr);
   fit();setTimeout(fit,260);
   try{if(typeof refitBurst==='function')refitBurst();}catch(e){}
 }
@@ -8541,6 +8545,23 @@ function renderStackUI(){
 /*__B3__stack-module__END*/
 
 /* ============ 适配 ============ */
+/* P10 旋转现场日志：每次 fit / 容器安全区 / resize / RO / vv 的输入与结果都记下来，随「复制诊断」一起导出 */
+window.__rotLog=[];
+function _rotLog(tag,extra){
+  try{
+    const w=$('wrap'),s=$('stage'),cs=w?getComputedStyle(w):null;
+    const r=(s&&s.getBoundingClientRect)?s.getBoundingClientRect():null;
+    const vv=window.visualViewport;
+    let str=tag+' | win '+window.innerWidth+'x'+window.innerHeight
+      +(w?(' | wrap '+w.clientWidth+'x'+w.clientHeight+' pad '+Math.round(parseFloat(cs.paddingTop)||0)+'/'+Math.round(parseFloat(cs.paddingBottom)||0)+'/'+Math.round(parseFloat(cs.paddingLeft)||0)+'/'+Math.round(parseFloat(cs.paddingRight)||0)):'')
+      +(vv?(' | vv '+Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+(vv.scale||1).toFixed(2)):'')
+      +(s?(' | tf '+(s.style.transform||'-')+' stageW '+(typeof stageW!=='undefined'?stageW:'?')+' rect '+(r?Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height):'-')):'')
+      +(extra?(' | '+extra):'');
+    if(window.__rotLog[window.__rotLog.length-1]===str)return;
+    window.__rotLog.push(str);
+    if(window.__rotLog.length>48)window.__rotLog.shift();
+  }catch(e){}
+}
 function fit(){
   const s=$('stage'),w=$('wrap'),cs=getComputedStyle(w);
   let padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0,padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
@@ -8575,6 +8596,7 @@ function fit(){
   s.style.transform=`scale(${scale})`;
   try{_refreshStageRect();}catch(e){}
   fitMenu();
+  try{_rotLog('fit');}catch(e){}
 }
 /*__P3B__fit-refresh__END*/
 /* 主菜单内容自适应：不管有没有 toy/touch 类、系统字体多大，菜单都按比例缩放进 1280×720 舞台，绝不溢出金框 */
@@ -8607,13 +8629,13 @@ function _clearWrapPadOnFlip(){
   }catch(e){}
 }
 _clearWrapPadOnFlip();
-window.addEventListener('resize',()=>{_clearWrapPadOnFlip();fit();refitBurst();});
-window.addEventListener('orientationchange',()=>{_clearWrapPadOnFlip();fit();refitBurst();});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fit();refitBurst();});
-try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
+window.addEventListener('resize',()=>{_rotLog('resize');_clearWrapPadOnFlip();fit();refitBurst();});
+window.addEventListener('orientationchange',()=>{_rotLog('orient-change');_clearWrapPadOnFlip();fit();refitBurst();});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_rotLog('vv-resize');fit();refitBurst();});
+try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
+document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2640';
+window.__BUILD__='2026-12-26.2650';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

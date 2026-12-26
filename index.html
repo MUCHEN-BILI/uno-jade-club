@@ -2059,6 +2059,7 @@ body.touch .tut-pick,
 body.touch .tut-ring,
 body.touch .title-chip,
 body.touch #menuOverlay::before,
+body.touch #wrap::after,
 body.touch .li-ico,body.touch .li-name{animation-play-state:paused!important}
 /* 一次性动画不受影响（流星皮肤落地冲击等） */
 body.touch .discard-slot .card.skin-meteor.impact{animation-play-state:running!important}
@@ -6889,6 +6890,73 @@ if($('setCopyDiag'))$('setCopyDiag').onclick=()=>{try{window.__copyDiag();}catch
 /*__P5__perf-test__START__*/
 const PERF_TEST_MS=30000;
 let PT=null;
+/* ── P7 诊断：功能耗时统计（含嵌套）+ 浏览器长帧（LoAF，Chrome 123+） ── */
+const PFN_FNS=['render','applyEquipped','applySkin','applyPerf','sparkBurst','flyOut','flyIn','doPlay','aiTurn','beginTurn','autoPlayTurn','onCardClick','autoPlayTurn','startTurnTimer','stopTurnTimer','say','hint','legendPlayFx','mythicFx','clockTo12','clockStartSweep','clockStopSweep','applyEquipped','renderSkillHUD','renderStackUI','startGame'];
+function _pf(name,t0){try{if(window.PT&&PT.phase==='run'&&PT.prof){const d=performance.now()-t0;const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});r.n++;r.tot+=d;if(d>r.max)r.max=d;}else if(PT&&PT.phase==='run'&&PT.prof){const d=performance.now()-t0;const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});r.n++;r.tot+=d;if(d>r.max)r.max=d;}}catch(e){}}
+function perfWrapOne(name,orig,holder){
+  try{
+    if(typeof orig!=='function'||orig.__pw)return null;
+    const w=function(){
+      const a=performance.now();
+      try{if(PT)PT.lastAct=name;}catch(e){}
+      try{return orig.apply(this,arguments);}
+      finally{_pf(name,a);}
+    };
+    w.__pw=true;w.__orig=orig;holder(name,orig,w);
+    return orig;
+  }catch(e){return null;}
+}
+function perfWrapStart(){
+  if(!PT)return;
+  PT.orig=PT.orig||{};PT.origFns=PT.origFns||{};
+  PFN_FNS.forEach(function(name){
+    try{
+      const f=window[name];
+      if(typeof f!=='function'||f.__pw)return;
+      perfWrapOne(name+'()',f,function(k,o,w){PT.origFns[name]=o;try{window[name]=w;}catch(e){}});
+    }catch(e){}
+  });
+  try{ if(window.SND&&typeof SND.play==='function'&&!SND.play.__pw){ perfWrapOne('SND.play',SND.play,function(k,o,w){PT.origFns['SND.play']=o;SND.play=w;}); } }catch(e){}
+  try{ if(window.SND&&typeof SND.draw==='function'&&!SND.draw.__pw){ perfWrapOne('SND.draw',SND.draw,function(k,o,w){PT.origFns['SND.draw']=o;SND.draw=w;}); } }catch(e){}
+}
+function perfWrapEnd(){
+  if(!PT||!PT.origFns)return;
+  Object.keys(PT.origFns).forEach(function(k){
+    try{
+      if(k==='SND.play'||k==='SND.draw'){SND[k.slice(4)]=PT.origFns[k];}
+      else{window[k]=PT.origFns[k];}
+    }catch(e){}
+  });
+  PT.origFns=null;
+}
+function perfLoafStart(){
+  try{
+    if(!('PerformanceObserver' in window))return;
+    const sup=(PerformanceObserver.supportedEntryTypes||[]);
+    if(sup.indexOf('long-animation-frame')<0)return;
+    PT.loafSupported=true;
+    PT.loafObs=new PerformanceObserver(function(list){
+      for(const e of list.getEntries()){
+        if(!PT||PT.phase!=='run'||e.startTime<PT.t0)continue;
+        let sc=0,sl=0;const scripts=[];
+        try{
+          for(const s of (e.scripts||[])){
+            sc+=(s.duration||0);sl+=(s.forcedStyleAndLayoutDuration||0);
+            scripts.push(((s.sourceFunctionName||s.name||'?')+'').slice(0,32)+':'+Math.round(s.duration||0));
+          }
+        }catch(_){}
+        const rs=e.renderStart||(e.startTime+(e.duration||0)),ss=e.styleAndLayoutStart||rs;
+        PT.loaf.push({t:+((e.startTime-PT.t0)/1000).toFixed(1),dur:Math.round(e.duration||0),block:Math.round(e.blockingDuration||0),
+          script:Math.round(sc),forced:Math.round(sl),
+          layout:Math.round(Math.max(0,ss-rs)),
+          after:Math.round(Math.max(0,e.startTime+(e.duration||0)-ss)),
+          before:Math.round(Math.max(0,rs-e.startTime)),
+          scripts:scripts.slice(0,6).join(' ')});
+      }
+    });
+    PT.loafObs.observe({type:'long-animation-frame',buffered:false});
+  }catch(e){}
+}
 function perfCompute(frames,durMs){
   const n=frames.length; if(!n)return null;
   const s=[...frames].sort((a,b)=>a-b);
@@ -6909,10 +6977,11 @@ function perfTestBegin(){
     const pw=$('pwModal'); if(pw) pw.classList.remove('show');
     if(typeof inGameNow==='function'&&inGameNow()&&!gameOver){ try{doExitGame();}catch(e){} }
     if(typeof gamePaused==='boolean') gamePaused=false;
-    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0};
+    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0,prof:{},loaf:[],loafObs:null,slowInfo:[],origFns:null};
     $('perfReport').classList.remove('show');
     $('perfHud').classList.add('show');
     $('perfHud').innerHTML='<span>⏱ 性能自测 · 准备开局…</span>';
+    perfWrapStart(); perfLoafStart();
     gameMode='classic'; myChar=null;
     try{ matchBusy=false; }catch(e){}
     startGame();
@@ -6929,7 +6998,9 @@ function perfTestWatch(){
   if(!PT||!PT.on)return;
   if(PT.phase==='wait'){
     if(phase==='human'&&!busy&&!dealing){
-      PT.phase='run'; PT.frames=[]; PT.t0=performance.now(); PT.last=PT.t0; PT.hudAt=0; PT.hudCnt=0; PT.hudT=PT.t0;
+      PT.phase='run'; PT.frames=[]; PT.prof={}; PT.loaf=[]; PT.slowInfo=[];
+      PT.t0=performance.now(); PT.last=PT.t0; PT.hudAt=0; PT.hudCnt=0; PT.hudT=PT.t0;
+      $('perfHud').innerHTML='<span>⏱</span><b id="perfHudFps">--</b><span>FPS</span><i>|</i><span id="perfHudMs">-- ms</span><i>|</i><span id="perfHudLeft">--s</span>';
       perfTestKick();
       requestAnimationFrame(perfTestFrame);
     }
@@ -6942,13 +7013,24 @@ function perfTestWatch(){
 function perfTestFrame(){
   if(!PT||!PT.on||PT.phase!=='run')return;
   const now=performance.now();
-  PT.frames.push(now-PT.last); PT.last=now; PT.hudCnt++;
+  PT.frames.push(now-PT.last);
+  if(now-PT.last>80&&PT.slowInfo.length<24){
+    try{
+      const running=document.getAnimations?document.getAnimations().filter(a=>a.playState==='running').length:-1;
+      const nms=document.getAnimations&&document.getAnimations().length;
+      let trans=0; try{ trans=document.getAnimations?document.getAnimations().filter(a=>a.playState==='running'&&!(a.animationName)).length:0; }catch(_){}
+      PT.slowInfo.push({t:+((now-PT.t0)/1000).toFixed(1),ms:Math.round(now-PT.last),anim:running,all:nms,trans:trans,dom:document.getElementsByTagName('*').length,mode:phase+'/'+(busy?'b':'-')+'/'+(autoPlay?'A':'-'),act:PT.lastAct||''});
+    }catch(e){}
+  }
+  PT.last=now; PT.hudCnt++;
   if(now-PT.hudAt>=250){
     PT.hudAt=now;
     const dt=now-PT.hudT; const fps=PT.hudCnt*1000/Math.max(1,dt);
     PT.hudCnt=0; PT.hudT=now;
     const left=Math.max(0,(PT.dur-(now-PT.t0))/1000);
-    $('perfHud').innerHTML='<span>⏱</span><b>'+fps.toFixed(0)+'</b><span>FPS</span><i>|</i><span>'+(1000/Math.max(1,fps)).toFixed(1)+' ms</span><i>|</i><span>'+left.toFixed(0)+'s</span>';
+    const ef=$('perfHudFps'),em=$('perfHudMs'),el=$('perfHudLeft');
+    if(ef){ef.textContent=fps.toFixed(0);em.textContent=(1000/Math.max(1,fps)).toFixed(1)+' ms';el.textContent=left.toFixed(0)+'s';}
+    else{$('perfHud').innerHTML='<span>⏱</span><b>'+fps.toFixed(0)+'</b><span>FPS</span><i>|</i><span>'+(1000/Math.max(1,fps)).toFixed(1)+' ms</span><i>|</i><span>'+left.toFixed(0)+'s</span>';}
   }
   if(now-PT.t0>=PT.dur){ perfTestFinish(); return; }
   requestAnimationFrame(perfTestFrame);
@@ -6956,6 +7038,8 @@ function perfTestFrame(){
 function perfTestFinish(){
   if(!PT||!PT.on)return;
   const dur=performance.now()-PT.t0; const st=perfCompute(PT.frames,dur);
+  const prof=PT.prof||{}, loaf=(PT.loaf||[]).slice(), slowInfo=(PT.slowInfo||[]).slice(), loafOk=!!PT.loafSupported;
+  perfWrapEnd(); try{ if(PT.loafObs)PT.loafObs.disconnect(); }catch(e){}
   PT.on=false; if(PT.watch){clearInterval(PT.watch);PT.watch=null;}
   autoPlay=false; updateAutoBadge();
   $('perfHud').classList.remove('show'); $('perfHud').innerHTML='';
@@ -6976,7 +7060,7 @@ function perfTestFinish(){
   L.push('【UNO 翡翠牌馆 · 性能自测报告】');
   L.push('时间：'+ts);
   L.push('版本：'+(window.__BUILD__||'?'));
-  L.push('画质：'+qn+' · 视口：'+window.innerWidth+'×'+window.innerHeight+' @DPR'+(window.devicePixelRatio||1).toFixed(2));
+  L.push('画质：'+qn+' · 视口：'+window.innerWidth+'×'+window.innerHeight+' @DPR'+(window.devicePixelRatio||1).toFixed(2)+' · 触屏降负：'+(document.body.classList.contains('touch')?'开':(IS_TOUCH?'开(未命中)':'关')));
   L.push('设备：核心 '+(navigator.hardwareConcurrency||'?')+dm);
   L.push('UA：'+ua);
   L.push('场景：经典场 4 人桌 · AI 托管自动出牌 · '+st.dur.toFixed(1)+' 秒 / '+st.n+' 帧');
@@ -6988,6 +7072,29 @@ function perfTestFinish(){
   L.push('1% Low：'+st.low1.toFixed(1)+' fps ｜ 最低 1 秒：'+st.minSec.toFixed(1)+' fps');
   L.push('掉帧(>33ms)：'+st.j33+' 帧 ('+(st.j33/st.n*100).toFixed(1)+'%) ｜ 卡顿(>50ms)：'+st.j50+' 帧 ｜ 冻帧(>100ms)：'+st.j100+' 次');
   if(st.slow&&st.slow.length)L.push('最慢 '+st.slow.length+' 帧：'+st.slow.map(x=>'第 '+x.t+'s '+x.ms+'ms').join(' ｜ '));
+  // ── P7 诊断段：只看能指向根因的东西 ──
+  try{
+    const pk=Object.keys(prof).sort((a,b)=>prof[b].tot-prof[a].tot).slice(0,8);
+    if(pk.length){
+      L.push('── 脚本耗时（含嵌套，前 8） ──');
+      pk.forEach(k=>{const r=prof[k];if(r.tot>=3)L.push('  '+k+'：'+Math.round(r.tot)+'ms / '+r.n+' 次 / 单次最慢 '+Math.round(r.max)+'ms');});
+    }
+    if(loaf.length){
+      const sum=k=>loaf.reduce((a,b)=>a+(b[k]||0),0);
+      L.push('── 浏览器长帧 LoAF（'+loaf.length+' 次）累计：脚本 '+sum('before')+'ms ｜ 样式+布局 '+sum('layout')+'ms ｜ 绘制/合成/呈现 '+sum('after')+'ms ｜ 其中脚本内强制样式布局 '+sum('forced')+'ms ──');
+      loaf.slice().sort((a,b)=>b.dur-a.dur).slice(0,5).forEach(f=>{
+        L.push('  第 '+f.t+'s '+f.dur+'ms（script '+f.before+' ｜ style+layout '+f.layout+' ｜ paint/gpu '+f.after+' ｜ forced '+f.forced+'）'+(f.scripts?' ← '+f.scripts:''));
+      });
+    }else{
+      L.push(loafOk?'── 浏览器长帧：本次无 >50ms 帧记录 ──':'── LoAF 不可用（内核 < Chrome 123），仅功能耗时 ──');
+    }
+    if(slowInfo.length){
+      L.push('── 慢帧现场（>80ms，前 6 条） ──');
+      slowInfo.slice(0,6).forEach(f=>{
+        L.push('  第 '+f.t+'s '+f.ms+'ms · 运行动画 '+f.anim+'（过渡 '+f.trans+'）· DOM '+f.dom+' · '+f.mode+(f.act?' · 最近动作 '+f.act:''));
+      });
+    }
+  }catch(e){}
   L.push('──────────────────────────────');
   L.push('评级：'+grade);
   const txt=L.join('\n');
@@ -8246,7 +8353,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2540';
+window.__BUILD__='2026-12-26.2550';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

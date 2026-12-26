@@ -19,7 +19,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.6.1';
+const VERSION = '0.6.2';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
 const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
@@ -685,8 +685,9 @@ export class Matchmaker extends DurableObject {
   async webSocketError() { this.pumpSoon(); }
   pumpSoon() { this.ctx.waitUntil(this.pump()); }
   async pump() {
-    if (this._pumping) return;
+    if (this._pumping) { this._pumpAgain = true; return; }
     this._pumping = true;
+    this._pumpAgain = false;
     try {
       const now = Date.now();
       const waiting = [];
@@ -727,13 +728,15 @@ export class Matchmaker extends DurableObject {
         try { w.ws.send(JSON.stringify({ t: 'match_status', waiting: waiting.length, need: MATCH_MIN_HUMANS, fillLeft, elapsed: now - w.a.since, limit: MATCH_LIMIT_MS })); } catch (e) {}
       }
       if (!group) {
-        await this.ctx.storage.setAlarm(Math.max(now + 1000, nextAlarm));
+        // 每秒复查一次：并发 queue 被 _pumping 挡掉时，也能在 1 秒内看到后来者，不会卡到 5 分钟
+        await this.ctx.storage.setAlarm(now + 1000);
         return;
       }
       await this.form(group);
       if (waiting.length > group.length) await this.ctx.storage.setAlarm(Date.now() + 300);   // 剩下的人下一轮再配
     } finally {
       this._pumping = false;
+      if (this._pumpAgain) { this._pumpAgain = false; this.ctx.waitUntil(this.pump()); }
     }
   }
   async alarm() { this.ctx.waitUntil(this.pump()); }

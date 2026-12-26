@@ -1824,17 +1824,26 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .os-back{border:1px solid rgba(246,217,138,.32);background:rgba(8,20,15,.72);color:#f6e8c8;
   border-radius:10px;padding:9px 18px;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.2s}
 .os-back:hover{background:rgba(246,217,138,.14);border-color:#ffe9a8}
-.os-rank-btn{display:flex;align-items:center;gap:10px;padding:7px 18px 7px 8px;border-radius:999px;cursor:pointer;
-  border:1.5px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#d9a94e);color:#2a1608;transition:.22s;
-  box-shadow:0 3px 0 #7a4d14,0 0 16px rgba(246,217,138,.38);animation:rankBtnGlow 2.4s ease-in-out infinite}
-.os-rank-btn:hover{transform:translateY(-2px)}
-@keyframes rankBtnGlow{0%,100%{box-shadow:0 3px 0 #7a4d14,0 0 14px rgba(246,217,138,.3)}50%{box-shadow:0 3px 0 #7a4d14,0 0 28px rgba(246,217,138,.7)}}
-.os-rank-btn svg{width:30px;height:36px;flex:none;filter:drop-shadow(0 0 4px rgba(255,233,168,.7))}
-.os-rank-btn .rb-txt{text-align:left;line-height:1.2}
-.os-rank-btn .rb-txt b{display:block;font-size:13px;letter-spacing:.5px;color:#2a1608}
-.os-rank-btn .rb-txt small{display:block;font-size:10px;color:#6b4212;letter-spacing:.5px;font-weight:900}
-.os-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:20px;padding:18px 32px 24px;position:relative;z-index:1}
+.os-top-spacer{width:96px;flex:none}
+.os-rank-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  width:min(880px,92%);min-height:82px;padding:10px 20px 10px 14px;border-radius:18px;cursor:pointer;
+  border:2px solid #ffe9a8;background:linear-gradient(100deg,rgba(66,44,14,.95) 0%,rgba(28,48,34,.96) 46%,rgba(76,52,16,.95) 100%);
+  box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  animation:rankBtnGlow 2.4s ease-in-out infinite;color:#fff6dc;transition:.22s;text-align:left}
+.os-rank-banner:hover{transform:translateY(-3px);border-color:#fff3cf}
+.os-rank-banner .orb-inner{display:flex;align-items:center;gap:16px;min-width:0}
+.os-rank-banner svg{width:56px;height:68px;flex:none;filter:drop-shadow(0 0 8px rgba(246,217,138,.6))}
+.os-rank-banner .rb-txt{text-align:left;line-height:1.3;min-width:0}
+.os-rank-banner .rb-txt b{display:block;font-size:20px;letter-spacing:1px;color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.os-rank-banner .rb-txt small{display:block;font-size:11.5px;color:#c8d8c6;letter-spacing:.5px;margin-top:4px}
+.os-rank-banner .orb-cta{flex:none;padding:10px 18px;border-radius:12px;
+  background:linear-gradient(180deg,#ffe9a8,#d9a94e);color:#2a1608;text-align:center;
+  box-shadow:0 3px 0 #7a4d14}
+.os-rank-banner .orb-cta b{display:block;font-size:15px;letter-spacing:1px}
+.os-rank-banner .orb-cta small{display:block;font-size:10px;font-weight:800;margin-top:2px}
+@keyframes rankBtnGlow{0%,100%{box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 14px rgba(246,217,138,.35)}50%{box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 32px rgba(246,217,138,.72)}}
+.os-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:12px;padding:16px 32px 12px;position:relative;z-index:1}
 .os-head{text-align:center}
 .os-head .os-kicker{font-size:11px;letter-spacing:5px;color:#9fb8a5;font-weight:800;margin-bottom:6px}
 .os-head h3{font-size:32px;font-weight:900;letter-spacing:6px;margin:0;color:#fff4d4;text-shadow:0 3px 0 rgba(0,0,0,.45)}
@@ -1974,10 +1983,15 @@ body.touch .rank-title{font-size:25px}
   .os-top .os-title h2{font-size:17px;letter-spacing:2px}
   .os-top .os-title .en{display:none}
   .os-back{padding:5px 10px;font-size:11px}
-  .os-rank-btn{padding:3px 10px 3px 4px;gap:6px}
-  .os-rank-btn svg{width:20px;height:24px}
-  .os-rank-btn .rb-txt b{font-size:10.5px}
-  .os-rank-btn .rb-txt small{font-size:9px}
+  .os-top-spacer{width:62px}
+  .os-rank-banner{min-height:46px;padding:4px 8px 4px 6px;gap:8px;border-radius:12px;border-width:1.5px}
+  .os-rank-banner .orb-inner{gap:8px}
+  .os-rank-banner svg{width:28px;height:34px}
+  .os-rank-banner .rb-txt b{font-size:12px}
+  .os-rank-banner .rb-txt small{font-size:8.5px;margin-top:1px}
+  .os-rank-banner .orb-cta{padding:5px 10px;border-radius:8px}
+  .os-rank-banner .orb-cta b{font-size:10px}
+  .os-rank-banner .orb-cta small{font-size:8px}
   .os-body{gap:7px;padding:6px 14px 4px;justify-content:flex-start}
   .os-head .os-kicker{display:none}
   .os-head h3{font-size:17px;letter-spacing:3px}
@@ -3258,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2717</span>
+          <span class="hc-desc">v2026-12-26.2718</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3292,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2718 · 段位奖励锁、入口改版与匹配修复</div><div class="log-txt">修复商城漏锁「巅峰牌佬」卡套导致青铜可免费领取的严重漏洞（未达巅峰不可购买/领取，并自动清理误领存档）；段位入口从右上角移至联机页中央，改为鎏金大横条，避开 B 站胶囊且更醒目；修复双人同时点随机匹配时并发丢队列、双方卡在 1/2 的问题（Worker 0.6.2）。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2717 · 四模式玩法逻辑修复</div><div class="log-txt">修复联机 AI 忘喊 UNO 导致对局卡死、+2/+4 叠加类型未升级、本地 AI 摸牌后偷出旧牌、UNO 锤子窗口被覆盖、星语绝境 AI 凭空弃牌、叠叠叠 28 张爆仓不扣命；清理已取消的联机每日额度残留。Worker 0.6.1。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2716 · 巅峰卡套重制</div><div class="log-txt">段位最高奖励卡套「巅峰牌佬」重绘：王冠、三层金羽双翼、八芒星核、鎏金雕花边框与 APEX 缎带，中央改为按红/黄/蓝/绿牌色变色的宝石盾，去掉旧版圆盘造型。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2715 · 联机规则与段位奖励</div><div class="log-txt">匹配凑齐 2 人后缓冲 10 秒收人（满 4 人立即开局）；联机改用经典 UNO 网游规则（常驻喊 UNO / 抓漏按钮，打最后一张前必须先喊，AI 70% 抓漏），首次进入弹出规则差异提示；新增段位奖励（各档首次达成 UO，巅峰牌佬赠限定卡套「巅峰牌佬」）；段位入口更醒目，手机横屏适配修复。</div></div>
@@ -3325,15 +3340,19 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
     <div class="os-top">
       <button class="os-back" id="onlineBack">← 返回</button>
       <div class="os-title"><h2>联机对战</h2><span class="en">ONLINE ARENA</span></div>
-      <button class="os-rank-btn" id="rankOpenBtn"><div id="onlineRankBox" style="display:flex;align-items:center;gap:10px"></div></button>
+      <div class="os-top-spacer"></div>
     </div>
     <div class="os-body">
-      <div id="onlineEntry" style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%">
+      <div id="onlineEntry" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
         <div class="os-head">
           <div class="os-kicker">CLASSIC · 2–4 PLAYERS · REAL TIME</div>
           <h3>选择对战方式</h3>
           <p>实时联机，空位自动 AI 补齐 · 段位与奖励按模式区分</p>
         </div>
+        <button class="os-rank-banner" id="rankOpenBtn" type="button">
+          <div id="onlineRankBox" class="orb-inner"></div>
+          <div class="orb-cta"><b>段位殿堂</b><small>查看段位与奖励 →</small></div>
+        </button>
         <div class="os-modes">
           <div class="mode-card primary" id="onlineQuick" role="button" tabindex="0">
             <div class="mc-top">
@@ -6694,9 +6713,12 @@ function renderOnlineRankBox(){
   const el=$('onlineRankBox');if(!el)return;
   const r=rankOf()||rankNew();
   const placing=(r.placed|0)<RANK_PLACE_N;
+  const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];
+  const info=placing?('定级赛 '+(r.placed|0)+'/'+RANK_PLACE_N+' · 胜 '+((r.pw|0))+' 场')
+    :(t.name+' · '+Math.max(0,r.rp|0)+' / 100 分 · 总积分 '+rankScore());
   el.innerHTML=rankBadgeSVG(r.tier|0,r.sub|0,placing)+
-    '<span class="rb-txt"><b>'+onlineEsc(placing?('定级赛 '+(r.placed|0)+'/'+RANK_PLACE_N):rankName(r))+'</b>'+
-    '<small>段位殿堂 · 奖励 →</small></span>';
+    '<span class="rb-txt"><b>'+onlineEsc(placing?'定级赛中':rankName(r))+'</b>'+
+    '<small>'+onlineEsc(info)+'</small></span>';
 }
 function onlineCreateRoom(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];onlineJoinCode(code);}
 function onlineJoinCode(code,quick){
@@ -7461,17 +7483,19 @@ function renderShop(){
     const owned=SAVE.owned[cat].includes(id),eq=SAVE.equipped[EQKEY[cat]]===id;
     const can=SAVE.beans>=d.price;
     const isAch=!!d.cond;   // 成就称号：达成条件自动解锁
-    const locked=(d.toy||isAch||d.pool||d.lim)&&!owned;
-    const label=locked?(d.toy?'🔒 活动限定':d.lim?'🔒 绝版限定':d.pool?'🔒 神话池限定':'🔒 未达成'):eq?'✓ 使用中':owned?'点击装备':d.price===0?'免费领取':can?`🪙 ${d.price}`:'🪙 UO 不足';
+    const isRank=!!d.rank;  // 排位最高档奖励：只能由段位结算发放，商城不可领
+    const locked=(d.toy||isAch||d.pool||d.lim||isRank)&&!owned;
+    const label=locked?(d.toy?'🔒 活动限定':isRank?'🔒 巅峰段位限定':d.lim?'🔒 绝版限定':d.pool?'🔒 神话池限定':'🔒 未达成'):eq?'✓ 使用中':owned?'点击装备':d.price===0?'免费领取':can?`🪙 ${d.price}`:'🪙 UO 不足';
     const cls=locked?'locked':eq||owned?'owned':can||d.price===0?'can':'poor';
     const preview=cat==='skins'?cardPreview(id):iconPreview(d,id);
-    return `<div class="skin-card">${eq?'<div class="equipped-mark">使用中</div>':''}${d.toy?'<div class="toy-mark">活动限定</div>':(isAch?'<div class="toy-mark ach">成就</div>':'')}${preview}
-      <div class="nm">${d.name}</div><div class="ds">${d.desc||d.text||''}</div>${isAch?`<div class="cond-line">${owned?'已达成 ✓':titleProgress(d)}</div>`:''}
+    return `<div class="skin-card">${eq?'<div class="equipped-mark">使用中</div>':''}${d.rank?'<div class="toy-mark ach">排位限定</div>':d.toy?'<div class="toy-mark">活动限定</div>':(isAch?'<div class="toy-mark ach">成就</div>':'')}${preview}
+      <div class="nm">${d.name}</div><div class="ds">${d.desc||d.text||''}</div>${isAch?`<div class="cond-line">${owned?'已达成 ✓':titleProgress(d)}</div>`:''}${isRank?`<div class="cond-line">${owned?'已达成 ✓':'达到「巅峰牌佬」自动解锁'}</div>`:''}
       <span class="rar-tag" style="background:${RARITY_COLOR[d.rar]}">${RARITY[d.rar]}</span>
       <button class="buy-btn ${cls}" data-id="${id}">${label}</button></div>`;
   }).join('');
   $('shopGrid').querySelectorAll('.buy-btn').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id,d=defs[id];
+    if(d.rank&&!SAVE.owned[cat].includes(id)){toast('排位限定：达到「巅峰牌佬」自动解锁（当前 '+rankLabel(rankOf())+'）');return;}
     if(d.lim&&!SAVE.owned[cat].includes(id)){toast('第 1 期绝版限定：抽到神话大奖「黄铜大本钟」即赠送');return;}
     if(d.pool&&!SAVE.owned[cat].includes(id)){toast('神话池限定：在商城「神话池」祈愿获得');return;}
     if(d.toy&&!SAVE.owned[cat].includes(id)){toast('活动限定：在 B 站「牌友礼遇」完成关注 / 三连即可获得');return;}
@@ -9513,7 +9537,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2717';
+window.__BUILD__='2026-12-26.2718';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');
@@ -9525,6 +9549,14 @@ try{
 fit();setTimeout(fit,300);setTimeout(fit,900);setTimeout(fit,1800);
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit();fitMenu();});}catch(e){}
 applyPerf();applySkin();applyEquipped();renderShop();
+try{
+  // 2716 商城曾漏锁 rankapex 导致未达巅峰也能免费领；清理这类脏存档
+  const apexIdx=RANK_TIERS.length-1;
+  if((SAVE.rankClaimed||[]).indexOf(apexIdx)<0&&SAVE.owned&&SAVE.owned.skins){
+    const i=SAVE.owned.skins.indexOf('rankapex');
+    if(i>=0){SAVE.owned.skins.splice(i,1);if(SAVE.equipped&&SAVE.equipped.skin==='rankapex')SAVE.equipped.skin='classic';saveGame();}
+  }
+}catch(e){}
 render();
 if(!SAVE.tutorial)showOnboarding();
 else if(URL_ROOM)setTimeout(maybeAutoJoin,350);

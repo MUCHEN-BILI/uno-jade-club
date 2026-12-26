@@ -1804,7 +1804,7 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 
 /* ── 主菜单紧凑化：Toy 环境（多出同步/礼遇按钮）与手机端不超出舞台 ── */
 /* ── B8.2 联机独立场景 + 段位殿堂 ── */
-#onlineOverlay{z-index:113;background:radial-gradient(ellipse at 50% 32%,rgba(18,64,48,.96),rgba(4,10,8,.99) 72%)}
+#onlineOverlay{z-index:113;background:#06100c}
 #rankOverlay{z-index:116;background:#06100c}
 .online-scene,.rank-scene{position:absolute;inset:0;display:flex;flex-direction:column;color:#f3e6c8;
   transform:none!important;text-align:center;
@@ -1824,13 +1824,15 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .os-back{border:1px solid rgba(246,217,138,.32);background:rgba(8,20,15,.72);color:#f6e8c8;
   border-radius:10px;padding:9px 18px;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.2s}
 .os-back:hover{background:rgba(246,217,138,.14);border-color:#ffe9a8}
-.os-rank-btn{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(246,217,138,.42);background:linear-gradient(180deg,rgba(246,217,138,.14),rgba(8,20,15,.75));color:#ffe9a8;transition:.22s}
-.os-rank-btn:hover{background:rgba(246,217,138,.22);transform:translateY(-1px)}
-.os-rank-btn svg{width:28px;height:34px;flex:none;filter:drop-shadow(0 0 6px rgba(246,217,138,.4))}
-.os-rank-btn .rb-txt{text-align:left;line-height:1.25}
-.os-rank-btn .rb-txt b{display:block;font-size:12.5px;letter-spacing:.5px}
-.os-rank-btn .rb-txt small{display:block;font-size:10px;color:#a9bda9;letter-spacing:1px}
+.os-rank-btn{display:flex;align-items:center;gap:10px;padding:7px 18px 7px 8px;border-radius:999px;cursor:pointer;
+  border:1.5px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#d9a94e);color:#2a1608;transition:.22s;
+  box-shadow:0 3px 0 #7a4d14,0 0 16px rgba(246,217,138,.38);animation:rankBtnGlow 2.4s ease-in-out infinite}
+.os-rank-btn:hover{transform:translateY(-2px)}
+@keyframes rankBtnGlow{0%,100%{box-shadow:0 3px 0 #7a4d14,0 0 14px rgba(246,217,138,.3)}50%{box-shadow:0 3px 0 #7a4d14,0 0 28px rgba(246,217,138,.7)}}
+.os-rank-btn svg{width:30px;height:36px;flex:none;filter:drop-shadow(0 0 4px rgba(255,233,168,.7))}
+.os-rank-btn .rb-txt{text-align:left;line-height:1.2}
+.os-rank-btn .rb-txt b{display:block;font-size:13px;letter-spacing:.5px;color:#2a1608}
+.os-rank-btn .rb-txt small{display:block;font-size:10px;color:#6b4212;letter-spacing:.5px;font-weight:900}
 .os-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:20px;padding:18px 32px 24px;position:relative;z-index:1}
 .os-head{text-align:center}
@@ -1913,14 +1915,14 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .rank-scene{background-image:radial-gradient(ellipse at 50% 34%,rgba(246,217,138,.16),transparent 42%),
   radial-gradient(ellipse at 50% 112%,rgba(120,70,20,.22),transparent 55%),
   repeating-linear-gradient(90deg,transparent 0 119px,rgba(246,217,138,.028) 119px 120px)}
-.rank-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 30px 22px;position:relative;z-index:1}
-.rank-emblem{width:230px;height:276px;display:flex;align-items:center;justify-content:center;position:relative;
+.rank-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 30px 14px;position:relative;z-index:1}
+.rank-emblem{width:196px;height:236px;display:flex;align-items:center;justify-content:center;position:relative;
   filter:drop-shadow(0 18px 36px rgba(0,0,0,.6))}
 .rank-emblem svg{width:100%;height:100%;animation:rankFloat 4s ease-in-out infinite}
 @keyframes rankFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .rank-emblem::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,rgba(var(--rc),.28),transparent 68%);
   filter:blur(16px);pointer-events:none}
-.rank-title{font-size:34px;font-weight:900;letter-spacing:6px;margin:0;color:#fff6dc;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.rank-title{font-size:30px;font-weight:900;letter-spacing:6px;margin:0;color:#fff6dc;text-shadow:0 3px 0 rgba(0,0,0,.5)}
 .rank-sub-en{font-size:10px;letter-spacing:4px;color:#9fb8a5;font-weight:800;margin-top:-8px}
 .rank-score-wrap{width:min(460px,86%);margin-top:2px}
 .rank-score-line{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:#b7c9b8;margin-bottom:7px}
@@ -1929,8 +1931,8 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .rank-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(var(--rc),.7),rgb(var(--rc)),#fff3cf);
   box-shadow:0 0 14px rgba(var(--rc),.7);transition:width .45s var(--ease)}
 .rank-note{font-size:11.5px;color:#9fb8a5;margin-top:7px;letter-spacing:.5px}
-.rank-ladder{display:flex;align-items:center;justify-content:center;gap:10px;width:min(860px,94%);margin-top:8px;
-  padding:14px 16px;border-radius:16px;border:1px solid rgba(246,217,138,.2);background:rgba(5,14,10,.55)}
+.rank-ladder{display:flex;align-items:center;justify-content:center;gap:10px;width:min(860px,94%);margin-top:2px;
+  padding:9px 16px;border-radius:16px;border:1px solid rgba(246,217,138,.2);background:rgba(5,14,10,.55)}
 .rank-ladder .rl-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.38;transition:.25s}
 .rank-ladder .rl-item.on{opacity:1;transform:translateY(-3px)}
 .rank-ladder .rl-item.cur{opacity:1}
@@ -1939,12 +1941,99 @@ body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 .rank-ladder .rl-item.cur span{color:#ffe9a8}
 .rank-stats{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;font-size:11.5px;color:#9fb8a5;margin-top:4px}
 .rank-stats b{color:#ffe9a8;font-size:14px;margin-left:4px}
+.rank-rewards{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:min(860px,94%);margin-top:2px}
+.rank-rewards .rw{font-size:10px;font-weight:800;color:#9fb8a5;padding:5px 10px;border-radius:999px;
+  border:1px solid rgba(246,217,138,.2);background:rgba(5,14,10,.55);white-space:nowrap}
+.rank-rewards .rw.got{color:#ffe9a8;border-color:rgba(246,217,138,.6);background:rgba(246,217,138,.14)}
+.rank-rewards .rw.apex{color:#ffd6f2;border-color:rgba(255,122,217,.6)}
 body.touch .os-modes{grid-template-columns:1fr;gap:14px;max-height:none}
 body.touch .mode-card{padding:18px 20px}
 body.touch .mode-card h4{font-size:21px}
 body.touch .mode-card .mc-ico{width:48px;height:48px}
 body.touch .rank-emblem{width:170px;height:205px}
 body.touch .rank-title{font-size:25px}
+#onlineUnoBtn,#onlineCatchBtn{position:absolute;bottom:62px;z-index:40;white-space:nowrap;
+  padding:11px 20px;border-radius:999px;border:2px solid #ffe9a8;cursor:pointer;
+  font-size:15px;font-weight:900;letter-spacing:1px;color:#fff8e6;transition:.2s;
+  background:linear-gradient(180deg,#ff6a5c,#c2273d);box-shadow:0 4px 0 #5c0a16,0 10px 22px rgba(0,0,0,.5)}
+#onlineUnoBtn{right:30px}
+#onlineCatchBtn{right:186px;background:linear-gradient(180deg,#ffe9a8,#d9a94e);color:#2a1608;box-shadow:0 4px 0 #7a4d14,0 10px 22px rgba(0,0,0,.5)}
+#onlineUnoBtn.ready,#onlineCatchBtn.ready{animation:unoPulse .75s infinite alternate;filter:brightness(1.06)}
+#onlineUnoBtn.dim,#onlineCatchBtn.dim{opacity:.38;filter:grayscale(.5);pointer-events:none}
+#onlineRuleOverlay{z-index:120;background:rgba(4,9,7,.88)}
+.online-rule-modal{width:520px;max-width:92%;text-align:left}
+.online-rule-modal h2{text-align:center}
+.rule-diff-lead{font-size:13px;color:#6b4e2a;margin-bottom:14px}
+.rule-diff-box{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.rule-diff-box div{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:10px;background:rgba(122,77,20,.08);border:1px solid rgba(122,77,20,.18)}
+.rule-diff-box b{font-size:13px;color:#8a1c2c;white-space:nowrap}
+.rule-diff-box span{font-size:12px;line-height:1.6;color:#5c4426}
+.rule-diff-box span b{color:#8a1c2c}
+@media (max-height:520px){
+  .os-top{height:46px;padding:0 14px}
+  .os-top .os-title h2{font-size:17px;letter-spacing:2px}
+  .os-top .os-title .en{display:none}
+  .os-back{padding:5px 10px;font-size:11px}
+  .os-rank-btn{padding:3px 10px 3px 4px;gap:6px}
+  .os-rank-btn svg{width:20px;height:24px}
+  .os-rank-btn .rb-txt b{font-size:10.5px}
+  .os-rank-btn .rb-txt small{font-size:9px}
+  .os-body{gap:7px;padding:6px 14px 4px;justify-content:flex-start}
+  .os-head .os-kicker{display:none}
+  .os-head h3{font-size:17px;letter-spacing:3px}
+  .os-head p{font-size:10px;margin-top:2px}
+  #onlineEntry{gap:7px!important}
+  .os-modes,body.touch .os-modes{grid-template-columns:1fr 1fr!important;gap:10px;width:100%;max-height:none}
+  .mode-card,.body.touch .mode-card{padding:9px 11px 7px!important;gap:3px;border-radius:12px}
+  .mode-card .mc-ico,body.touch .mode-card .mc-ico{width:30px;height:30px!important;border-radius:8px}
+  .mode-card .mc-ico svg{width:19px;height:19px}
+  .mode-card .mc-badge{font-size:8px;padding:2px 6px}
+  .mode-card h4,body.touch .mode-card h4{font-size:15px!important;letter-spacing:1px;margin:0}
+  .mode-card .mc-en{display:none}
+  .mode-card p{font-size:9.5px;line-height:1.35;margin:1px 0}
+  .mode-card .mc-tags{gap:4px}
+  .mode-card .mc-tags span{font-size:8px;padding:2px 5px}
+  .mode-card .mc-go{font-size:10px;margin-top:1px}
+  .os-join{padding:5px 10px;gap:8px}
+  .os-join label{font-size:10px}
+  .os-join input{height:26px;width:110px;font-size:12px;letter-spacing:2px}
+  .os-join .btn{padding:5px 12px;font-size:10px}
+  .os-foot{font-size:9px;gap:10px}
+  .os-status{font-size:10px;margin-top:0;min-height:14px}
+  .os-actions{padding:3px 12px 5px}
+  .os-actions .btn{padding:4px 10px;font-size:10px}
+  .online-code-row b{font-size:22px;letter-spacing:5px;padding:2px 8px 2px 14px}
+  .oseat{max-width:130px;padding:8px 6px 6px}
+  .oseat-av{width:38px;height:38px;font-size:9px;margin-bottom:3px}
+  .oseat-name{font-size:11px}
+  .oseat-tag{font-size:9px}
+  #onlineRoom{gap:8px}
+  .rank-body{gap:5px;padding:4px 14px}
+  .rank-emblem,body.touch .rank-emblem{width:88px!important;height:106px!important}
+  .rank-title,body.touch .rank-title{font-size:18px!important;letter-spacing:2px}
+  .rank-sub-en{display:none}
+  .rank-score-wrap{width:min(340px,68%)}
+  .rank-score-line{font-size:9px;margin-bottom:3px}
+  .rank-score-line b{font-size:14px}
+  .rank-bar{height:6px}
+  .rank-note{font-size:9px;margin-top:3px}
+  .rank-ladder{padding:5px 8px;gap:4px;margin-top:2px}
+  .rank-ladder .rl-item svg{width:20px;height:24px}
+  .rank-ladder .rl-item span{font-size:8px}
+  .rank-stats{font-size:9px;gap:10px}
+  .rank-rewards{display:none}
+  #onlineMatching{gap:5px}
+  .om-radar{width:60px;height:60px}
+  .om-radar svg{width:26px;height:26px}
+  .om-title{font-size:16px;letter-spacing:2px}
+  .om-timer{font-size:26px}
+  .om-count{font-size:11px}
+  .om-count b{font-size:15px}
+  .om-bar{width:min(280px,70%);height:5px}
+  .om-note{font-size:9px}
+  #onlineUnoBtn,#onlineCatchBtn{padding:6px 11px;font-size:11px;bottom:36px;border-width:1px}
+  #onlineUnoBtn{right:12px}#onlineCatchBtn{right:112px}
+}
 
 /* ── 联机测试面板 ── */
 .net-beta{font-size:9px;letter-spacing:1px;color:#ffe9a8;background:rgba(246,217,138,.18);border:1px solid rgba(246,217,138,.45);border-radius:20px;padding:1px 7px;margin-left:4px;vertical-align:middle}
@@ -2804,6 +2893,27 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   border:0!important;background:none!important;box-shadow:none!important}
 .card.skin-clock:not(.back) .oval span{font-size:30px!important}
 
+/* B8.3 段位最高奖励皮肤：巅峰牌佬（鎏金双翼星核） */
+.card.skin-rankapex:not(.back){border:0;border-radius:13px;background:linear-gradient(155deg,#3a2408 0%,#120c06 48%,#2a1230 100%);
+  box-shadow:0 7px 18px rgba(0,0,0,.65),0 0 20px rgba(255,190,80,.65),0 0 42px rgba(255,122,217,.28);animation:clockAura 2.8s ease-in-out infinite}
+.card.skin-rankapex:not(.back) .face{inset:0;border:2px solid #ffe9a8;border-radius:13px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(255,220,130,.28),transparent 66%),linear-gradient(155deg,rgba(255,200,90,.16),rgba(20,10,4,.35));
+  box-shadow:inset 0 0 0 2px rgba(201,150,63,.55),inset 0 0 22px rgba(255,180,60,.28);overflow:hidden}
+.card.skin-rankapex:not(.back) .face::before{content:"";position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;
+  background:linear-gradient(135deg,transparent 44%,rgba(255,233,168,.42) 50%,transparent 56%),linear-gradient(45deg,transparent 44%,rgba(255,122,217,.32) 50%,transparent 56%);
+  border-radius:50%;border:1px dashed rgba(255,233,168,.45);animation:rankapexSpin 12s linear infinite;pointer-events:none}
+@keyframes rankapexSpin{to{transform:rotate(360deg)}}
+.card.skin-rankapex:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:linear-gradient(115deg,transparent 36%,rgba(255,246,214,.34) 50%,transparent 64%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+.card.skin-rankapex:not(.back) .oval{width:58px;height:58px;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,#fff8e0,#ffd166 52%,#b8742a 100%);border:2px solid #fff3cf;
+  box-shadow:0 0 0 2px rgba(201,150,63,.8),0 0 16px rgba(255,200,90,.8),inset 0 2px 5px rgba(90,50,10,.4);transform:rotate(0deg);z-index:3}
+.card.skin-rankapex:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-style:normal;font-size:24px;font-weight:900;
+  color:#5a2408;text-shadow:0 1px 0 #fff8e0;transform:none;margin:0}
+.card.skin-rankapex.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0)}
+.card.skin-rankapex.wild:not(.back) .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6);font-size:20px}
+.card.skin-rankapex:not(.back) .corner{color:#fff3cf;background:rgba(60,24,8,.75);border:1px solid #ffe9a8;border-radius:5px;padding:1px 4px;font-size:15px;text-shadow:0 1px 0 #2a1004;z-index:7}
+
 /* ================= B6.7 限定池整屏舞台（大图铺满 + 右下单抽/十连） ================= */
 .sc-main.pool-mode{padding:0!important;overflow:hidden}
 #shopPool{height:100%}
@@ -3136,7 +3246,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2714</span>
+          <span class="hc-desc">v2026-12-26.2715</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3170,6 +3280,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2715 · 联机规则与段位奖励</div><div class="log-txt">匹配凑齐 2 人后缓冲 10 秒收人（满 4 人立即开局）；联机改用经典 UNO 网游规则（常驻喊 UNO / 抓漏按钮，打最后一张前必须先喊，AI 70% 抓漏），首次进入弹出规则差异提示；新增段位奖励（各档首次达成 UO，巅峰牌佬赠限定卡套「巅峰牌佬」）；段位入口更醒目，手机横屏适配修复。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2714 · 真人对局匹配</div><div class="log-txt">随机匹配改为至少 2 位真人开局，新增专属匹配等待界面（已等待秒数、排队人数、5 分钟上限、取消匹配）；不再单人自动开 AI 局，并取消每日 20 局额度限制。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2713 · 段位徽章进阶</div><div class="log-txt">7 档段位徽章改为逐级叠加造型：翼片由单层增至三层上扬光翼，宝石由圆珠进阶为切面钻与星核，并依次解锁冠饰、护角、冰晶格、光环与星芒，升段层次更鲜明。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2712 · 联机与段位界面改版</div><div class="log-txt">联机对战升级为全屏独立界面，提供「随机匹配」与「创建房间」两张大模式卡；新增独立「段位殿堂」页面，手绘翡翠金双翼盾徽 7 档段位图标、分数进度、段位阶梯与赛季统计。</div></div>
@@ -3262,6 +3373,19 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
       <div class="os-status" id="onlineStatus"></div>
     </div>
     <div class="os-actions"><button class="btn ghost" id="onlineNetTest">🔧 联机测试</button></div>
+    <button id="onlineUnoBtn" style="display:none">📢 喊 UNO!</button>
+    <button id="onlineCatchBtn" style="display:none">🔨 抓漏</button>
+  </div></div>
+
+  <!-- 联机规则差异提示 -->
+  <div class="overlay" id="onlineRuleOverlay"><div class="modal online-rule-modal">
+    <h2>联机规则提示</h2>
+    <p class="rule-diff-lead">联机对战采用「经典 UNO 网游规则」，与经典人机局略有不同：</p>
+    <div class="rule-diff-box">
+      <div><b>📢 喊 UNO</b><span>出到只剩 1 张后，<b>打最后一张牌前必须先按「喊 UNO」</b>；不喊就打不出去。</span></div>
+      <div><b>🔨 抓漏</b><span>剩 1 张没喊 UNO 时，任何人都能点「抓漏」罚他抽 2 张；AI 补位也有 70% 概率抓你。</span></div>
+    </div>
+    <div class="gift-actions"><button class="btn primary" id="onlineRuleOk">知道了，开始联机</button></div>
   </div></div>
 
   <!-- 段位殿堂 -->
@@ -3282,6 +3406,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
       </div>
       <div class="rank-ladder" id="rankLadder"></div>
       <div class="rank-stats" id="rankStats"></div>
+      <div class="rank-rewards" id="rankRewards"></div>
     </div>
   </div></div>
 
@@ -4120,7 +4245,8 @@ const SKINS={
   sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 粉白屏幕卡套'},
   hourglass:{name:'流沙时计',rar:'legend',price:0,pool:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢（神话池传说皮肤）'},
   astrolabe:{name:'星轨怀表',rar:'legend',price:0,pool:1,desc:'深蓝表盘星轨交错，指针指向银河（神话池传说皮肤）'},
-  clock:{name:'黄铜大本钟',rar:'mythic',price:0,pool:1,desc:'神话限定 · 数字牌是钟面，时针指向当前数字；全服唯一编号'}
+  clock:{name:'黄铜大本钟',rar:'mythic',price:0,pool:1,desc:'神话限定 · 数字牌是钟面，时针指向当前数字；全服唯一编号'},
+  rankapex:{name:'巅峰牌佬',rar:'mythic',price:0,rank:1,desc:'排位最高荣誉 · 达到「巅峰牌佬」自动解锁，鎏金双翼星核卡套'}
 };
 const FRAMES={
   ivory:{name:'象牙细框',rar:'common',price:200,color:'#f7ecd2',desc:'素白细框，四角金钉'},
@@ -6418,12 +6544,34 @@ function renderRankPage(){
       '<span>胜率 <b>'+(tot?Math.round(w/tot*100):0)+'%</b></span><span>当前连胜 <b>'+(r.streak|0)+'</b></span>'+
       '<span>保段盾 <b>'+(r.shield|0)+'</b></span><span>总积分 <b>'+rankScore()+'</b></span>';
   }
+  if($('rankRewards'))$('rankRewards').innerHTML=RANK_TIERS.map((x,i)=>{
+    const got=(SAVE.rankClaimed||[]).indexOf(i)>=0,uo=RANK_REWARDS[i]||0;
+    return '<span class="rw'+(got?' got':'')+(i===RANK_TIERS.length-1?' apex':'')+'">'+(got?'✓ ':'')+x.name+' '+(uo?('+'+uo+' UO'):'入门')+(i===RANK_TIERS.length-1?' + 限定卡套':'')+'</span>';
+  }).join('');
 }
 $('rankOpenBtn').onclick=()=>{renderRankPage();$('rankOverlay').classList.add('show');};
 $('rankBack').onclick=()=>$('rankOverlay').classList.remove('show');
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rankOverlay')&&$('rankOverlay').classList.contains('show'))$('rankOverlay').classList.remove('show');});
 /* 结算：定级赛 5 局；常规 胜 +20 / 负 -15（白金及以上 -18）；胜者即最高分 +3；连胜每场 +2（上限 +6）；连败保护 -2；
    满 100 分晋级保留溢出；0 分再扣掉段（大段 1 次保段） */
+const RANK_REWARDS=[0,200,400,700,1200,2000,5000];   // 各档首次达成 UO；巅峰另赠限定卡套「巅峰牌佬」
+function grantRankRewards(r){
+  if(!r||(r.placed|0)<RANK_PLACE_N)return [];
+  try{
+    if(!Array.isArray(SAVE.rankClaimed))SAVE.rankClaimed=[];
+    const got=[];
+    for(let i=0;i<=Math.min(RANK_TIERS.length-1,r.tier|0);i++){
+      if(SAVE.rankClaimed.indexOf(i)>=0)continue;
+      SAVE.rankClaimed.push(i);
+      const uo=RANK_REWARDS[i]||0;
+      if(uo)SAVE.beans+=uo;
+      if(i===RANK_TIERS.length-1&&SAVE.owned.skins.indexOf('rankapex')<0)SAVE.owned.skins.push('rankapex');
+      got.push(RANK_TIERS[i].name+(uo?' +'+uo+' UO':'')+(i===RANK_TIERS.length-1?' + 限定卡套「巅峰牌佬」':''));
+    }
+    if(got.length){saveGame();toast('🏆 段位奖励：'+got.join('；'),3200);}
+    return got;
+  }catch(e){return [];}
+}
 function rankApply(res){
   const r=rankOf()||(SAVE.rank=rankNew());
   const before={tier:r.tier|0,sub:r.sub|0,rp:r.rp|0,name:rankLabel(r)};
@@ -6440,6 +6588,7 @@ function rankApply(res){
       r.streak=0;r.shield=1;r.seasonWins=0;r.seasonLosses=0;
       out.delta=r.rp;
       out.after={tier:r.tier,sub:r.sub,rp:r.rp,name:rankLabel(r)};
+      out.rewards=grantRankRewards(r);
     }
     return out;
   }
@@ -6467,6 +6616,7 @@ function rankApply(res){
   if(res.won)r.seasonWins=(r.seasonWins|0)+1;else r.seasonLosses=(r.seasonLosses|0)+1;
   out.delta=d;
   out.after={tier:r.tier,sub:r.sub,rp:r.rp,name:rankLabel(r)};
+  out.rewards=grantRankRewards(r);
   return out;
 }
 function mpQuota(){
@@ -6479,7 +6629,7 @@ function mpQuotaLeft(){return Math.max(0,MP_QUICK_DAILY-(mpQuota().used|0));}
 function mpQuotaUse(){const q=mpQuota();q.used=(q.used|0)+1;try{localStorage.setItem('uno_mp_quota',JSON.stringify(q));}catch(e){}}
 
 /* ============ 联机对战（经典场 · 2~4 人 + AI 补齐） ============ */
-const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null,matchStart:0,matchTick:null,matchCount:1};
+const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null,matchStart:0,matchTick:null,matchCount:1,matchFillLeft:0,matchFillAt:0};
 const ONLINE_CN={red:'红',yellow:'黄',blue:'蓝',green:'绿'};
 function onlineCardName(c,color){
   if(!c)return '';
@@ -6507,10 +6657,12 @@ function openOnlineLobby(code){
   $('onlineOverlay').classList.add('show');
   $('onlineEntry').style.display='';$('onlineRoom').style.display='none';
   const mm=$('onlineMatching');if(mm)mm.style.display='none';
+  const ub=$('onlineUnoBtn'),cb=$('onlineCatchBtn');if(ub)ub.style.display='none';if(cb)cb.style.display='none';
   $('onlineStatus').textContent='';$('onlineRoomStatus').textContent='';
   $('onlineCode').value=code||'';
   renderOnlineRankBox();
   fitMenu();
+  try{if(!localStorage.getItem('uno_online_rule_seen')){const ro=$('onlineRuleOverlay');if(ro)ro.classList.add('show');}}catch(e){}
 }
 function closeOnlineLobby(){$('onlineOverlay').classList.remove('show');const ro=$('rankOverlay');if(ro)ro.classList.remove('show');}
 function renderOnlineRankBox(){
@@ -6519,7 +6671,7 @@ function renderOnlineRankBox(){
   const placing=(r.placed|0)<RANK_PLACE_N;
   el.innerHTML=rankBadgeSVG(r.tier|0,r.sub|0,placing)+
     '<span class="rb-txt"><b>'+onlineEsc(placing?('定级赛 '+(r.placed|0)+'/'+RANK_PLACE_N):rankName(r))+'</b>'+
-    '<small>段位殿堂 →</small></span>';
+    '<small>段位殿堂 · 奖励 →</small></span>';
 }
 function onlineCreateRoom(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];onlineJoinCode(code);}
 function onlineJoinCode(code,quick){
@@ -6585,7 +6737,12 @@ function onlineMatchTick(){
   const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
   el.textContent=mm+':'+ss;
   const bar=$('omBarFill');if(bar)bar.style.width=(sec/300*100).toFixed(1)+'%';
-  const note=$('omNote');if(note)note.textContent='最长等待 5 分钟（还剩 '+String(Math.floor((300-sec)/60)).padStart(2,'0')+':'+String((300-sec)%60).padStart(2,'0')+'），有人加入后自动进入对局';
+  const note=$('omNote');
+  if(note&&ONLINE.matchCount<2)note.textContent='等待第 2 位真人加入 · 最长等待 5 分钟（还剩 '+String(Math.floor((300-sec)/60)).padStart(2,'0')+':'+String((300-sec)%60).padStart(2,'0')+'）';
+  else if(note&&ONLINE.matchFillLeft>0){
+    const left=Math.max(0,Math.ceil((ONLINE.matchFillLeft-(Date.now()-ONLINE.matchFillAt))/1000));
+    note.textContent='已凑齐 '+ONLINE.matchCount+' 人 · '+left+' 秒后开局（满 4 人立即开始）';
+  }
 }
 function onlineMatchFail(msg){
   onlineStopMatch();ONLINE.on=false;ONLINE.quick=false;
@@ -6601,7 +6758,7 @@ function onlineQuickMatch(){
   onlineStopMatch();
   $('onlineEntry').style.display='none';$('onlineRoom').style.display='none';
   const mm=$('onlineMatching');if(mm)mm.style.display='flex';
-  ONLINE.matchStart=Date.now();ONLINE.matchCount=1;ONLINE.inGame=false;ONLINE.on=true;ONLINE.quick=true;ONLINE.reconnectTries=0;ONLINE.state=null;
+  ONLINE.matchStart=Date.now();ONLINE.matchCount=1;ONLINE.matchFillLeft=0;ONLINE.matchFillAt=0;ONLINE.inGame=false;ONLINE.on=true;ONLINE.quick=true;ONLINE.reconnectTries=0;ONLINE.state=null;
   if($('omCount'))$('omCount').textContent='1';
   onlineMatchTick();
   ONLINE.matchTick=setInterval(onlineMatchTick,500);
@@ -6613,7 +6770,9 @@ function onlineQuickMatch(){
     let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.t==='match_status'){
       ONLINE.matchCount=Math.max(1,m.waiting||1);
+      ONLINE.matchFillLeft=Number(m.fillLeft)||0;ONLINE.matchFillAt=Date.now();
       if($('omCount'))$('omCount').textContent=String(ONLINE.matchCount);
+      onlineMatchTick();
       return;
     }
     if(m.t==='match_timeout'){onlineMatchFail('5 分钟内未凑齐 2 位真人，匹配已结束');return;}
@@ -6634,6 +6793,7 @@ function onlineLeave(){
   try{if(ONLINE.ws){if(ONLINE.ws.readyState===1&&wasOn)ONLINE.ws.send(JSON.stringify({t:'leave'}));ONLINE.ws.onclose=null;ONLINE.ws.close();}}catch(e){}
   ONLINE.ws=null;ONLINE.state=null;
   $('onlineOverlay').classList.remove('show');$('endOverlay').classList.remove('show');
+  const ub=$('onlineUnoBtn'),cb=$('onlineCatchBtn');if(ub)ub.style.display='none';if(cb)cb.style.display='none';
   try{resetUno();setHammer(false);tutCoachOff();}catch(e){}
   phase='menu';gen++;
   $('menuOverlay').classList.add('show');
@@ -6650,6 +6810,7 @@ function onlineOnMessage(m){
 }
 function onlineApplyState(st){
   ONLINE.state=st;ONLINE.mySeat=st.you;
+  onlineUnoUI(st);
   const me=st.seats&&st.seats[st.you];ONLINE.host=!!(me&&me.host);
   const ph=st.room&&st.room.phase;
   if(ph==='lobby')onlineRenderLobby(st);
@@ -8989,6 +9150,27 @@ if($('modeStack'))$('modeStack').onclick=()=>{$('modeOverlay').classList.remove(
 if($('onlineQuick'))$('onlineQuick').onclick=onlineQuickMatch;
 if($('onlineNetTest'))$('onlineNetTest').onclick=openNetPanel;
 if($('omCancel'))$('omCancel').onclick=onlineCancelMatch;
+if($('onlineRuleOk'))$('onlineRuleOk').onclick=()=>{
+  try{localStorage.setItem('uno_online_rule_seen','1');}catch(e){}
+  const ro=$('onlineRuleOverlay');if(ro)ro.classList.remove('show');
+};
+function onlineUnoUI(st){
+  const g=st&&st.game,playing=!!(st&&st.room&&st.room.phase==='playing');
+  const ub=$('onlineUnoBtn'),cb=$('onlineCatchBtn');if(!ub||!cb)return;
+  if(!playing){ub.style.display='none';cb.style.display='none';ONLINE.unoTarget=-1;return;}
+  ub.style.display='';cb.style.display='';
+  const pending=g?(g.unoPending|0):-1;
+  const called=pending>=0&&g.unoCalled&&!!g.unoCalled[pending];
+  const needUno=(pending===st.you&&!called);
+  ub.className=needUno?'ready':'dim';
+  ub.textContent=needUno?'📢 喊 UNO!':'📢 已喊 UNO';
+  const canCatch=(pending>=0&&pending!==st.you&&!called);
+  cb.className=canCatch?'ready':'dim';
+  cb.textContent=canCatch?('🔨 抓 '+(st.seats&&st.seats[pending]?(st.seats[pending].name||'对手'):'对手')):'🔨 抓漏';
+  ONLINE.unoTarget=canCatch?pending:-1;
+}
+if($('onlineUnoBtn'))$('onlineUnoBtn').onclick=()=>{if(ONLINE.unoTarget===-1||ONLINE.unoTarget===ONLINE.mySeat)onlineSend({t:'uno'});};
+if($('onlineCatchBtn'))$('onlineCatchBtn').onclick=()=>{if(ONLINE.unoTarget>=0)onlineSend({t:'catch',target:ONLINE.unoTarget});};
 if($('eventsGiftBtn'))$('eventsGiftBtn').onclick=()=>{closeEvents();if(TOY.on)openToyGifts();else toast('🎁 三连福利在 B 站 Toy 环境可参与');};
 if($('eventsLogBtn'))$('eventsLogBtn').onclick=()=>{closeEvents();openChangelog();};
 if($('eventsClose'))$('eventsClose').onclick=closeEvents;
@@ -9291,7 +9473,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2714';
+window.__BUILD__='2026-12-26.2715';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

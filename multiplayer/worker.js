@@ -19,8 +19,9 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
+const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
 const QUICK_JOIN_MS = 15000;   // 快速匹配：凑齐后等全部玩家进房的最长时间
 const ROOM_TTL_MS = 5 * 60 * 1000;   // 空房回收：无在线真人多久后清理   // 兜底闹钟：正常由 runBotsPaced 驱动，闹钟只防节奏线程意外中断
@@ -199,6 +200,24 @@ export class UnoRoom extends DurableObject {
       this.ctx.waitUntil(this.runBotsPaced());
       return;
     }
+    if (msg.t === 'uno' || msg.t === 'catch') {
+      if (this.state.phase !== 'playing' || !this.state.game) return;
+      const g = this.state.game;
+      if (msg.t === 'uno') {
+        if (g.unoPending !== idx || g.unoCalled[idx] || g.hands[idx].length !== 1) return;
+        g.unoCalled[idx] = true; g.unoPending = -1; g.unoBotCatchAt = 0;
+        g.last = { seq: ++g.seq, by: idx, act: 'uno', n: 0 };
+        this.kick(); return;
+      }
+      if (msg.t === 'catch') {
+        const target = Number(msg.target);
+        if (!Number.isInteger(target) || target < 0 || target >= MAX_SEATS) return;
+        if (!this.penalizeUno(target, idx)) { this.send(ws, { t: 'error', msg: '抓漏失败：对方已喊 UNO 或不符合条件' }); return; }
+        this.kick();
+        this.ctx.waitUntil(this.runBotsPaced());
+        return;
+      }
+    }
     if (msg.t === 'play' || msg.t === 'draw' || msg.t === 'pass') {
       if (this.state.phase !== 'playing' || !this.state.game) return;
       if (this.state.game.current !== idx) { this.send(ws, { t: 'error', msg: '还没轮到你' }); return; }
@@ -273,7 +292,8 @@ export class UnoRoom extends DurableObject {
     let top;
     do { top = deck.pop(); } while (top.type !== 'num');
     const hostIdx = Math.max(0, st.seats.findIndex((s) => s && s.pid === st.hostPid));
-    st.game = { deck, hands, discard: [top], color: top.color, current: hostIdx, dir: 1, drawnCardId: null, winner: null, startedAt: Date.now(), seq: 0, last: null };
+    st.game = { deck, hands, discard: [top], color: top.color, current: hostIdx, dir: 1, drawnCardId: null, winner: null, startedAt: Date.now(), seq: 0, last: null,
+      unoPending: -1, unoCalled: [false, false, false, false], unoBotCatchAt: 0 };
     st.phase = 'playing';
     st.timerAt = 0; st.timerKind = null;
   }
@@ -287,6 +307,8 @@ export class UnoRoom extends DurableObject {
     if (ci < 0) return '手牌里没有这张牌';
     const card = hand[ci], top = this.topCard();
     if (!this.canPlay(card, top, g.color)) return '这张牌不符合出牌规则';
+    // 联机版经典 UNO 网游规则：打最后一张牌前必须先喊 UNO
+    if (hand.length === 1 && !g.unoCalled[seatIdx]) return '请先喊 UNO，再打最后一张牌';
     let chosen = null;
     if (card.color === 'wild') {
       if (!COLORS.includes(color)) return '万能牌需要先选颜色';
@@ -296,8 +318,19 @@ export class UnoRoom extends DurableObject {
     g.discard.push(card);
     g.color = chosen || card.color;
     g.drawnCardId = null;
+    // 出牌后的 UNO 待喊状态（真人与 AI 同规则）
+    if (hand.length === 1) {
+      const isBot = !!(st.seats[seatIdx] && st.seats[seatIdx].bot);
+      const shout = isBot ? Math.random() >= 0.25 : false;   // AI 75% 喊、25% 忘喊给玩家抓
+      g.unoCalled[seatIdx] = shout;
+      g.unoPending = shout ? -1 : seatIdx;
+      g.unoBotCatchAt = 0;
+    } else if (g.unoPending === seatIdx) {
+      g.unoPending = -1; g.unoCalled[seatIdx] = false;
+    }
     let extra = 0;
     if (hand.length === 0) {
+      g.unoPending = -1;
       g.winner = seatIdx; st.phase = 'over'; st.timerAt = 0; st.timerKind = null;
       g.last = { seq: ++g.seq, by: seatIdx, act: 'play', card, color: g.color, n: 0 };
       return null;
@@ -325,6 +358,7 @@ export class UnoRoom extends DurableObject {
     const card = this.drawOne(g);
     if (!card) { g.current = this.nextIdx(seatIdx, g.dir); return null; }
     g.hands[seatIdx].push(card);
+    if (g.unoPending === seatIdx) { g.unoPending = -1; g.unoCalled[seatIdx] = false; g.unoBotCatchAt = 0; }
     g.last = { seq: ++g.seq, by: seatIdx, act: 'draw', n: 1 };
     const top = this.topCard();
     if (this.canPlay(card, top, g.color)) {
@@ -344,6 +378,35 @@ export class UnoRoom extends DurableObject {
     g.current = this.nextIdx(seatIdx, g.dir);
     g.last = { seq: ++g.seq, by: seatIdx, act: 'pass', n: 0 };
     return null;
+  }
+
+  penalizeUno(target, by) {
+    const st = this.state, g = st && st.game;
+    if (!g || st.phase !== 'playing') return false;
+    if (g.unoPending !== target || g.unoCalled[target] || g.hands[target].length !== 1) return false;
+    for (let k = 0; k < 2; k++) { const c = this.drawOne(g); if (c) g.hands[target].push(c); }
+    g.unoPending = -1; g.unoCalled[target] = false; g.unoBotCatchAt = 0;
+    g.last = { seq: ++g.seq, by, act: 'catch', target, n: 2 };
+    return true;
+  }
+  // AI 补位有 70% 概率抓漏：真人剩 1 张且未喊 UNO 时触发（30% 放过，仍可补喊）
+  async checkUnoBotCatch() {
+    const st = this.state, g = st && st.game;
+    if (!g || st.phase !== 'playing' || g.unoPending < 0 || g.unoCalled[g.unoPending]) return false;
+    const target = g.unoPending;
+    const tSeat = st.seats[target];
+    if (!tSeat || tSeat.bot || g.hands[target].length !== 1) return false;
+    const bots = st.seats.map((s, i) => (s && s.bot) ? i : -1).filter(i => i >= 0);
+    if (!bots.length) return false;
+    if (!g.unoBotCatchAt) {
+      g.unoBotCatchAt = Math.random() < 0.70 ? Date.now() + 900 : -1;
+      return false;
+    }
+    if (g.unoBotCatchAt < 0 || Date.now() < g.unoBotCatchAt) return false;
+    if (!this.penalizeUno(target, bots[0])) return false;
+    this.kick();
+    this.ctx.waitUntil(this.runBotsPaced());
+    return true;
   }
 
   // AI 一步：能出就出一张（'played'）；不能出就只摸一张（'drew'，摸到能出的记 drawnCardId，等 BOT_DRAW_WAIT 后再出）
@@ -430,6 +493,7 @@ export class UnoRoom extends DurableObject {
       while (guard++ < 24) {
         const st = this.state;
         if (!st || st.phase !== 'playing' || !st.game) break;
+        await this.checkUnoBotCatch();   // AI 70% 抓漏：玩家剩 1 张未喊 UNO 时触发
         const g = st.game;
         const cur = st.seats[g.current];
         if (!cur) break;
@@ -509,6 +573,7 @@ export class UnoRoom extends DurableObject {
       return;
     }
     if (st.phase !== 'playing' || !st.game) return;
+    await this.checkUnoBotCatch();
     if (st.timerAt && Date.now() + 50 < st.timerAt) return;   // 旧闹钟
     const g = st.game;
     const cur = st.seats[g.current];
@@ -547,6 +612,7 @@ export class UnoRoom extends DurableObject {
         hand: seatIdx >= 0 ? g.hands[seatIdx] : [],
         drawnCardId: g.drawnCardId, winner: g.winner,
         last: g.last || null,
+        unoPending: g.unoPending ?? -1, unoCalled: g.unoCalled || [false, false, false, false],
       } : null,
     };
   }
@@ -624,20 +690,30 @@ export class Matchmaker extends DurableObject {
       }
       if (!waiting.length) return;
       waiting.sort((x, y) => x.a.since - y.a.since);   // 等得最久的优先
-      let group = null;
+      const readySince = Number((await this.ctx.storage.get('readySince')) || 0);
+      let group = null, fillLeft = 0, nextAlarm = 0;
       if (waiting.length >= MATCH_MIN_HUMANS) {
-        const anchor = waiting[0];
-        // 优先凑 RP 最接近的 2~4 位真人；不跨段位硬凑单人 AI 局
-        const rest = waiting.slice(1).sort((x, y) => Math.abs(x.a.rp - anchor.a.rp) - Math.abs(y.a.rp - anchor.a.rp));
-        group = [anchor, ...rest.slice(0, 3)];
+        const since = readySince || now;
+        if (!readySince) await this.ctx.storage.put('readySince', since);
+        fillLeft = Math.max(0, MATCH_FILL_MS - (now - since));
+        if (waiting.length >= MAX_SEATS || fillLeft <= 0) {
+          const anchor = waiting[0];
+          // 优先凑 RP 最接近的 2~4 位真人；不跨段位硬凑单人 AI 局
+          const rest = waiting.slice(1).sort((x, y) => Math.abs(x.a.rp - anchor.a.rp) - Math.abs(y.a.rp - anchor.a.rp));
+          group = [anchor, ...rest.slice(0, MAX_SEATS - 1)];
+          await this.ctx.storage.delete('readySince');
+        } else {
+          nextAlarm = now + fillLeft;
+        }
+      } else {
+        if (readySince) await this.ctx.storage.delete('readySince');
+        nextAlarm = Math.min(...waiting.map(w => w.a.since + MATCH_LIMIT_MS));
+      }
+      for (const w of waiting) {
+        try { w.ws.send(JSON.stringify({ t: 'match_status', waiting: waiting.length, need: MATCH_MIN_HUMANS, fillLeft, elapsed: now - w.a.since, limit: MATCH_LIMIT_MS })); } catch (e) {}
       }
       if (!group) {
-        // 广播当前排队人数；alarm 只设到最早超时点，避免每秒唤醒
-        for (const w of waiting) {
-          try { w.ws.send(JSON.stringify({ t: 'match_status', waiting: waiting.length, need: MATCH_MIN_HUMANS, elapsed: now - w.a.since, limit: MATCH_LIMIT_MS })); } catch (e) {}
-        }
-        const soonest = Math.min(...waiting.map(w => w.a.since + MATCH_LIMIT_MS));
-        await this.ctx.storage.setAlarm(Math.max(now + 1000, soonest));
+        await this.ctx.storage.setAlarm(Math.max(now + 1000, nextAlarm));
         return;
       }
       await this.form(group);

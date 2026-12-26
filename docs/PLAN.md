@@ -4,7 +4,7 @@
 > 原则：**纯免费、无广告、无充值、无属性加成**；玩法与房间全开，不绑 B 站号；三连/关注只送外观和 UO。
 > 节奏：按批次小步走，每批结束都保持「可运行 + 自测通过 + 可回滚（git tag）」。
  
-> 当前版本：`2026-12-26.2580`（B0 ~ B6 已完成；B6.7 限定池整屏 + 抽卡动画；B7：触屏高画质降负 + 性能自测（全量诊断 + 对照实验 B/C）+ 陪跑传说改色 + 旋转缩放修复）
+> 当前版本：`2026-12-26.2590`（B0 ~ B6 已完成；B6.7 限定池整屏 + 抽卡动画；B7：触屏高画质降负 + 性能自测（全量诊断 + 五相对照 A~E）+ 陪跑传说改色 + 旋转缩放修复）
 
 ### 进度
 
@@ -178,6 +178,7 @@
   - 实测（同页 A/B，`@6x` CPU 降速，2 秒主线程 Task）：对局 1855ms → **103ms**（18x）；商城皮肤页 1975ms → **66ms**（30x）；冻结后对局置闲 0 个运行中动画、商城只剩 3 个瞬时过渡。截图 shots2/p4-game-touch-high.png、p4-shop-touch-high.png。
   - 待做 / 评估：真机 GPU 侧（图层/显存）没条件测；DPR 上限在纯 DOM 渲染下无直接手段，暂未做；`verify-perf3` 的开局 <200ms@6x 阈值处于临界（188~256ms 波动，属既有抖动，非本次引入）。
 - **性能自测（2520）**：设置 →「⏱ 性能自测」按钮 → 经典场开局 + AI 托管自动出牌 30 秒（局终自动续下一局）；顶部 HUD 实时显示 FPS / 帧耗 / 剩余秒；结束后出报告（平均 FPS、中位/95/99% 帧耗、最差单帧、1% Low、最低 1 秒、掉帧>33ms / 卡顿>50ms / 冻帧>100ms 计数、评级 A/B/C/D），可一键复制或导出 `uno-perf-YYYYMMDD-HHMM.txt`。
+- **五相对照（2590）**：2580 真机：A 42.8fps/冻帧53；B 空闲菜单 8s 51.2fps/最慢227/>50ms 20次/>100ms 3次 —— 空闲也卡；C 静音对局 45.6fps/>100ms 14次/10s（关音频只略好，不是音频）。故 2590 再追加两相：D 低画质对局 10s（SAVE.quality=0 + applyPerf：关粒子/关阴影/关动画，结束后恢复原画质）；E 空白对照 6s（#wrap display:none，只剩 rAF 计数）。判读：E 仍卡→环境/宿主线程；E 干净而 D 卡→低画质本身不够；D 干净 vs A 卡→高画质特效是主因、触屏该默认降档。
 - **对照实验（2580）**：2570 真机报告：avg 38.1fps / 中位 16.7 / 帧耗分布 17~33ms 竟有 493 帧、100~400ms 58 次；LoAF 64 条 脚本 11071ms 但所有被包裹函数/回调合计仅 ~2s，堆恒定 13.6MB 无回落，block 0、scripts 空、style+layout 154ms、paint 425ms —— 主线程被「看不见的东西」占住。2580 在 A 相（正常对局 30s）结束后追加两相对照：B 空闲主菜单 8s（无对局无出牌，只跑 rAF 计帧）；C 静音对局 10s（BGM.stop + SFX_ON=false，其余同 A，结束后恢复音频状态）。报告末尾自动补齐两行统计。判读：B 也卡→环境（WebView/宿主 UI 线程抢占，非游戏代码）；B 不卡 C 卡→音频；B 不卡 C 不卡只 A 卡→对局渲染/交互路径。
 - **诊断全量版（2570）**：用户要求一次跑完拿全信息（上传/审核麻烦）。报告新增：帧耗分布七桶；脚本/回调耗时前 18（函数 + SND 全部方法 + setTimeout/setInterval/rAF 按 回调名@注册行号）；API 探针（getBoundingClientRect/animate/querySelector(All)/appendChild/localStorage set+get/innerHTML/BaseAudioContext 全部节点创建次数）；JS 堆（起始/峰值/结束/回落次数）+ 慢帧堆值；longtask 列表；LoAF 前 8 条含 scripts 明细与 block；慢帧现场（>50ms，前 14，含最近动作 + 之前一串动作时间线）；环境行（BGM/音效/真实音效开关、AudioCtx state/sampleRate/baseLatency、screen/vv 尺寸、可见性事件、blur 次数、堆上限）。
 - **诊断二轮（2560）**：2550 真机报告：平均 51.8fps / 中位 15.9ms / p99 188ms / 冻帧 40 次；LoAF 54 条累计 脚本 7345ms（style+layout 74ms、paint/gpu 781ms、forced 0），但被包裹的 render/flyOut/doPlay 等合计仅 ~220ms，且 LoAF 的 scripts 明细为空 → 300ms 阻塞不在已包裹函数、也不在样式/绘制。2560 追加：① 包裹全部 SND 方法 + toast/endRound/cardHTML/cardClassStr 等；② 拦截 setTimeout/setInterval/rAF 按「回调名@注册行号」计时（验证：人为 180ms 阻塞会被 setTimeout:busyBlock 抓到）；③ performance.memory 堆采样（起始/峰值/结束 + 回落次数），慢帧现场带堆值（区分 GC 停顿）；④ 慢帧现场去掉 document.getAnimations()（可能自激），改记粒子数与堆值。

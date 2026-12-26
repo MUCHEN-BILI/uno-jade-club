@@ -7250,7 +7250,7 @@ function perfTestFinish(){
   }catch(e){}
   L.push('──────────────────────────────');
   L.push('评级：'+grade);
-  L.push('—— 对照实验正在运行：先空闲 8 秒(B)，再静音对局 10 秒(C)，约 25 秒后本报告自动补齐 ——');
+  L.push('—— 对照实验正在运行：B 空闲 8s → C 静音对局 10s → D 低画质对局 10s → E 空白 6s；约 45 秒后本报告自动补齐，等到出现「E 空白对照」那一行再复制 ——');
   window.__perfReportTxt=L.join('\n');
   $('perfReportText').textContent=window.__perfReportTxt;
   $('perfReport').classList.add('show');
@@ -7275,7 +7275,7 @@ function perfCtlRun(L){
   const out=function(){ window.__perfReportTxt=L.join('\n'); $('perfReportText').textContent=window.__perfReportTxt; };
   let bgmWas=false;
   try{ bgmWas=(typeof BGM!=='undefined'&&BGM.playing); }catch(e){}
-  L.push('── 对照实验（同一台机同一次测试；B、C 紧跟在 A 之后） ──');
+  L.push('── 对照实验（同一台机同一次测试；B~E 依次接在 A 之后） ──');
   out();
   const setAud=function(on){
     try{ if(bgmWas){ if(on)BGM.start(); else BGM.stop(); } }catch(e){}
@@ -7302,11 +7302,49 @@ function perfCtlRun(L){
               try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
               L.push(perfCtlLine('C 静音对局（BGM+音效全关，其余同 A）',10000,st));
               out();
+              low();
             });
           }else if(started){ kick(); }
         }catch(e){}
       },150);
     },300);
+  };
+  const low=function(){
+    let q0=2;
+    try{ q0=SAVE.quality|0; SAVE.quality=0; if(typeof applyPerf==='function')applyPerf(); if(typeof applySkin==='function')applySkin(); }catch(e){}
+    try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
+    setTimeout(function(){
+      try{ gameMode='classic'; myChar=null; try{ matchBusy=false; }catch(e){} startGame(); }catch(e){}
+      let started=false;
+      const w=setInterval(function(){
+        try{
+          if(gameOver){ try{ startGame(); }catch(e){} return; }
+          if(phase==='human'&&!busy&&!dealing){
+            if(started){ kick(); return; }
+            started=true; clearInterval(w); kick();
+            perfCtlCollect(10000,function(st){
+              autoPlay=false; try{ if(typeof updateAutoBadge==='function')updateAutoBadge(); }catch(e){}
+              try{ SAVE.quality=q0; if(typeof applyPerf==='function')applyPerf(); if(typeof applySkin==='function')applySkin(); if(typeof syncQualityUI==='function')syncQualityUI(); }catch(e){}
+              try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
+              L.push(perfCtlLine('D 低画质对局（画质=低/极简：关粒子·关阴影·关动画，音频同 A）',10000,st));
+              out();
+              blank();
+            });
+          }else if(started){ kick(); }
+        }catch(e){}
+      },150);
+    },300);
+  };
+  const blank=function(){
+    setTimeout(function(){
+      let wrap=null;
+      try{ wrap=$('wrap'); if(wrap)wrap.style.display='none'; }catch(e){}
+      perfCtlCollect(6000,function(st){
+        try{ if(wrap)wrap.style.display=''; }catch(e){}
+        L.push(perfCtlLine('E 空白对照（整个游戏画面隐藏，仅 rAF 计数）',6000,st));
+        out();
+      });
+    },500);
   };
   const idle=function(){
     try{ if(typeof inGameNow==='function'&&inGameNow()&&!gameOver)doExitGame(); }catch(e){}
@@ -8572,7 +8610,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2580';
+window.__BUILD__='2026-12-26.2590';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

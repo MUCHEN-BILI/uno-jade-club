@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const PROMO = path.join(ROOT, 'promo');
 const OUT = path.join(PROMO, '.video');
-const FRAMES = path.join(PROMO, '.frames', 'v5');
+const FRAMES = path.join(PROMO, '.frames', 'v7');
 const NEW_FF = 'D:/doooo/.ffmpeg-new/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe';
 const OLD_FF = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe';
 const FFMPEG = fs.existsSync(NEW_FF) ? NEW_FF : OLD_FF;
@@ -347,27 +347,102 @@ async function sceneShowcase(p, u, t, state) {
   await camera(p, s, fx, fy, '.shell');
 }
 
-/* ── 幕 8：收尾 CTA（回大厅定格） ── */
-async function initOnline(p) {
+async function injectTitle(p, text, sub) {
+  await p.evaluate(([text, sub]) => {
+    let t = document.getElementById('promoTitle');
+    if (!t) { t = document.createElement('div'); t.id = 'promoTitle'; document.body.appendChild(t); }
+    t.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(10,8,18,.52),rgba(6,6,10,.76))';
+    t.innerHTML = `<div style="font-family:Microsoft YaHei,sans-serif;font-weight:900;font-size:132px;line-height:1.05;letter-spacing:8px;text-align:center;color:#fff6dc;-webkit-text-stroke:5px #5a2408;text-shadow:0 8px 0 #421806,0 0 60px rgba(255,196,80,.85)">${text}</div>` +
+      `<div style="margin-top:26px;font:700 32px Microsoft YaHei;letter-spacing:8px;color:#ffd166;text-shadow:0 3px 0 #4a1c06">${sub}</div>`;
+  }, [text, sub]);
+}
+const titleOpacity = (p, v) => p.evaluate(v => {
+  const t = document.getElementById('promoTitle'); if (t) t.style.opacity = String(v);
+}, clamp(v, 0, 1));
+
+/* ── 幕 1：开场大字 + 大厅 ── */
+async function initOpen(p) {
   await setupBase(p);
   await p.evaluate(() => {
-    ['onlineOverlay','rankOverlay','modeOverlay','shopOverlay','eventsOverlay','hallOfFameOverlay']
+    ['onlineOverlay','rankOverlay','modeOverlay','shopOverlay','eventsOverlay','hallOfFameOverlay','toyGiftOverlay']
       .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
     fitMenu();
+  });
+  await injectTitle(p, '在 B 站 打 UNO', 'UNO 翡翠牌馆 · 全服两百个编号');
+  return {};
+}
+async function sceneOpen(p, u, t, state) {
+  await p.evaluate(() => window.__clock.step(1000/60));
+  await titleOpacity(p, u < 0.24 ? 1 - u/0.24 : 0);
+  const s = lerp(1, 1.07, easeInOut(clamp(u/0.9,0,1)));
+  await camera(p, s, W/2, H/2 + 20);
+}
+
+/* ── 幕 5：随机匹配界面（不录创建房间内部） ── */
+async function initMatch(p) {
+  await setupBase(p);
+  await p.evaluate(() => {
+    SAVE.rank = {tier:6,sub:2,rp:50,placed:5,pw:12,streak:4,shield:1,seasonWins:42,seasonLosses:8};
+    SAVE.rankClaimed=[0,1,2,3,4,5]; saveGame();
+    openOnlineLobby();
+    for (let i=0;i<10;i++) window.__clock.step(1000/60);
+  });
+  return { step: 0 };
+}
+async function sceneMatch(p, u, t, state) {
+  await p.evaluate(() => window.__clock.step(1000/60));
+  if (state.step === 0 && u >= 0.18) {
+    state.step = 1;
+    await p.evaluate(() => { const b=document.getElementById('onlineQuick'); if (b) b.click(); }).catch(()=>{});
+  }
+  if (state.step === 1 && u >= 0.82) {
+    state.step = 2;
+    await p.evaluate(() => { try { onlineCancelMatch(); } catch(e){} }).catch(()=>{});
+  }
+  const k = easeInOut(clamp(u/0.6,0,1));
+  await camera(p, lerp(1, 1.16, k), W/2, lerp(H/2, H/2+30, k));
+}
+
+/* ── 幕 6：三连福利 ── */
+async function initGift(p) {
+  await setupBase(p);
+  await p.evaluate(() => {
+    // openToyGifts() 在非 Toy 环境会直接 return，采集时直接展开弹窗
+    const ov = document.getElementById('toyGiftOverlay');
+    if (ov) ov.classList.add('show');
+    try { renderToyGifts(); } catch(e){}
     for (let i=0;i<10;i++) window.__clock.step(1000/60);
   });
   return {};
 }
-async function sceneOnline(p, u, t, state) {
+async function sceneGift(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  const s = lerp(1, 1.08, easeInOut(clamp(u/0.85,0,1)));
-  const fy = lerp(H/2, H/2+30, easeInOut(u));
-  await camera(p, s, W/2, fy);
+  const k = easeInOut(clamp(u/0.85,0,1));
+  await camera(p, lerp(1, 1.14, k), lerp(W/2, 1320, k), lerp(H/2, H/2+20, k));
 }
 
-const SCENES = { intro:[initIntro,sceneIntro], table:[initTable,sceneTable], uno:[initUno,sceneUno],
-  modes:[initModes,sceneModes], pool:[initPool,scenePool], hall:[initHall,sceneHall],
-  showcase:[initShowcase,sceneShowcase], online:[initOnline,sceneOnline] };
+/* ── 幕 10：结尾大字回扣 ── */
+async function initEnd(p) {
+  await setupBase(p);
+  await p.evaluate(() => {
+    ['onlineOverlay','rankOverlay','modeOverlay','shopOverlay','eventsOverlay','hallOfFameOverlay','toyGiftOverlay']
+      .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
+    fitMenu();
+  });
+  await injectTitle(p, '在 B 站 抢编号', '评论区 · 简介 找链接');
+  return {};
+}
+async function sceneEnd(p, u, t, state) {
+  await p.evaluate(() => window.__clock.step(1000/60));
+  await titleOpacity(p, u > 0.60 ? clamp((u - 0.60)/0.14, 0, 1) : 0);
+  const s = lerp(1, 1.08, easeInOut(clamp(u/0.85,0,1)));
+  await camera(p, s, W/2, H/2 + 20);
+}
+
+const SCENES = { open:[initOpen,sceneOpen], table:[initTable,sceneTable], uno:[initUno,sceneUno],
+  modes:[initModes,sceneModes], match:[initMatch,sceneMatch], gift:[initGift,sceneGift],
+  pool:[initPool,scenePool], hall:[initHall,sceneHall], showcase:[initShowcase,sceneShowcase],
+  end:[initEnd,sceneEnd] };
 const TRANSITIONS = ['fadewhite','slideleft','fadeblack','wipeup','circlecrop','dissolve'];
 
 function buildAss(lines) {

@@ -6890,10 +6890,23 @@ if($('setCopyDiag'))$('setCopyDiag').onclick=()=>{try{window.__copyDiag();}catch
 /*__P5__perf-test__START__*/
 const PERF_TEST_MS=30000;
 let PT=null;
-/* ── P7 诊断：功能耗时（含嵌套）+ 定时器/rAF 回调耗时 + 堆采样 + 浏览器长帧（LoAF） ── */
-const PFN_FNS=["render","applyEquipped","applySkin","applyPerf","sparkBurst","flyOut","flyIn","doPlay","aiTurn","beginTurn","autoPlayTurn","onCardClick","startTurnTimer","stopTurnTimer","say","hint","toast","legendPlayFx","mythicFx","clockTo12","clockStartSweep","clockStopSweep","renderSkillHUD","renderStackUI","startGame","endRound","doExitGame","updateAutoBadge","cardHTML","cardClassStr","showUnoCallBtn","applyEquipped"];
-function _ptAdd(name,d){try{if(PT&&PT.phase==='run'&&PT.prof){const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});r.n++;r.tot+=d;if(d>r.max)r.max=d;}}catch(e){}}
-function _pf(name,t0){_ptAdd(name,performance.now()-t0);}
+/* ── P7 诊断：函数/回调耗时 + API 探针 + 堆采样 + LoAF 长帧 + 长任务 ── */
+const PFN_FNS=['render','applyEquipped','applySkin','applyPerf','sparkBurst','flyOut','flyIn','doPlay','aiTurn','beginTurn','autoPlayTurn','onCardClick','startTurnTimer','stopTurnTimer','say','hint','toast','legendPlayFx','mythicFx','clockTo12','clockStartSweep','clockStopSweep','renderSkillHUD','renderStackUI','startGame','endRound','doExitGame','updateAutoBadge','cardHTML','cardClassStr','showUnoCallBtn','syncQualityUI'];
+function _ptAdd(name,d){
+  try{
+    if(!PT||PT.phase!=='run'||!PT.prof)return;
+    const r=PT.prof[name]||(PT.prof[name]={n:0,tot:0,max:0});
+    r.n++;r.tot+=d;if(d>r.max)r.max=d;
+  }catch(e){}
+}
+function _actPush(name,d){
+  try{
+    if(!PT||PT.phase!=='run'||!PT.actBuf)return;
+    PT.actBuf.push(name+'('+Math.round(d)+')@'+((performance.now()-PT.t0)/1000).toFixed(2));
+    if(PT.actBuf.length>16)PT.actBuf.shift();
+  }catch(e){}
+}
+function _pf(name,t0){const d=performance.now()-t0;_ptAdd(name,d);_actPush(name,d);}
 function _heapNow(){try{return (window.performance&&performance.memory)?performance.memory.usedJSHeapSize:-1;}catch(e){return -1;}}
 function perfWrapOne(name,orig,holder){
   try{
@@ -6908,9 +6921,23 @@ function perfWrapOne(name,orig,holder){
     return orig;
   }catch(e){return null;}
 }
+function _perfHookApi(obj,key,label){
+  try{
+    if(!obj||typeof obj[key]!=='function'||obj[key].__pw)return;
+    const orig=obj[key];
+    const w=function(){
+      const a=performance.now();
+      try{return orig.apply(this,arguments);}
+      finally{_ptAdd('API:'+label,performance.now()-a);}
+    };
+    w.__pw=true;
+    PT.origApi.push([obj,key,orig]);
+    obj[key]=w;
+  }catch(e){}
+}
 function perfWrapStart(){
   if(!PT)return;
-  PT.origFns=PT.origFns||{};
+  PT.origFns=PT.origFns||{}; PT.origApi=PT.origApi||[]; PT.origTimers=PT.origTimers||{};
   PFN_FNS.forEach(function(name){
     try{
       const f=window[name];
@@ -6918,6 +6945,7 @@ function perfWrapStart(){
       perfWrapOne(name+'()',f,function(k,o,w){PT.origFns[name]=o;try{window[name]=w;}catch(e){}});
     }catch(e){}
   });
+  // 音效：SND 上所有方法 + RealSfx.play
   try{
     if(window.SND)Object.keys(SND).forEach(function(k){
       try{
@@ -6926,9 +6954,9 @@ function perfWrapStart(){
       }catch(e){}
     });
   }catch(e){}
+  // 定时器 / rAF 回调：按「回调名@注册行号」归因
   try{
-    PT.origTimers={};
-    ["setTimeout","setInterval","requestAnimationFrame"].forEach(function(kind){
+    ['setTimeout','setInterval','requestAnimationFrame'].forEach(function(kind){
       const orig=window[kind]; if(typeof orig!=='function')return;
       PT.origTimers[kind]=orig;
       window[kind]=function(fn){
@@ -6938,14 +6966,44 @@ function perfWrapStart(){
         const nm=(fn.name||'anon')+line;
         const w=function(){
           const a=performance.now();
-          try{return fn.apply(this,arguments);}
-          finally{_ptAdd(kind+':'+nm,performance.now()-a);}
+          const r=fn.apply(this,arguments);
+          const d=performance.now()-a;
+          _ptAdd(kind+':'+nm,d);
+          if(d>=1)_actPush(kind+':'+nm,d);
+          return r;
         };
         w.__pw=true;
         const args=Array.prototype.slice.call(arguments); args[0]=w;
         return orig.apply(this,args);
       };
     });
+  }catch(e){}
+  // 高频 API 探针（只计数+计时，不改行为）
+  try{
+    _perfHookApi(Element.prototype,'getBoundingClientRect','gBCR');
+    _perfHookApi(Element.prototype,'animate','animate');
+    _perfHookApi(Element.prototype,'querySelector','el.qs');
+    _perfHookApi(Element.prototype,'querySelectorAll','el.qsa');
+    _perfHookApi(Element.prototype,'appendChild','appendChild');
+    _perfHookApi(Document.prototype,'querySelector','doc.qs');
+    _perfHookApi(Document.prototype,'querySelectorAll','doc.qsa');
+    _perfHookApi(Storage.prototype,'setItem','localStorage.set');
+    _perfHookApi(Storage.prototype,'getItem','localStorage.get');
+    if(window.BaseAudioContext){
+      ['createOscillator','createBufferSource','createGain','createBiquadFilter','createDynamicsCompressor','createDelay','createAnalyser'].forEach(k=>{
+        try{ if(BaseAudioContext.prototype[k]&&!BaseAudioContext.prototype[k].__pw){ const orig=BaseAudioContext.prototype[k]; const w=function(){ _ptAdd('API:audio.'+k,0); return orig.apply(this,arguments); }; w.__pw=true; PT.origApi.push([BaseAudioContext.prototype,k,orig]); BaseAudioContext.prototype[k]=w; } }catch(e){}
+      });
+    }
+    try{
+      const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+      if(d&&d.set&&!d.set.__pw){
+        const oset=d.set;
+        const nset=function(v){const a=performance.now();try{return oset.call(this,v);}finally{_ptAdd('API:innerHTML',performance.now()-a);}};
+        nset.__pw=true;
+        Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:nset});
+        PT.origDesc=PT.origDesc||[]; PT.origDesc.push(d);
+      }
+    }catch(e){}
   }catch(e){}
 }
 function perfWrapEnd(){
@@ -6959,37 +7017,65 @@ function perfWrapEnd(){
     });
     PT.origFns=null;
   }
+  if(PT.origApi){
+    PT.origApi.forEach(function(it){try{it[0][it[1]]=it[2];}catch(e){}});
+    PT.origApi=null;
+  }
+  if(PT.origDesc){
+    PT.origDesc.forEach(function(d){try{Object.defineProperty(Element.prototype,'innerHTML',d);}catch(e){}});
+    PT.origDesc=null;
+  }
   if(PT.origTimers){
     Object.keys(PT.origTimers).forEach(function(k){try{window[k]=PT.origTimers[k];}catch(e){}});
     PT.origTimers=null;
   }
+  try{ if(PT.visHandler)document.removeEventListener('visibilitychange',PT.visHandler); }catch(e){}
+  try{ if(PT.blurHandler)window.removeEventListener('blur',PT.blurHandler); if(PT.focusHandler)window.removeEventListener('focus',PT.focusHandler); }catch(e){}
+  try{ if(PT.ltObs)PT.ltObs.disconnect(); if(PT.loafObs)PT.loafObs.disconnect(); }catch(e){}
 }
 function perfLoafStart(){
   try{
     if(!('PerformanceObserver' in window))return;
-    const sup=(PerformanceObserver.supportedEntryTypes||[]);
-    if(sup.indexOf('long-animation-frame')<0)return;
-    PT.loafSupported=true;
-    PT.loafObs=new PerformanceObserver(function(list){
-      for(const e of list.getEntries()){
-        if(!PT||PT.phase!=='run'||e.startTime<PT.t0)continue;
-        let sc=0,sl=0;const scripts=[];
-        try{
-          for(const s of (e.scripts||[])){
-            sc+=(s.duration||0);sl+=(s.forcedStyleAndLayoutDuration||0);
-            scripts.push(((s.sourceFunctionName||s.name||'?')+'').slice(0,32)+':'+Math.round(s.duration||0));
-          }
-        }catch(_){}
-        const rs=e.renderStart||(e.startTime+(e.duration||0)),ss=e.styleAndLayoutStart||rs;
-        PT.loaf.push({t:+((e.startTime-PT.t0)/1000).toFixed(1),dur:Math.round(e.duration||0),block:Math.round(e.blockingDuration||0),
-          script:Math.round(sc),forced:Math.round(sl),
-          layout:Math.round(Math.max(0,ss-rs)),
-          after:Math.round(Math.max(0,e.startTime+(e.duration||0)-ss)),
-          before:Math.round(Math.max(0,rs-e.startTime)),
-          scripts:scripts.slice(0,6).join(' ')});
-      }
-    });
-    PT.loafObs.observe({type:'long-animation-frame',buffered:false});
+    const sup=PerformanceObserver.supportedEntryTypes||[];
+    if(sup.indexOf('longtask')>=0){
+      try{
+        PT.ltObs=new PerformanceObserver(function(l){
+          for(const e of l.getEntries()){ if(PT&&PT.phase==='run'&&e.startTime>=PT.t0)PT.lt.push(Math.round(e.duration||0)); }
+        });
+        PT.ltObs.observe({type:'longtask',buffered:false});
+      }catch(e){}
+    }
+    if(sup.indexOf('long-animation-frame')>=0){
+      PT.loafSupported=true;
+      PT.loafObs=new PerformanceObserver(function(list){
+        for(const e of list.getEntries()){
+          if(!PT||PT.phase!=='run'||e.startTime<PT.t0)continue;
+          let sc=0,sl=0;const scripts=[];
+          try{
+            for(const s of (e.scripts||[])){
+              sc+=(s.duration||0);sl+=(s.forcedStyleAndLayoutDuration||0);
+              scripts.push(((s.sourceFunctionName||s.invoker||s.name||'?')+'').slice(0,24)+':'+Math.round(s.duration||0));
+            }
+          }catch(_){}
+          const end=e.startTime+(e.duration||0);
+          const rs=(typeof e.renderStart==='number'&&e.renderStart>0)?e.renderStart:end;
+          const ss=(typeof e.styleAndLayoutStart==='number'&&e.styleAndLayoutStart>0)?e.styleAndLayoutStart:rs;
+          PT.loaf.push({t:+((e.startTime-PT.t0)/1000).toFixed(1),dur:Math.round(e.duration||0),block:Math.round(e.blockingDuration||0),
+            script:Math.round(sc),forced:Math.round(sl),
+            layout:Math.round(Math.max(0,ss-rs)),
+            after:Math.round(Math.max(0,end-ss)),
+            before:Math.round(Math.max(0,rs-e.startTime)),
+            scripts:scripts.slice(0,8).join(' ')});
+        }
+      });
+      PT.loafObs.observe({type:'long-animation-frame',buffered:false});
+    }
+  }catch(e){}
+  try{
+    PT.visHandler=function(){ if(PT&&PT.phase==='run')PT.vis.push(+((performance.now()-PT.t0)/1000).toFixed(1)+':'+document.visibilityState); };
+    document.addEventListener('visibilitychange',PT.visHandler);
+    PT.blurHandler=function(){ if(PT&&PT.phase==='run')PT.blurCount++; };
+    window.addEventListener('blur',PT.blurHandler);
   }catch(e){}
 }
 function perfCompute(frames,durMs){
@@ -7012,7 +7098,7 @@ function perfTestBegin(){
     const pw=$('pwModal'); if(pw) pw.classList.remove('show');
     if(typeof inGameNow==='function'&&inGameNow()&&!gameOver){ try{doExitGame();}catch(e){} }
     if(typeof gamePaused==='boolean') gamePaused=false;
-    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0,prof:{},loaf:[],loafObs:null,slowInfo:[],origFns:null,hStart:0,hMax:0,hLast:-1,gc:0,gcSum:0};
+    PT={on:true,phase:'wait',frames:[],t0:0,dur:PERF_TEST_MS,hudAt:0,hudCnt:0,hudT:0,last:0,prof:{},loaf:[],loafObs:null,ltObs:null,lt:[],vis:[],blurCount:0,actBuf:[],slowInfo:[],origFns:null,origApi:null,origDesc:null,hist:[0,0,0,0,0,0,0],hStart:0,hMax:0,hLast:-1,gc:0,gcSum:0};
     $('perfReport').classList.remove('show');
     $('perfHud').classList.add('show');
     $('perfHud').innerHTML='<span>⏱ 性能自测 · 准备开局…</span>';
@@ -7033,7 +7119,7 @@ function perfTestWatch(){
   if(!PT||!PT.on)return;
   if(PT.phase==='wait'){
     if(phase==='human'&&!busy&&!dealing){
-      PT.phase='run'; PT.frames=[]; PT.prof={}; PT.loaf=[]; PT.slowInfo=[];
+      PT.phase='run'; PT.frames=[]; PT.prof={}; PT.loaf=[]; PT.slowInfo=[]; PT.lt=[]; PT.vis=[]; PT.blurCount=0; PT.actBuf=[]; PT.hist=[0,0,0,0,0,0,0];
       PT.hStart=0; PT.hMax=0; PT.hLast=-1; PT.gc=0; PT.gcSum=0;
       PT.t0=performance.now(); PT.last=PT.t0; PT.hudAt=0; PT.hudCnt=0; PT.hudT=PT.t0;
       $('perfHud').innerHTML='<span>⏱</span><b id="perfHudFps">--</b><span>FPS</span><i>|</i><span id="perfHudMs">-- ms</span><i>|</i><span id="perfHudLeft">--s</span>';
@@ -7049,7 +7135,10 @@ function perfTestWatch(){
 function perfTestFrame(){
   if(!PT||!PT.on||PT.phase!=='run')return;
   const now=performance.now();
-  PT.frames.push(now-PT.last);
+  const __dt=now-PT.last;
+  PT.frames.push(__dt);
+  // 帧耗分布桶：≤16.7 / 17~33 / 33~50 / 50~100 / 100~200 / 200~400 / >400
+  if(PT.hist){ if(__dt<=16.7)PT.hist[0]++; else if(__dt<=33.4)PT.hist[1]++; else if(__dt<=50)PT.hist[2]++; else if(__dt<=100)PT.hist[3]++; else if(__dt<=200)PT.hist[4]++; else if(__dt<=400)PT.hist[5]++; else PT.hist[6]++; }
   // 堆采样（performance.memory 可用时）：检测 GC 是否与慢帧同步
   const __h=_heapNow();
   if(__h>=0){
@@ -7058,9 +7147,9 @@ function perfTestFrame(){
     if(PT.hLast>=0&&__h<PT.hLast-1048576){PT.gc++;PT.gcSum+=(PT.hLast-__h);}
     PT.hLast=__h;
   }
-  if(now-PT.last>80&&PT.slowInfo.length<24){
+  if(__dt>50&&PT.slowInfo.length<160){
     try{
-      PT.slowInfo.push({t:+((now-PT.t0)/1000).toFixed(1),ms:Math.round(now-PT.last),spark:document.querySelectorAll('.spark').length,dom:document.getElementsByTagName('*').length,mode:phase+'/'+(busy?'b':'-')+'/'+(autoPlay?'A':'-'),act:PT.lastAct||'',heap:__h>0?(__h/1048576).toFixed(1):''});
+      PT.slowInfo.push({t:+((now-PT.t0)/1000).toFixed(1),ms:Math.round(__dt),spark:document.querySelectorAll('.spark').length,dom:document.getElementsByTagName('*').length,mode:phase+'/'+(busy?'b':'-')+'/'+(autoPlay?'A':'-'),act:PT.lastAct||'',heap:__h>0?(__h/1048576).toFixed(1):'',prev:(PT.actBuf||[]).slice(-6).join(' ')});
     }catch(e){}
   }
   PT.last=now; PT.hudCnt++;
@@ -7081,6 +7170,7 @@ function perfTestFinish(){
   const dur=performance.now()-PT.t0; const st=perfCompute(PT.frames,dur);
   const prof=PT.prof||{}, loaf=(PT.loaf||[]).slice(), slowInfo=(PT.slowInfo||[]).slice(), loafOk=!!PT.loafSupported;
   const heap={start:PT.hStart,max:PT.hMax,end:PT.hLast,gc:PT.gc,gcSum:PT.gcSum};
+  const lt=(PT.lt||[]).slice(), vis=(PT.vis||[]).slice(), blurCount=PT.blurCount||0, hist=(PT.hist||[]).slice();
   perfWrapEnd(); try{ if(PT.loafObs)PT.loafObs.disconnect(); }catch(e){}
   PT.on=false; if(PT.watch){clearInterval(PT.watch);PT.watch=null;}
   autoPlay=false; updateAutoBadge();
@@ -7114,31 +7204,49 @@ function perfTestFinish(){
   L.push('1% Low：'+st.low1.toFixed(1)+' fps ｜ 最低 1 秒：'+st.minSec.toFixed(1)+' fps');
   L.push('掉帧(>33ms)：'+st.j33+' 帧 ('+(st.j33/st.n*100).toFixed(1)+'%) ｜ 卡顿(>50ms)：'+st.j50+' 帧 ｜ 冻帧(>100ms)：'+st.j100+' 次');
   if(st.slow&&st.slow.length)L.push('最慢 '+st.slow.length+' 帧：'+st.slow.map(x=>'第 '+x.t+'s '+x.ms+'ms').join(' ｜ '));
+  if(hist&&hist.length===7)L.push('帧耗分布：≤16.7ms '+hist[0]+' ｜ 17~33ms '+hist[1]+' ｜ 33~50ms '+hist[2]+' ｜ 50~100ms '+hist[3]+' ｜ 100~200ms '+hist[4]+' ｜ 200~400ms '+hist[5]+' ｜ >400ms '+hist[6]);
   // ── P7 诊断段：只看能指向根因的东西 ──
   try{
-    const pk=Object.keys(prof).sort((a,b)=>prof[b].tot-prof[a].tot).slice(0,10);
+    const pk=Object.keys(prof).sort((a,b)=>prof[b].tot-prof[a].tot).slice(0,18);
     if(pk.length){
-      L.push('── 脚本/回调耗时（含嵌套，前 10） ──');
+      L.push('── 脚本/回调耗时（含嵌套，前 18；≥3ms 才列） ──');
       pk.forEach(k=>{const r=prof[k];if(r.tot>=3)L.push('  '+k+'：'+Math.round(r.tot)+'ms / '+r.n+' 次 / 单次最慢 '+Math.round(r.max)+'ms');});
     }
     if(heap&&heap.start){
       L.push('── JS 堆：起始 '+(heap.start/1048576).toFixed(1)+'MB ｜ 峰值 '+(heap.max/1048576).toFixed(1)+'MB ｜ 结束 '+(heap.end/1048576).toFixed(1)+'MB ｜ 回落(GC) '+heap.gc+' 次 / 回收 '+(heap.gcSum/1048576).toFixed(1)+'MB ──');
     }
+    try{
+      const ak=Object.keys(prof).filter(k=>k.indexOf('API:audio.')===0);
+      if(ak.length)L.push('── 音频节点创建次数：'+ak.map(k=>k.slice(10)+'×'+prof[k].n).join(' ｜ ')+' ──');
+    }catch(e){}
+    if(lt.length){
+      L.push('── 长任务 longtask：'+lt.length+' 次 ｜ 合计 '+lt.reduce((a,b)=>a+b,0)+'ms ｜ 最长 '+Math.max.apply(null,lt)+'ms ｜ 列表：'+lt.slice(0,24).join(',')+' ──');
+    }
     if(loaf.length){
       const sum=k=>loaf.reduce((a,b)=>a+(b[k]||0),0);
       L.push('── 浏览器长帧 LoAF（'+loaf.length+' 次）累计：脚本 '+sum('before')+'ms ｜ 样式+布局 '+sum('layout')+'ms ｜ 绘制/合成/呈现 '+sum('after')+'ms ｜ 其中脚本内强制样式布局 '+sum('forced')+'ms ──');
-      loaf.slice().sort((a,b)=>b.dur-a.dur).slice(0,5).forEach(f=>{
-        L.push('  第 '+f.t+'s '+f.dur+'ms（script '+f.before+' ｜ style+layout '+f.layout+' ｜ paint/gpu '+f.after+' ｜ forced '+f.forced+'）'+(f.scripts?' ← '+f.scripts:''));
+      loaf.slice().sort((a,b)=>b.dur-a.dur).slice(0,8).forEach(f=>{
+        L.push('  第 '+f.t+'s '+f.dur+'ms（script '+f.before+' ｜ style+layout '+f.layout+' ｜ paint/gpu '+f.after+' ｜ forced '+f.forced+' ｜ block '+f.block+'）'+(f.scripts?' ← '+f.scripts:''));
       });
     }else{
       L.push(loafOk?'── 浏览器长帧：本次无 >50ms 帧记录 ──':'── LoAF 不可用（内核 < Chrome 123），仅功能耗时 ──');
     }
     if(slowInfo.length){
-      L.push('── 慢帧现场（>80ms，前 6 条） ──');
-      slowInfo.slice(0,6).forEach(f=>{
-        L.push('  第 '+f.t+'s '+f.ms+'ms · DOM '+f.dom+' · 粒子 '+f.spark+' · '+f.mode+(f.act?' · 最近动作 '+f.act:'')+(f.heap?' · 堆 '+f.heap+'MB':''));
+      L.push('── 慢帧现场（>50ms，前 14 条；格式 耗时 · DOM · 粒子 · 阶段 · 最近动作 · 堆 · 之前一串动作） ──');
+      slowInfo.slice(0,14).forEach(f=>{
+        L.push('  第 '+f.t+'s '+f.ms+'ms · DOM '+f.dom+' · 粒子 '+f.spark+' · '+f.mode+(f.act?' · 最近动作 '+f.act:'')+(f.heap?' · 堆 '+f.heap+'MB':'')+(f.prev?' · 前情['+f.prev+']':''));
       });
     }
+    // 环境一行（音频/可见性/失焦等）
+    try{
+      let audioInfo='';
+      try{
+        const ac=(typeof audioCtx!=='undefined')?audioCtx:null;
+        audioInfo=(typeof BGM!=='undefined'&&BGM.playing?'BGM 开':'BGM 关')+' · '+(SFX_ON?'音效 开':'音效 关')+' · '+(REAL_SFX_ON?'真实音效 开':'真实音效 关')+(ac?' · AudioCtx '+ac.state+' '+Math.round(ac.sampleRate)+'Hz base '+(ac.baseLatency||0).toFixed(3)+'s':' · AudioCtx 未建');
+      }catch(e){}
+      const vv=window.visualViewport;
+      L.push('── 环境：'+audioInfo+' ｜ 屏 '+(screen.width||0)+'×'+(screen.height||0)+' · vv '+(vv?Math.round(vv.width)+'×'+Math.round(vv.height):'-')+' ｜ 可见性事件 '+(vis.length?vis.join(','):'0')+' ｜ 失焦(blur) '+blurCount+' 次 ｜ 画质档 '+(SAVE.quality|0)+' ｜ perfMode '+(SAVE.perfMode?'开':'关')+' ｜ 堆上限 '+(performance.memory?Math.round(performance.memory.jsHeapSizeLimit/1048576)+'MB':'不可用')+' ──');
+    }catch(e){}
   }catch(e){}
   L.push('──────────────────────────────');
   L.push('评级：'+grade);
@@ -8398,7 +8506,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2560';
+window.__BUILD__='2026-12-26.2570';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

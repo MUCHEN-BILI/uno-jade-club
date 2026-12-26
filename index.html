@@ -1578,22 +1578,21 @@ button{font-family:inherit}
 .gp-pack.torn .gp-body{animation:packBurst .5s ease-out forwards}
 .gp-pack.torn .gp-shine{opacity:0}
 @keyframes packBurst{0%{transform:scale(1)}35%{transform:scale(1.1);filter:brightness(1.8)}100%{transform:scale(.4);opacity:0;filter:brightness(2.4)}}
-/* 卡片（3D 翻转） */
+/* 卡片（2D 亮牌，兼容所有 WebView，不依赖 3D/backface） */
 .gp-cards{position:relative;width:100%;height:100%}
-.gp-card{position:absolute;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;perspective:900px;cursor:pointer;
-  transform:translate(var(--x),var(--y)) rotate(var(--rot));
-  animation:gpCardIn .5s cubic-bezier(.2,.9,.3,1.08) both;animation-play-state:running!important}
+.gp-card{position:absolute;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;cursor:pointer;
+  opacity:1;display:block;visibility:visible;animation:none!important}
 .gp-card:hover:not(.flipped){z-index:4}
-@keyframes gpCardIn{from{opacity:1;transform:translate(calc(var(--x)*.72),calc(var(--y)*.72)) scale(.84) rotate(0deg)}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--rot))}}
-.gp-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1.05)}
+.gp-inner{position:relative;width:100%;height:100%;transition:transform .2s ease}
 .gp-card:hover:not(.flipped) .gp-inner{transform:translateY(-10px)}
-.gp-card.flipped .gp-inner{transform:rotateY(180deg)}
-.gp-face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.gp-face{position:absolute;inset:0;border-radius:14px;overflow:hidden}
 .gp-f-back{background:linear-gradient(160deg,#3a2a5e,#1a1233 55%,#0c0818);border:2px solid rgba(246,217,138,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 0 22px rgba(120,80,220,.35)}
 .gp-f-back::before{content:"";position:absolute;inset:6px;border-radius:9px;border:1px dashed rgba(246,217,138,.45)}
 .gp-bk-logo{font-family:var(--font-dis);font-style:italic;font-weight:900;font-size:38px;color:#ffe9a8;text-shadow:0 2px 0 #7a3a00,0 0 16px rgba(255,180,80,.55)}
 .gp-bk-star{font-size:12px;color:#c9b8ff;opacity:.85;letter-spacing:4px}
-.gp-f-front{transform:rotateY(180deg);background:linear-gradient(170deg,#fff8e8,#efe2c2);border:2px solid #c9963f;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:7px 7px 7px;box-shadow:0 10px 20px rgba(0,0,0,.5);color:#2a1c0e}
+.gp-f-front{display:none;transform:none;background:linear-gradient(170deg,#fff8e8,#efe2c2);border:2px solid #c9963f;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:7px 7px 7px;box-shadow:0 10px 20px rgba(0,0,0,.5);color:#2a1c0e}
+.gp-card.flipped .gp-f-back{display:none}
+.gp-card.flipped .gp-f-front{display:flex}
 .gp-card.rar-common .gp-f-front{border-color:#cfd6dd;box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 18px rgba(255,255,255,.45)}
 .gp-card.rar-rare .gp-f-front{border-color:#5aa8ff;box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 22px rgba(90,160,255,.65)}
 .gp-card.rar-epic .gp-f-front{border-color:#b07aff;box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 24px rgba(170,110,255,.7)}
@@ -3272,7 +3271,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2720</span>
+          <span class="hc-desc">v2026-12-26.2721</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3306,6 +3305,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2721 · 盲盒翻卡兼容重写</div><div class="log-txt">把盲盒翻卡从 3D 翻转（preserve-3d / backface-visibility / CSS 变量位移 / 入场动画）彻底改为 2D 亮牌 + 绝对像素定位 + 显式可见性，兼容 Toy WebView 的渲染差异。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2720 · 盲盒翻卡动画兜底</div><div class="log-txt">把盲盒与抽奖动画层挂到 body 脱离舞台缩放裁切；撕包支持点击或向下拖 60px，触屏手势打断也自动撕开，并加双保险确保翻卡必现。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2719 · 联机体验与动画层级修复</div><div class="log-txt">修复联机 AI 头像每轮换一次（按玩家固定）、新增轮到你时的醒目提示与音效、中途退出交 AI 托管打完且不计经济、随机匹配连退超 2 把休息 5 分钟（仅排位，娱乐房不限，Worker 0.6.5）；修复商城打开时盲盒翻卡动画被盖住的问题，盲盒与抽奖动画统一置顶。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2718 · 段位奖励锁、入口改版与匹配修复</div><div class="log-txt">修复商城漏锁「巅峰牌佬」卡套导致青铜可免费领取的严重漏洞（未达巅峰不可购买/领取，并自动清理误领存档）；段位入口从右上角移至联机页中央，改为鎏金大横条，避开 B 站胶囊且更醒目；修复双人同时点随机匹配时并发丢队列、双方卡在 1/2 的问题（Worker 0.6.2）。</div></div>
@@ -4895,6 +4895,7 @@ function showGfxCards(){
   const cards=gfxState.cards,n=cards.length;
   st.innerHTML='<div class="gp-cards" id="gpCards"></div>';
   const wrap=$('gpCards');
+  const cx=(st.clientWidth||window.innerWidth)/2,cy=(st.clientHeight||window.innerHeight)/2;
   const spread=Math.min(132,420/Math.max(n,1));
   cards.forEach((c,i)=>{
     const off=i-(n-1)/2;
@@ -4902,8 +4903,11 @@ function showGfxCards(){
     const x=off*spread,y=Math.abs(off)*10;
     const el=document.createElement('div');
     el.className='gp-card rar-'+c.rar;
-    el.style.setProperty('--x',x.toFixed(1)+'px');el.style.setProperty('--y',y.toFixed(1)+'px');el.style.setProperty('--rot',rot.toFixed(1)+'deg');
-    el.style.animationDelay=(i*0.09)+'s';
+    // 绝对像素定位 + 显式可见性，不依赖 CSS 变量/transform/animation，保证 Toy WebView 必显
+    el.style.left=Math.round(cx+x-61)+'px';
+    el.style.top=Math.round(cy+y-87)+'px';
+    el.style.transform='rotate('+rot.toFixed(1)+'deg)';
+    el.style.opacity='1';el.style.display='block';el.style.visibility='visible';
     el.innerHTML=`<div class="gp-inner">
       <div class="gp-face gp-f-back"><div class="gp-bk-logo">UNO</div><div class="gp-bk-star">✦ ✦ ✦</div></div>
       <div class="gp-face gp-f-front">${gfxCardFace(c)}</div>
@@ -9570,7 +9574,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2720';
+window.__BUILD__='2026-12-26.2721';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

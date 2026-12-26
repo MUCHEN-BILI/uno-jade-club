@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const PROMO = path.join(ROOT, 'promo');
 const OUT = path.join(PROMO, '.video');
-const FRAMES = path.join(PROMO, '.frames');
+const FRAMES = path.join(PROMO, '.frames', 'v3');
 const NEW_FF = 'D:/doooo/.ffmpeg-new/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe';
 const OLD_FF = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe';
 const FFMPEG = fs.existsSync(NEW_FF) ? NEW_FF : OLD_FF;
@@ -85,31 +85,71 @@ async function setupBase(p) {
   });
 }
 
-/* ── 幕 1：神话十连（钩子反差） ── */
+/* ── 幕 1：第 1 秒立主体（真实牌桌 · 发牌到手 · 出第一张） ── */
+async function initIntro(p) {
+  await setupBase(p);
+  await p.evaluate(() => {
+    SAVE.equipped.skin = 'rankapex';
+    gameMode = 'classic'; startGame();
+    players[0].hand = [
+      {id:'i1',type:'num',color:'red',value:7},
+      {id:'i2',type:'num',color:'blue',value:2},
+      {id:'i3',type:'wd',color:'wild'},
+      {id:'i4',type:'num',color:'yellow',value:5},
+      {id:'i5',type:'draw2',color:'green'},
+      {id:'i6',type:'num',color:'red',value:9},
+      {id:'i7',type:'num',color:'green',value:1}
+    ];
+    players[0].hand.forEach(c => c._skin = 'rankapex');
+    currentColor = 'red'; render();
+    for (let i=0;i<20;i++) window.__clock.step(1000/60);
+  });
+  return { played: false };
+}
+async function sceneIntro(p, u, t, state) {
+  await p.evaluate(() => window.__clock.step(1000/60));
+  if (!state.played && u >= 0.52) {
+    state.played = true;
+    await p.evaluate(() => {
+      const i = players[0].hand.findIndex(c => canPlay(c, players[0]));
+      if (i >= 0) onCardClick(i);
+    }).catch(()=>{});
+  }
+  let s = 1, fx = W/2, fy = H/2, shake = 0;
+  if (u < 0.30) { const k = easeInOut(u/0.30); s = lerp(1,1.24,k); fx = lerp(W/2,W/2,k); fy = lerp(H/2,H/2+150,k); }
+  else if (u < 0.52) { s = 1.24; fy = H/2 + 150; }
+  else if (u < 0.60) { s = 1.10; fy = H/2 + 20; shake = Math.sin(u*600)*5; }
+  else s = lerp(1.10,1.02,easeInOut(clamp((u-0.60)/0.40,0,1)));
+  await camera(p, s, fx, fy, '#wrap', shake);
+}
+
+/* ── 幕 5：神话池十连（转折·撞见惊喜） ── */
 async function scenePool(p, u, t, state) {
   let rate = 1;
-  if (u > 0.36 && u < 0.72) rate = 0.28;
+  if (u > 0.58 && u < 0.86) rate = 0.28;
   await p.evaluate(([dt, r]) => { window.__clock.setRate(r); window.__clock.step(dt); }, [1000/FPS, rate]);
-  if (!state.clicked && u >= 0.30) {
+  if (!state.clicked && u >= 0.52) {
     state.clicked = true;
     await p.locator('#poolBtn10').click({ force: true }).catch(()=>{});
   }
   const btn = state.btn, bx = btn.x + btn.width/2, by = btn.y + btn.height/2;
   let s = 1, fx = W/2, fy = H/2, shake = 0;
-  if (u < 0.08) s = 1;
-  else if (u < 0.20) { const k = easeInOut(clamp((u-0.08)/0.12,0,1)); s = lerp(1,1.75,k); fx = lerp(W/2,bx,k); fy = lerp(H/2,by,k); }
-  else if (u < 0.29) { s = 1.75; fx = bx; fy = by; }
-  else if (u < 0.36) { const k = easeOut(clamp((u-0.29)/0.07,0,1)); s = lerp(1.75,1,k); fx = lerp(bx,W/2,k); fy = lerp(by,H/2,k); }
-  else if (u < 0.72) { s = lerp(1,1.16,easeInOut(clamp((u-0.36)/0.36,0,1))); }
-  else if (u < 0.90) { s = 1.16; }
-  else s = lerp(1.16,1.02,easeInOut(clamp((u-0.90)/0.10,0,1)));
-  if (u >= 0.30 && u < 0.33) shake = Math.sin(u*600)*8;  // 点击瞬间轻震
+  if (u < 0.34) s = 1;
+  else if (u < 0.46) { const k = easeInOut(clamp((u-0.34)/0.12,0,1)); s = lerp(1,1.68,k); fx = lerp(W/2,bx,k); fy = lerp(H/2,by,k); }
+  else if (u < 0.51) { s = 1.68; fx = bx; fy = by; }
+  else if (u < 0.56) { const k = easeOut(clamp((u-0.51)/0.05,0,1)); s = lerp(1.68,1,k); fx = lerp(bx,W/2,k); fy = lerp(by,H/2,k); }
+  else if (u < 0.86) s = lerp(1,1.14,easeInOut(clamp((u-0.56)/0.30,0,1)));
+  else s = 1.14;
+  if (u >= 0.52 && u < 0.55) shake = Math.sin(u*600)*7;
   await camera(p, s, fx, fy, '#wrap', shake);
 }
 async function initPool(p) {
   await setupBase(p);
   await p.evaluate(() => {
+    ['modeOverlay','charOverlay','eventsOverlay','hallOfFameOverlay','rankOverlay','onlineOverlay','matchOverlay']
+      .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
     openShop();
+    $('shopOverlay').classList.add('show');
     document.querySelector('#shopCats .shop-nav[data-cat="pool"]').click();
     for (let i=0;i<20;i++) window.__clock.step(1000/60);
     SAVE.pool = { pulls:0, legendPity:0, frag:0, myth:null };
@@ -247,15 +287,17 @@ async function sceneUno(p, u, t, state) {
 async function initModes(p) {
   await setupBase(p);
   await p.evaluate(() => {
+    ['modeOverlay','charOverlay','eventsOverlay','hallOfFameOverlay','rankOverlay','onlineOverlay']
+      .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
     openModeSelect();
     for (let i=0;i<10;i++) window.__clock.step(1000/60);
   });
-  return { switched: false };
+  return { step: 0 };
 }
 async function sceneModes(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  if (!state.switched && u >= 0.48) {
-    state.switched = true;
+  if (state.step === 0 && u >= 0.42) {
+    state.step = 1;
     await p.evaluate(() => {
       $('modeOverlay').classList.remove('show');
       gameMode = 'stack'; startGame();
@@ -266,9 +308,26 @@ async function sceneModes(p, u, t, state) {
       currentColor = 'red'; render();
     }).catch(()=>{});
   }
+  if (state.step === 1 && u >= 0.66) {
+    state.step = 2;
+    await p.evaluate(() => {
+      ['settingsOverlay','pwModal','shopOverlay','rulesOverlay','modeOverlay','charOverlay','endOverlay','confirmOverlay','toyGiftOverlay','eventsOverlay']
+        .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
+      SAVE.rank = {tier:6,sub:2,rp:50,placed:5,pw:12,streak:4,shield:1,seasonWins:42,seasonLosses:8};
+      SAVE.rankClaimed = [0,1,2,3,4,5]; saveGame();
+      try { clearTableStage(); } catch(e){}
+      openOnlineLobby();
+    }).catch(()=>{});
+  }
+  if (state.step === 2 && u >= 0.86) {
+    state.step = 3;
+    await p.evaluate(() => { const b=document.getElementById('rankOpenBtn'); if(b)b.click(); }).catch(()=>{});
+  }
   let s = 1, fx = W/2, fy = H/2;
-  if (u < 0.48) { const k = easeInOut(u/0.48); s = lerp(1,1.14,k); fy = lerp(H/2,H/2+20,k); }
-  else { const k = easeInOut(clamp((u-0.48)/0.52,0,1)); s = lerp(1.06,1.18,k); fy = lerp(H/2,H/2+90,k); }
+  if (u < 0.42) { const k = easeInOut(u/0.42); s = lerp(1,1.14,k); fy = lerp(H/2,H/2+20,k); }
+  else if (u < 0.66) { const k = easeInOut(clamp((u-0.42)/0.24,0,1)); s = lerp(1.06,1.18,k); fy = lerp(H/2,H/2+90,k); }
+  else if (u < 0.86) { const k = easeInOut(clamp((u-0.66)/0.20,0,1)); s = lerp(1.04,1.12,k); fy = lerp(H/2,H/2+40,k); }
+  else s = lerp(1.12,1.04,easeInOut(clamp((u-0.86)/0.14,0,1)));
   await camera(p, s, fx, fy);
 }
 
@@ -288,36 +347,27 @@ async function sceneShowcase(p, u, t, state) {
   await camera(p, s, fx, fy, '.shell');
 }
 
-/* ── 幕 7：联机段位 → 回大厅 ── */
+/* ── 幕 8：收尾 CTA（回大厅定格） ── */
 async function initOnline(p) {
   await setupBase(p);
   await p.evaluate(() => {
-    SAVE.rank = {tier:6,sub:2,rp:50,placed:5,pw:12,streak:4,shield:1,seasonWins:42,seasonLosses:8};
-    SAVE.rankClaimed = [0,1,2,3,4,5]; saveGame();
-    openOnlineLobby();
+    ['onlineOverlay','rankOverlay','modeOverlay','shopOverlay','eventsOverlay','hallOfFameOverlay']
+      .forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
+    fitMenu();
     for (let i=0;i<10;i++) window.__clock.step(1000/60);
   });
-  return { rankOpen: false, closed: false };
+  return {};
 }
 async function sceneOnline(p, u, t, state) {
   await p.evaluate(() => window.__clock.step(1000/60));
-  if (!state.rankOpen && u >= 0.34) {
-    state.rankOpen = true;
-    await p.locator('#rankOpenBtn').click({ force: true }).catch(()=>{});
-  }
-  if (!state.closed && u >= 0.86) {
-    state.closed = true;
-    await p.evaluate(() => { $('rankOverlay').classList.remove('show'); $('onlineOverlay').classList.remove('show'); fitMenu(); });
-  }
-  let s = 1, fx = W/2, fy = H/2;
-  if (u < 0.34) { const k = easeInOut(u/0.34); s = lerp(1,1.10,k); fy = lerp(H/2,H/2+60,k); }
-  else if (u < 0.86) { const k = easeInOut(clamp((u-0.34)/0.52,0,1)); s = lerp(1.02,1.16,k); fy = lerp(H/2,H/2-40,k); }
-  else s = lerp(1.16,1.0,easeInOut(clamp((u-0.86)/0.14,0,1)));
-  await camera(p, s, fx, fy);
+  const s = lerp(1, 1.08, easeInOut(clamp(u/0.85,0,1)));
+  const fy = lerp(H/2, H/2+30, easeInOut(u));
+  await camera(p, s, W/2, fy);
 }
 
-const SCENES = { pool:[initPool,scenePool], hall:[initHall,sceneHall], table:[initTable,sceneTable],
-  uno:[initUno,sceneUno], modes:[initModes,sceneModes], showcase:[initShowcase,sceneShowcase], online:[initOnline,sceneOnline] };
+const SCENES = { intro:[initIntro,sceneIntro], table:[initTable,sceneTable], uno:[initUno,sceneUno],
+  modes:[initModes,sceneModes], pool:[initPool,scenePool], hall:[initHall,sceneHall],
+  showcase:[initShowcase,sceneShowcase], online:[initOnline,sceneOnline] };
 const TRANSITIONS = ['fadewhite','slideleft','fadeblack','wipeup','circlecrop','dissolve'];
 
 function buildAss(lines) {
@@ -402,16 +452,21 @@ function makeBgm(path, seconds) {
 
   const SKIP = new Set((process.env.SKIP_SCENES || '').split(',').filter(Boolean));
   const clips = [];
+  const clipDur = f => {
+    const r = spawnSync(FFMPEG, ['-i', f], { encoding: 'utf8' });
+    const m = (r.stderr || '').match(/Duration:\s*(\d+):(\d+):(\d+\.\d+)/);
+    return m ? Number(m[1])*3600 + Number(m[2])*60 + Number(m[3]) : 0;
+  };
   for (const sc of tl.config.scenes) {
     const mp4 = path.join(OUT, `${sc.id}.mp4`);
-    if (SKIP.has(sc.id) && fs.existsSync(mp4)) {
-      clips.push(mp4); console.log(`↷ 幕 ${sc.id}: 复用已有素材`); continue;
-    }
+    const want = sc.audioDur + tl.config.gapScene;
+    const ok = SKIP.has(sc.id) && fs.existsSync(mp4) && Math.abs(clipDur(mp4) - want) < 0.12;
+    if (ok) { clips.push(mp4); console.log(`↷ 幕 ${sc.id}: 复用已有素材`); continue; }
     const [init, frame] = SCENES[sc.id];
     const sd = path.join(FRAMES, sc.id);
     if (!fs.existsSync(sd)) fs.mkdirSync(sd, { recursive: true });
     const state = await init(p);
-    const dur = sc.audioDur + tl.config.gapScene;
+    const dur = want;
     const N = Math.round(dur * FPS);
     const idx = tl.config.scenes.indexOf(sc);
     const last = idx === tl.config.scenes.length - 1;

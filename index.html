@@ -1803,29 +1803,132 @@ body.touch .mana-pips.big i{width:18px;height:11px}
 body.touch .opp-char{font-size:10.5px;padding:3px 9px}
 
 /* ── 主菜单紧凑化：Toy 环境（多出同步/礼遇按钮）与手机端不超出舞台 ── */
-/* ── 联机大厅 ── */
-#onlineOverlay{z-index:113;background:radial-gradient(ellipse at 50% 40%,rgba(16,74,54,.9),rgba(4,10,8,.97) 75%)}
-.online-modal{width:640px;max-width:94%;padding:24px 28px 18px;text-align:center}
-.online-sub{font-size:12px;color:#7a6a52;margin-bottom:14px}
-.online-entry{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
-.online-entry .btn{padding:11px 22px;font-size:14px}
-.online-join{display:flex;gap:8px;align-items:center}
-.online-join input{width:130px;height:40px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(122,77,20,.4);background:#fffaf0;color:#2a1c0e;font-size:16px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase;outline:none;font-family:ui-monospace,Consolas,monospace;user-select:text;-webkit-user-select:text}
-.online-tip{margin-top:14px;font-size:11.5px;line-height:1.7;color:#7a6a52}
-.online-code-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 14px;font-size:12px;color:#7a6a52}
-.online-code-row b{font-family:ui-monospace,Consolas,monospace;font-size:30px;letter-spacing:8px;color:#2a1c0e;background:rgba(122,77,20,.08);border:2px dashed rgba(201,150,63,.6);border-radius:12px;padding:4px 12px 4px 20px}
-.online-seats{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
-.oseat{flex:1;max-width:132px;padding:12px 6px 9px;border-radius:14px;background:rgba(122,77,20,.07);border:1.5px solid rgba(122,77,20,.2)}
-.oseat.me{border-color:#c9963f;background:rgba(201,150,63,.14)}
+/* ── B8.2 联机独立场景 + 段位殿堂 ── */
+#onlineOverlay{z-index:113;background:radial-gradient(ellipse at 50% 32%,rgba(18,64,48,.96),rgba(4,10,8,.99) 72%)}
+#rankOverlay{z-index:116;background:#06100c}
+.online-scene,.rank-scene{position:absolute;inset:0;display:flex;flex-direction:column;color:#f3e6c8;
+  transform:none!important;text-align:center;
+  background-image:radial-gradient(circle at 50% -12%,rgba(246,217,138,.14),transparent 46%),
+    radial-gradient(ellipse at 50% 112%,rgba(120,70,20,.2),transparent 55%),
+    repeating-linear-gradient(90deg,transparent 0 119px,rgba(246,217,138,.028) 119px 120px)}
+.online-scene::before,.rank-scene::before{content:"";position:absolute;left:50%;top:-180px;width:680px;height:680px;
+  margin-left:-340px;border:1px dashed rgba(246,217,138,.12);border-radius:50%;
+  box-shadow:0 0 0 60px rgba(246,217,138,.025),0 0 0 130px rgba(246,217,138,.018);pointer-events:none;animation:osGear 90s linear infinite}
+@keyframes osGear{to{transform:rotate(360deg)}}
+.os-top{height:76px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 32px;
+  border-bottom:1px solid rgba(246,217,138,.18);background:linear-gradient(180deg,rgba(8,18,14,.8),rgba(8,18,14,.25));position:relative;z-index:2}
+.os-top .os-title{display:flex;align-items:center;gap:14px}
+.os-top .os-title h2{font-size:24px;font-weight:900;letter-spacing:4px;margin:0;
+  background:linear-gradient(180deg,#fff8e0,#f6d98a 58%,#c9963f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.os-top .os-title .en{font-size:10px;letter-spacing:3px;color:#8fa594;font-weight:800}
+.os-back{border:1px solid rgba(246,217,138,.32);background:rgba(8,20,15,.72);color:#f6e8c8;
+  border-radius:10px;padding:9px 18px;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.2s}
+.os-back:hover{background:rgba(246,217,138,.14);border-color:#ffe9a8}
+.os-rank-btn{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(246,217,138,.42);background:linear-gradient(180deg,rgba(246,217,138,.14),rgba(8,20,15,.75));color:#ffe9a8;transition:.22s}
+.os-rank-btn:hover{background:rgba(246,217,138,.22);transform:translateY(-1px)}
+.os-rank-btn svg{width:28px;height:34px;flex:none;filter:drop-shadow(0 0 6px rgba(246,217,138,.4))}
+.os-rank-btn .rb-txt{text-align:left;line-height:1.25}
+.os-rank-btn .rb-txt b{display:block;font-size:12.5px;letter-spacing:.5px}
+.os-rank-btn .rb-txt small{display:block;font-size:10px;color:#a9bda9;letter-spacing:1px}
+.os-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;padding:18px 32px 24px;position:relative;z-index:1}
+.os-head{text-align:center}
+.os-head .os-kicker{font-size:11px;letter-spacing:5px;color:#9fb8a5;font-weight:800;margin-bottom:6px}
+.os-head h3{font-size:32px;font-weight:900;letter-spacing:6px;margin:0;color:#fff4d4;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.os-head p{font-size:12.5px;color:#9fb4a2;margin-top:7px;letter-spacing:1px}
+.os-modes{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:min(880px,92%);max-height:420px}
+.mode-card{position:relative;border-radius:20px;padding:26px 28px 22px;text-align:left;cursor:pointer;overflow:hidden;
+  display:flex;flex-direction:column;gap:10px;transition:.26s var(--ease);
+  border:1.5px solid rgba(246,217,138,.3);background:linear-gradient(165deg,rgba(22,52,40,.88),rgba(8,20,15,.95));
+  box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)}
+.mode-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(112deg,transparent 36%,rgba(255,246,214,.18) 50%,transparent 64%);background-size:240% 100%;transition:.5s}
+.mode-card:hover{transform:translateY(-5px);border-color:#ffe9a8;box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 32px rgba(246,217,138,.2)}
+.mode-card:hover::after{opacity:1;background-position:-100% 0}
+.mode-card.primary{background:linear-gradient(165deg,rgba(48,86,58,.92),rgba(16,36,26,.97));border-color:rgba(246,217,138,.62);
+  box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 26px rgba(246,217,138,.14),inset 0 1px 0 rgba(255,255,255,.12)}
+.mode-card .mc-top{display:flex;align-items:center;justify-content:space-between}
+.mode-card .mc-ico{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(246,217,138,.4);background:radial-gradient(circle at 40% 30%,rgba(246,217,138,.24),rgba(6,16,12,.7));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.35)}
+.mode-card .mc-ico svg{width:38px;height:38px}
+.mode-card .mc-badge{font-size:10px;font-weight:900;letter-spacing:1.5px;padding:5px 10px;border-radius:999px;
+  color:#2a1a08;background:linear-gradient(90deg,#ffe9a8,#d9a94e)}
+.mode-card.alt .mc-badge{color:#d6eadc;background:rgba(127,227,212,.16);border:1px solid rgba(127,227,212,.4)}
+.mode-card h4{font-size:26px;font-weight:900;letter-spacing:3px;color:#fff6dc;margin:2px 0}
+.mode-card .mc-en{font-size:10px;letter-spacing:3px;color:#96ab98;font-weight:800;margin-top:-6px}
+.mode-card p{font-size:12.5px;line-height:1.65;color:#b7c9b8;margin:0;flex:1}
+.mode-card .mc-tags{display:flex;gap:8px;flex-wrap:wrap}
+.mode-card .mc-tags span{font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:4px 9px;border-radius:6px;
+  color:#e8d8b0;background:rgba(0,0,0,.3);border:1px solid rgba(246,217,138,.2)}
+.mode-card .mc-go{margin-top:4px;font-size:13px;font-weight:900;letter-spacing:2px;color:#ffe9a8;display:flex;align-items:center;gap:8px}
+.mode-card .mc-go i{font-style:normal;transition:.2s}
+.mode-card:hover .mc-go i{transform:translateX(5px)}
+.os-join{display:flex;align-items:center;justify-content:center;gap:12px;width:min(880px,92%);padding:13px 18px;
+  border-radius:14px;border:1px solid rgba(246,217,138,.2);background:rgba(5,14,10,.58)}
+.os-join label{font-size:12px;font-weight:800;color:#b7c9b8;letter-spacing:1px;white-space:nowrap}
+.os-join input{width:170px;height:40px;padding:0 12px;border-radius:10px;border:1.5px solid rgba(246,217,138,.4);
+  background:rgba(3,10,7,.8);color:#ffe9a8;font-size:16px;font-weight:900;letter-spacing:4px;text-align:center;
+  text-transform:uppercase;outline:none;font-family:ui-monospace,Consolas,monospace;user-select:text;-webkit-user-select:text}
+.os-join input:focus{border-color:#ffe9a8;box-shadow:0 0 0 3px rgba(246,217,138,.16)}
+.os-join .btn{padding:9px 20px;font-size:13px}
+.os-foot{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;font-size:11.5px;color:#8fa594;letter-spacing:.5px}
+.os-foot b{color:#ffe9a8}
+#onlineEntry{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
+.os-status{margin-top:6px;font-size:12.5px;font-weight:800;color:#d9c48f;min-height:18px;letter-spacing:.5px;position:relative;z-index:2}
+.os-status.ok{color:#7fe3b4}.os-status.bad{color:#ff9b8a}
+.os-actions{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 24px 16px;position:relative;z-index:2}
+.os-actions .btn{padding:8px 16px;font-size:12px}
+/* 房间内全屏态 */
+#onlineRoom{width:min(880px,92%);display:flex;flex-direction:column;align-items:center;gap:18px}
+.online-code-row{font-size:12px;color:#a9bda9;gap:12px}
+.online-code-row b{font-size:36px;letter-spacing:10px;color:#ffe9a8;background:rgba(246,217,138,.08);
+  border:2px dashed rgba(246,217,138,.55);border-radius:14px;padding:6px 14px 6px 24px}
+.online-seats{width:100%;justify-content:center;gap:14px}
+.oseat{max-width:190px;padding:18px 10px 13px;border-radius:16px;background:rgba(16,40,30,.78);border:1.5px solid rgba(246,217,138,.24)}
+.oseat.me{border-color:#ffe9a8;background:rgba(246,217,138,.14);box-shadow:0 0 22px rgba(246,217,138,.18)}
 .oseat.empty{opacity:.55;border-style:dashed}
-.oseat-av{width:52px;height:52px;border-radius:50%;margin:0 auto 6px;background:#e8dcc0 center/cover no-repeat;border:2px solid #e9c877;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8a7a5e;font-weight:700}
-.oseat-name{font-size:12.5px;font-weight:800;color:#2a1c0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.oseat-tag{font-size:9.5px;color:#8a6a3a;margin-top:3px;font-weight:700;min-height:12px}
-.online-room-actions{display:flex;gap:10px;justify-content:center;align-items:center}
-.online-room-actions .btn{padding:10px 22px;font-size:13.5px}
-.online-status{margin-top:10px;font-size:12px;font-weight:700;color:#8a6a3a;min-height:16px}
-.online-status.ok{color:#1f8f5e}
-.online-status.bad{color:#c23a2a}
+.oseat-av{width:64px;height:64px;font-size:12px}
+.oseat-name{font-size:14px;color:#fff4d4}
+.oseat-tag{font-size:10.5px;color:#b7c9b8}
+.online-room-actions .btn{padding:11px 26px;font-size:14px}
+/* 段位殿堂 */
+.rank-scene{background-image:radial-gradient(ellipse at 50% 34%,rgba(246,217,138,.16),transparent 42%),
+  radial-gradient(ellipse at 50% 112%,rgba(120,70,20,.22),transparent 55%),
+  repeating-linear-gradient(90deg,transparent 0 119px,rgba(246,217,138,.028) 119px 120px)}
+.rank-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 30px 22px;position:relative;z-index:1}
+.rank-emblem{width:230px;height:276px;display:flex;align-items:center;justify-content:center;position:relative;
+  filter:drop-shadow(0 18px 36px rgba(0,0,0,.6))}
+.rank-emblem svg{width:100%;height:100%;animation:rankFloat 4s ease-in-out infinite}
+@keyframes rankFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rank-emblem::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,rgba(var(--rc),.28),transparent 68%);
+  filter:blur(16px);pointer-events:none}
+.rank-title{font-size:34px;font-weight:900;letter-spacing:6px;margin:0;color:#fff6dc;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.rank-sub-en{font-size:10px;letter-spacing:4px;color:#9fb8a5;font-weight:800;margin-top:-8px}
+.rank-score-wrap{width:min(460px,86%);margin-top:2px}
+.rank-score-line{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:#b7c9b8;margin-bottom:7px}
+.rank-score-line b{font-size:22px;color:#ffe9a8;letter-spacing:1px}
+.rank-bar{height:10px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(246,217,138,.3);overflow:hidden}
+.rank-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(var(--rc),.7),rgb(var(--rc)),#fff3cf);
+  box-shadow:0 0 14px rgba(var(--rc),.7);transition:width .45s var(--ease)}
+.rank-note{font-size:11.5px;color:#9fb8a5;margin-top:7px;letter-spacing:.5px}
+.rank-ladder{display:flex;align-items:center;justify-content:center;gap:10px;width:min(860px,94%);margin-top:8px;
+  padding:14px 16px;border-radius:16px;border:1px solid rgba(246,217,138,.2);background:rgba(5,14,10,.55)}
+.rank-ladder .rl-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.38;transition:.25s}
+.rank-ladder .rl-item.on{opacity:1;transform:translateY(-3px)}
+.rank-ladder .rl-item.cur{opacity:1}
+.rank-ladder .rl-item svg{width:40px;height:48px}
+.rank-ladder .rl-item span{font-size:10px;font-weight:800;color:#d6e6dc;white-space:nowrap}
+.rank-ladder .rl-item.cur span{color:#ffe9a8}
+.rank-stats{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;font-size:11.5px;color:#9fb8a5;margin-top:4px}
+.rank-stats b{color:#ffe9a8;font-size:14px;margin-left:4px}
+body.touch .os-modes{grid-template-columns:1fr;gap:14px;max-height:none}
+body.touch .mode-card{padding:18px 20px}
+body.touch .mode-card h4{font-size:21px}
+body.touch .mode-card .mc-ico{width:48px;height:48px}
+body.touch .rank-emblem{width:170px;height:205px}
+body.touch .rank-title{font-size:25px}
 
 /* ── 联机测试面板 ── */
 .net-beta{font-size:9px;letter-spacing:1px;color:#ffe9a8;background:rgba(246,217,138,.18);border:1px solid rgba(246,217,138,.45);border-radius:20px;padding:1px 7px;margin-left:4px;vertical-align:middle}
@@ -3017,7 +3120,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2711</span>
+          <span class="hc-desc">v2026-12-26.2712</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3051,6 +3154,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2712 · 联机与段位界面改版</div><div class="log-txt">联机对战升级为全屏独立界面，提供「随机匹配」与「创建房间」两张大模式卡；新增独立「段位殿堂」页面，手绘翡翠金双翼盾徽 7 档段位图标、分数进度、段位阶梯与赛季统计。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2711 · 神话卡面修正</div><div class="log-txt">「黄铜大本钟」移除旧版程序化指针与叠层小圆盘，回归 AI 生图黄铜钟盘 + 中央数字，卡面更干净统一。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2710 · 三连活动绑定</div><div class="log-txt">「三连福利」已绑定作者 B 站主页，「去关注」可直接跳转作者空间；未指定专属视频时，自动检测作者最近投稿并引导前往最新一期三连。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2700 · 经济、活动与授权</div><div class="log-txt">新增「每日任务」（每天重置，最高 +590 UO）与首次解锁成就称号的 UO 奖励；神话「黄铜大本钟」改为全服限量 200 份，新增「钟楼名册」可查看 1~200 号归属；上榜、联机、云同步需授权 B 站昵称与头像（单机游玩照常免登录）；神话池传说概率调至 2%、碎片 100 个可换传说皮肤或回收 200 UO；活动展示区配专属插画并同步修正活动状态；手机端轻载保流畅、可解锁原画全特效，横屏铺满与退出清场已修。</div></div>
@@ -3073,27 +3177,85 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   </div></div>
 
   <!--__B2__modals__END-->
-  <!-- 联机大厅 -->
-  <div class="overlay" id="onlineOverlay"><div class="modal online-modal">
-    <h2>🌐 联机对战</h2>
-    <div class="online-sub">经典场 · 2~4 人实时对战，空位自动 AI 补齐</div>
-    <div id="onlineEntry">
-      <div class="online-rank" id="onlineRankBox"></div>
-      <div class="online-quick"><button class="btn primary" id="onlineQuick">快速对决</button><span class="online-quick-tip">按段位匹配相近的牌友，人不够 AI 补齐；结算按人机局 UO 的 150% 并计段位分</span></div>
-      <div class="online-entry">
-        <button class="btn" id="onlineCreate">创建房间（娱乐）</button>
-        <div class="online-join"><input id="onlineCode" maxlength="6" placeholder="房间码" autocomplete="off" spellcheck="false"><button class="btn" id="onlineJoin">加入房间</button></div>
+  <!-- 联机独立界面 -->
+  <div class="overlay" id="onlineOverlay"><div class="online-scene">
+    <div class="os-top">
+      <button class="os-back" id="onlineBack">← 返回</button>
+      <div class="os-title"><h2>联机对战</h2><span class="en">ONLINE ARENA</span></div>
+      <button class="os-rank-btn" id="rankOpenBtn"><div id="onlineRankBox" style="display:flex;align-items:center;gap:10px"></div></button>
+    </div>
+    <div class="os-body">
+      <div id="onlineEntry" style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%">
+        <div class="os-head">
+          <div class="os-kicker">CLASSIC · 2–4 PLAYERS · REAL TIME</div>
+          <h3>选择对战方式</h3>
+          <p>实时联机，空位自动 AI 补齐 · 段位与奖励按模式区分</p>
+        </div>
+        <div class="os-modes">
+          <div class="mode-card primary" id="onlineQuick" role="button" tabindex="0">
+            <div class="mc-top">
+              <div class="mc-ico"><svg viewBox="0 0 48 48" fill="none"><path d="M11 37L34 14M28 10l10 10M13 32l-3 8 8-3" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 11l2-2 2 2-2 2-2-2zM12 36l-2 2 2 2 2-2-2-2z" fill="#ffe9a8"/><circle cx="35" cy="35" r="7" stroke="#7fe3d4" stroke-width="2.4"/><path d="M35 31v8M31 35h8" stroke="#7fe3d4" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <span class="mc-badge">排位 · 计段位分</span>
+            </div>
+            <h4>随机匹配</h4>
+            <div class="mc-en">RANDOM MATCH</div>
+            <p>按段位匹配相近的牌友，人不够由 AI 补齐；结算按人机局 UO 的 150% 计算并计入段位分。</p>
+            <div class="mc-tags"><span>每日 20 局</span><span>胜负 ±RP</span><span>连胜加分</span></div>
+            <div class="mc-go">开始匹配 <i>→</i></div>
+          </div>
+          <div class="mode-card alt" id="onlineCreate" role="button" tabindex="0">
+            <div class="mc-top">
+              <div class="mc-ico"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="10" width="32" height="28" rx="5" stroke="#7fe3d4" stroke-width="2.6"/><path d="M8 18h32" stroke="#7fe3d4" stroke-width="2.2"/><circle cx="15" cy="14" r="1.6" fill="#ffe9a8"/><circle cx="21" cy="14" r="1.6" fill="#ffe9a8"/><path d="M24 24a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" stroke="#ffe9a8" stroke-width="2.4"/><path d="M27 31l5 5" stroke="#ffe9a8" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+              <span class="mc-badge">娱乐 · 不计分</span>
+            </div>
+            <h4>创建房间</h4>
+            <div class="mc-en">CREATE ROOM</div>
+            <p>生成专属房间码，约上朋友 2~4 人一起打牌；纯娱乐对局，不影响段位与 UO 收益。</p>
+            <div class="mc-tags"><span>4 位房间码</span><span>好友邀请</span><span>房主开局</span></div>
+            <div class="mc-go">立即建房 <i>→</i></div>
+          </div>
+        </div>
+        <div class="os-join">
+          <label>已有房间码</label>
+          <input id="onlineCode" maxlength="6" placeholder="输入房间码" autocomplete="off" spellcheck="false">
+          <button class="btn" id="onlineJoin">加入房间</button>
+        </div>
+        <div class="os-foot">
+          <span>排位赛：<b>早 8 点重置每日额度</b></span>
+          <span>娱乐房：<b>不计 UO 与段位</b></span>
+          <span>断线自动重连</span>
+        </div>
       </div>
-      <div class="online-tip">快速对决：随机匹配 + 段位分 + UO 收益（每日有限额，早 8 点重置）。创建房间：约朋友纯娱乐，不计 UO 与段位。</div>
+      <div id="onlineRoom" style="display:none">
+        <div class="online-code-row"><span>房间码</span><b id="onlineRoomCode"></b><button class="setting-btn" id="onlineCopy">复制</button><button class="setting-btn" id="onlineShare">邀请好友</button><span class="online-ping" id="onlinePing"></span></div>
+        <div class="online-seats" id="onlineSeats"></div>
+        <div class="online-room-actions"><button class="btn primary" id="onlineStart">开始对局</button><button class="btn" id="onlineReady" style="display:none">准备</button><button class="btn" id="onlineLeave">离开房间</button></div>
+        <div class="online-status" id="onlineRoomStatus"></div>
+      </div>
+      <div class="os-status" id="onlineStatus"></div>
     </div>
-    <div id="onlineRoom" style="display:none">
-      <div class="online-code-row"><span>房间码</span><b id="onlineRoomCode"></b><button class="setting-btn" id="onlineCopy">复制</button><button class="setting-btn" id="onlineShare">邀请好友</button><span class="online-ping" id="onlinePing"></span></div>
-      <div class="online-seats" id="onlineSeats"></div>
-      <div class="online-room-actions"><button class="btn primary" id="onlineStart">开始对局</button><button class="btn" id="onlineReady" style="display:none">准备</button><button class="btn" id="onlineLeave">离开房间</button></div>
-      <div class="online-status" id="onlineRoomStatus"></div>
+    <div class="os-actions"><button class="btn ghost" id="onlineNetTest">🔧 联机测试</button></div>
+  </div></div>
+
+  <!-- 段位殿堂 -->
+  <div class="overlay" id="rankOverlay"><div class="rank-scene">
+    <div class="os-top">
+      <button class="os-back" id="rankBack">← 返回联机</button>
+      <div class="os-title"><h2>段位殿堂</h2><span class="en">RANK HALL</span></div>
+      <div style="width:96px"></div>
     </div>
-    <div class="online-status" id="onlineStatus"></div>
-    <div class="gift-actions"><button class="btn ghost" id="onlineNetTest">🔧 联机测试</button><button class="btn" id="onlineBack">返回</button></div>
+    <div class="rank-body">
+      <div class="rank-emblem" id="rankEmblem"></div>
+      <h3 class="rank-title" id="rankTitle"></h3>
+      <div class="rank-sub-en" id="rankSubEn"></div>
+      <div class="rank-score-wrap">
+        <div class="rank-score-line"><span id="rankProgressLabel">当前小段进度</span><b id="rankScoreNum">0 分</b></div>
+        <div class="rank-bar"><div class="rank-bar-fill" id="rankBarFill"></div></div>
+        <div class="rank-note" id="rankNote"></div>
+      </div>
+      <div class="rank-ladder" id="rankLadder"></div>
+      <div class="rank-stats" id="rankStats"></div>
+    </div>
   </div></div>
 
   <!-- 联机测试面板 -->
@@ -6146,6 +6308,61 @@ function rankOf(){const r=SAVE.rank&&typeof SAVE.rank==='object'?SAVE.rank:null;
 function rankName(r){if(!r||(r.placed|0)<RANK_PLACE_N)return '定级赛';const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];return t.name+' '+RANK_SUBS[Math.max(0,Math.min(2,r.sub|0))];}
 function rankLabel(r){if(!r||(r.placed|0)<RANK_PLACE_N)return '定级赛 '+((r&&r.placed)||0)+'/'+RANK_PLACE_N;return rankName(r)+' · '+Math.max(0,r.rp|0)+' 分';}
 function rankScore(){const r=rankOf();if(!r)return 0;return (r.tier|0)*300+(r.sub|0)*100+(r.rp|0);}
+/* B8.2 段位徽章：翡翠金双翼盾徽，7 档统一视觉语言（参考守望先锋/王者段位体系） */
+let rankBadgeSeq=0;
+function rankBadgeSVG(tier,sub,placed){
+  const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,tier|0))];
+  const c=t.c,id='rb'+(++rankBadgeSeq);
+  const lit=placed?0:Math.max(0,Math.min(3,(sub|0)+1));
+  const stars=[0,1,2].map(i=>{
+    const x=68+i*32,on=i<lit;
+    return '<path d="M'+x+' 20l3.5 7.2 8 1.1-5.8 5.6 1.4 7.9L'+x+' 38.6l-7.1 3.7 1.4-7.9-5.8-5.6 8-1.1z" fill="'+(on?'#ffe9a8':'rgba(255,255,255,.14)')+'" stroke="'+(on?'#c9963f':'rgba(255,255,255,.22)')+'" stroke-width="1"/>';
+  }).join('');
+  const wing=(flip)=>'<g transform="'+(flip?'translate(200,0) scale(-1,1)':'')+'">'+
+    '<path d="M84 92 C60 72 34 66 18 76 C30 86 42 94 48 108 C34 106 24 110 18 118 C36 124 52 130 68 142 C74 132 80 116 86 104 Z" fill="url(#wg'+id+')" stroke="rgba(255,240,200,.55)" stroke-width="1.4"/>'+
+    '<path d="M80 100 C58 88 42 86 32 92 M76 112 C58 106 46 108 36 116 M72 124 C58 122 48 126 42 132" stroke="rgba(255,255,255,.34)" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>';
+  const shield='<path d="M100 54 L142 74 L136 146 L100 196 L64 146 L58 74 Z" fill="url(#sh'+id+')" stroke="url(#metal'+id+')" stroke-width="3"/>'+
+    '<path d="M100 64 L132 80 L127 142 L100 182 L73 142 L68 80 Z" fill="url(#core'+id+')" stroke="rgba(255,240,200,.35)" stroke-width="1"/>';
+  let core;
+  if(tier<=2)core='<circle cx="100" cy="122" r="20" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.6"/><path d="M100 106v32M84 122h32" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>';
+  else if(tier<=4)core='<path d="M100 94 L122 122 L100 150 L78 122 Z" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.8"/><path d="M100 94v56M78 122h44" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>';
+  else core='<path d="M100 88 L110 112 L136 122 L110 132 L100 156 L90 132 L64 122 L90 112 Z" fill="url(#gem'+id+')" stroke="#fff6dc" stroke-width="1.8"/><circle cx="100" cy="122" r="8" fill="#fff8e0" opacity=".9"/>';
+  const ribbon='<path d="M66 178 L100 190 L134 178 L128 212 L100 222 L72 212 Z" fill="url(#metal'+id+')" stroke="rgba(40,20,6,.7)" stroke-width="1.4"/>'+
+    '<text x="100" y="205" text-anchor="middle" font-size="15" font-weight="900" fill="#2a1608" font-family="Microsoft YaHei,sans-serif" letter-spacing="1">'+(placed?'定级':RANK_SUBS[sub])+'</text>';
+  const glow=tier>=5?'<circle cx="100" cy="122" r="52" fill="none" stroke="'+c+'" stroke-width="1.2" opacity=".55" stroke-dasharray="4 6"/>':'';
+  return '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+t.name+'"><defs>'+
+    '<linearGradient id="metal'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6dc"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="#6e4512"/></linearGradient>'+
+    '<linearGradient id="wg'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c+'"/><stop offset="1" stop-color="#3a2a18"/></linearGradient>'+
+    '<linearGradient id="sh'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16241c"/><stop offset="1" stop-color="#070d0a"/></linearGradient>'+
+    '<radialGradient id="core'+id+'" cx="50%" cy="35%" r="70%"><stop stop-color="'+c+'" stop-opacity=".34"/><stop offset="1" stop-color="#0b120e" stop-opacity=".96"/></radialGradient>'+
+    '<radialGradient id="gem'+id+'" cx="38%" cy="30%" r="72%"><stop stop-color="#fff8e0"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="#2a1608"/></radialGradient>'+
+    '</defs>'+glow+wing(false)+wing(true)+shield+core+stars+ribbon+'</svg>';
+}
+function hexRGB(h){const s=String(h||'#f6d98a').replace('#','');const m=s.match(/../g)||['f6','d9','8a'];return m.map(x=>parseInt(x,16)).join(',');}
+function renderRankPage(){
+  const r=rankOf()||rankNew(),placing=(r.placed|0)<RANK_PLACE_N;
+  const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];
+  const scene=document.querySelector('.rank-scene');if(scene)scene.style.setProperty('--rc',hexRGB(t.c));
+  if($('rankEmblem'))$('rankEmblem').innerHTML=rankBadgeSVG(r.tier|0,r.sub|0,placing);
+  if($('rankTitle'))$('rankTitle').textContent=placing?'定级赛 · 进行中':rankName(r);
+  if($('rankSubEn'))$('rankSubEn').textContent=placing?'PLACEMENT MATCH · '+((r.placed|0))+'/'+RANK_PLACE_N:t.k.toUpperCase()+' · '+RANK_TIERS.length+' TIERS';
+  const rp=Math.max(0,r.rp|0);
+  if($('rankProgressLabel'))$('rankProgressLabel').textContent=placing?'完成 5 局定级赛后解锁初始段位':'当前小段进度（满 100 晋级）';
+  if($('rankScoreNum'))$('rankScoreNum').textContent=placing?((r.placed|0)+' / '+RANK_PLACE_N+' 局'):(rp+' 分');
+  if($('rankBarFill'))$('rankBarFill').style.width=(placing?((r.placed|0)/RANK_PLACE_N*100):Math.min(100,rp))+'%';
+  if($('rankNote'))$('rankNote').textContent=placing?'胜场越多，初始段位越高 · 最高可定白银 III':'胜 +20 / 负 -15（白金及以上 -18）· 连胜每场 +2（上限 +6）· 大段 1 次保段';
+  if($('rankLadder'))$('rankLadder').innerHTML=RANK_TIERS.map((x,i)=>
+    '<div class="rl-item '+(i===(r.tier|0)?'cur':(i<(r.tier|0)?'on':''))+'" title="'+x.name+'">'+rankBadgeSVG(i,0,false)+'<span>'+x.name+'</span></div>').join('');
+  if($('rankStats')){
+    const w=r.seasonWins|0,l=r.seasonLosses|0,tot=w+l;
+    $('rankStats').innerHTML='<span>赛季胜 <b>'+w+'</b></span><span>赛季负 <b>'+l+'</b></span>'+
+      '<span>胜率 <b>'+(tot?Math.round(w/tot*100):0)+'%</b></span><span>当前连胜 <b>'+(r.streak|0)+'</b></span>'+
+      '<span>保段盾 <b>'+(r.shield|0)+'</b></span><span>总积分 <b>'+rankScore()+'</b></span>';
+  }
+}
+$('rankOpenBtn').onclick=()=>{renderRankPage();$('rankOverlay').classList.add('show');};
+$('rankBack').onclick=()=>$('rankOverlay').classList.remove('show');
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rankOverlay')&&$('rankOverlay').classList.contains('show'))$('rankOverlay').classList.remove('show');});
 /* 结算：定级赛 5 局；常规 胜 +20 / 负 -15（白金及以上 -18）；胜者即最高分 +3；连胜每场 +2（上限 +6）；连败保护 -2；
    满 100 分晋级保留溢出；0 分再扣掉段（大段 1 次保段） */
 function rankApply(res){
@@ -6235,13 +6452,14 @@ function openOnlineLobby(code){
   renderOnlineRankBox();
   fitMenu();
 }
-function closeOnlineLobby(){$('onlineOverlay').classList.remove('show');}
+function closeOnlineLobby(){$('onlineOverlay').classList.remove('show');const ro=$('rankOverlay');if(ro)ro.classList.remove('show');}
 function renderOnlineRankBox(){
   const el=$('onlineRankBox');if(!el)return;
   const r=rankOf()||rankNew();
-  const t=RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,r.tier|0))];
   const placing=(r.placed|0)<RANK_PLACE_N;
-  el.innerHTML='<span>当前段位</span><b style="color:'+(placing?'#8a6a3a':t.c)+'">'+onlineEsc(rankLabel(r))+'</b><small>'+(placing?'定级赛 5 局定初始段位':'胜 +20 / 负 -15 · 连胜有加分')+'</small><small>今日快速对决 '+mpQuotaLeft()+'/'+MP_QUICK_DAILY+'</small>';
+  el.innerHTML=rankBadgeSVG(r.tier|0,r.sub|0,placing)+
+    '<span class="rb-txt"><b>'+onlineEsc(placing?('定级赛 '+(r.placed|0)+'/'+RANK_PLACE_N):rankName(r))+'</b>'+
+    '<small>段位殿堂 →</small></span>';
 }
 function onlineCreateRoom(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];onlineJoinCode(code);}
 function onlineJoinCode(code,quick){
@@ -6371,7 +6589,7 @@ function onlineRenderGame(st){
   ONLINE.mode=(st.room&&st.room.mode)||'casual';
   if(st.room.phase==='playing'&&ONLINE.lastPhase!=='playing'){ONLINE.rewarded=false;ONLINE.lastTopId=null;ONLINE.lastSeq=0;}
   ONLINE.lastPhase=st.room.phase;
-  ['onlineOverlay','menuOverlay','modeOverlay','charOverlay','matchOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
+  ['onlineOverlay','rankOverlay','menuOverlay','modeOverlay','charOverlay','matchOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
   if(st.room.phase==='playing'){$('endOverlay').classList.remove('show');try{BGM.start();}catch(e){}}
   try{tutCoachOff();resetUno();setHammer(false);}catch(e){}
   gameMode='online';
@@ -8978,7 +9196,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2711';
+window.__BUILD__='2026-12-26.2712';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

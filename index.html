@@ -3272,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2726</span>
+          <span class="hc-desc">v2026-12-26.2727</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3306,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2727 · 盲盒幽灵卡与空转保底修复</div><div class="log-txt">「巅峰牌佬」等排位/绝版限定从盲盒池与碎片页彻底剔除，消除「显示可抽但永远抽不到」的幽灵卡；保底计数改为仅在真实产出卡片时递增，不再空转。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2726 · 盲盒空池状态收尾</div><div class="log-txt">全皮肤账号盲盒池为空时明确显示「全部抽完 · 暂无新碎片可抽」并禁用开盒；确认出卡后才扣 UO，不再出现扣了又退的假象；清理调试诊断行。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2725 · 盲盒空结果兜底</div><div class="log-txt">空抽取结果直接退款不进动画，动画内部再加兜底卡组，诊断行补充 state/stage/wrap 状态。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2724 · 盲盒卡背全内联与诊断行</div><div class="log-txt">卡背改全内联样式绕过任何 CSS 覆盖，并在画面底部显示实时诊断行，便于定位 Toy 环境卡牌不显示的原因。</div></div>
@@ -3696,7 +3697,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="wish-fx" id="wishFx"></div>
   <div class="gacha-fx" id="gachaFx">
     <button class="gfx-skip" id="gfxSkip">跳过 ✕</button>
-    <div class="gfx-ver" id="gfxVer">v2726</div>
+    <div class="gfx-ver" id="gfxVer">v2727</div>
     <div class="gfx-stage" id="gfxStage"></div>
     <div class="gfx-banner" id="gfxBanner"></div>
     <div class="gfx-hint" id="gfxHint"></div>
@@ -4444,8 +4445,8 @@ function gachaItemInfo(id){
   if(id in TITLES)return {cat:'titles',rar:TITLES[id].rar,name:TITLES[id].name};
   return null;
 }
-function gachaPoolAll(){   // 盲盒只出卡牌皮肤碎片（称号 / 头像框不进盲盒）
-  return Object.keys(SKINS).filter(k=>k!=='classic'&&!SKINS[k].toy&&!SKINS[k].pool);
+function gachaPoolAll(){   // 盲盒只出常规可抽皮肤碎片；活动/神话池/排位限定/绝版都不进池
+  return Object.keys(SKINS).filter(k=>k!=='classic'&&!SKINS[k].toy&&!SKINS[k].pool&&!SKINS[k].rank&&!SKINS[k].lim);
 }
 function gachaUnowned(){return gachaPoolAll().filter(id=>{const i=gachaItemInfo(id);return !SAVE.owned[i.cat].includes(id)&&(SAVE.frag[id]||0)<FRAG_COST;});}   // 已拥有 或 碎片已满 50 → 踢出池
 function gachaCardCount(){const w=[2,3,3,4,4,4,5,5,6];return w[Math.floor(Math.random()*w.length)];}   // 2~6 张，平均 4 张
@@ -4467,8 +4468,6 @@ function gachaRollOne(){
   }
   if(!pool.length){for(let i=order.indexOf(rar)-1;i>=0;i--){const p=un.filter(k=>gachaItemInfo(k).rar===order[i]);if(p.length){pool=p;realRar=order[i];break;}}}
   rar=realRar;
-  SAVE.pity=(rar==='epic'||rar==='legend')?0:cnt+1;
-  SAVE.pityLegend=(rar==='legend')?0:cntL+1;
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function gachaPullAll(){   // 一次开盒：返回卡片数组 [{id,cat,rar,name,add,total}]；碎片即时入账
@@ -4484,6 +4483,8 @@ function gachaPullAll(){   // 一次开盒：返回卡片数组 [{id,cat,rar,nam
     if(cur>=FRAG_COST)continue;   // 碎片已满：已踢出池，不再产出（也不折算 UO）
     SAVE.frag[id]=Math.min(FRAG_COST,cur+add);
     cards.push({id,cat:info.cat,rar:info.rar,name:info.name,add,total:Math.min(FRAG_COST,cur+add),converted:false,price});
+    SAVE.pity=(info.rar==='epic'||info.rar==='legend')?0:(SAVE.pity||0)+1;
+    SAVE.pityLegend=(info.rar==='legend')?0:(SAVE.pityLegend||0)+1;
   }
   saveGame();
   return cards;
@@ -4903,10 +4904,6 @@ function gfxSkinPreview(skinId){
 }
 function showGfxCards(){
   const st=$('gfxStage');if(!st||!gfxState)return;
-  if(!gfxState.cards||!gfxState.cards.length){
-    const ids=gachaPoolAll().slice(0,3);
-    gfxState.cards=ids.map(id=>{const i=gachaItemInfo(id);return {id,cat:i.cat,rar:i.rar,name:i.name,add:1,total:1,converted:false,price:0};});
-  }
   const cards=gfxState.cards,n=cards.length;
   st.innerHTML='<div class="gp-cards" id="gpCards"></div>';
   const wrap=$('gpCards');
@@ -9591,7 +9588,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2726';
+window.__BUILD__='2026-12-26.2727';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

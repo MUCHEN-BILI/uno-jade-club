@@ -1533,7 +1533,7 @@ button{font-family:inherit}
 .cond-line{font-size:10px;color:#c9a85a;margin-top:3px;font-weight:700;letter-spacing:.3px}
 
 /* ── 盲盒开包动画 ── */
-.gacha-fx{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;overflow:hidden;
+.gacha-fx{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;
   background:radial-gradient(ellipse at 50% 42%,rgba(44,30,70,.96),rgba(8,6,16,.985) 70%)}
 .gacha-fx.show{display:flex}
 .gfx-skip{position:absolute;top:18px;right:22px;z-index:6;padding:8px 16px;border-radius:20px;border:1px solid rgba(246,217,138,.45);background:rgba(20,14,10,.6);color:#f6d98a;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
@@ -1582,9 +1582,9 @@ button{font-family:inherit}
 .gp-cards{position:relative;width:100%;height:100%}
 .gp-card{position:absolute;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;perspective:900px;cursor:pointer;
   transform:translate(var(--x),var(--y)) rotate(var(--rot));
-  animation:gpCardIn .5s cubic-bezier(.2,.9,.3,1.08) both}
+  animation:gpCardIn .5s cubic-bezier(.2,.9,.3,1.08) both;animation-play-state:running!important}
 .gp-card:hover:not(.flipped){z-index:4}
-@keyframes gpCardIn{from{opacity:0;transform:translate(0,0) scale(.2) rotate(0deg)}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--rot))}}
+@keyframes gpCardIn{from{opacity:1;transform:translate(calc(var(--x)*.72),calc(var(--y)*.72)) scale(.84) rotate(0deg)}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--rot))}}
 .gp-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1.05)}
 .gp-card:hover:not(.flipped) .gp-inner{transform:translateY(-10px)}
 .gp-card.flipped .gp-inner{transform:rotateY(180deg)}
@@ -3272,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2719</span>
+          <span class="hc-desc">v2026-12-26.2720</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3306,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2720 · 盲盒翻卡动画兜底</div><div class="log-txt">把盲盒与抽奖动画层挂到 body 脱离舞台缩放裁切；撕包支持点击或向下拖 60px，触屏手势打断也自动撕开，并加双保险确保翻卡必现。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2719 · 联机体验与动画层级修复</div><div class="log-txt">修复联机 AI 头像每轮换一次（按玩家固定）、新增轮到你时的醒目提示与音效、中途退出交 AI 托管打完且不计经济、随机匹配连退超 2 把休息 5 分钟（仅排位，娱乐房不限，Worker 0.6.5）；修复商城打开时盲盒翻卡动画被盖住的问题，盲盒与抽奖动画统一置顶。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2718 · 段位奖励锁、入口改版与匹配修复</div><div class="log-txt">修复商城漏锁「巅峰牌佬」卡套导致青铜可免费领取的严重漏洞（未达巅峰不可购买/领取，并自动清理误领存档）；段位入口从右上角移至联机页中央，改为鎏金大横条，避开 B 站胶囊且更醒目；修复双人同时点随机匹配时并发丢队列、双方卡在 1/2 的问题（Worker 0.6.2）。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2717 · 四模式玩法逻辑修复</div><div class="log-txt">修复联机 AI 忘喊 UNO 导致对局卡死、+2/+4 叠加类型未升级、本地 AI 摸牌后偷出旧牌、UNO 锤子窗口被覆盖、星语绝境 AI 凭空弃牌、叠叠叠 28 张爆仓不扣命；清理已取消的联机每日额度残留。Worker 0.6.1。</div></div>
@@ -4852,11 +4853,15 @@ function openGachaFx(cards){
 function doGfxTear(){
   if(!gfxState||gfxState.torn)return;
   gfxState.torn=true;gfxDrag=null;
-  const pack=$('gpPack');if(!pack)return;
-  pack.style.transform='';pack.classList.add('torn');
+  const pack=$('gpPack');
   $('gfxHint').textContent='';
   try{SND.tear();}catch(e){}
-  setTimeout(()=>{if(pack.parentNode)pack.remove();if(gfxState)showGfxCards();},520);
+  if(pack){
+    pack.classList.add('torn');
+    if(pack.parentNode)pack.remove();
+  }
+  showGfxCards();   // 撕开瞬间就生成卡牌 DOM，不依赖定时器（避免 WebView 节流造成空白）
+  setTimeout(()=>{if(gfxState&&!$('gpCards'))showGfxCards();},900);
 }
 function gfxCardFace(c){
   let preview='';
@@ -4944,7 +4949,7 @@ function closeGachaFx(){
   $('gfxHint').textContent='';$('gfxBanner').className='gfx-banner';
   try{renderShop();}catch(e){}
 }
-/* 撕包：按住卡包向下拖 ≥90px 撕开（鼠标/触屏通用） */
+/* 撕包：按住卡包向下拖 ≥60px 撕开，或直接点一下卡包撕开（鼠标/触屏通用） */
 document.addEventListener('pointerdown',e=>{
   const pack=e.target&&e.target.closest&&e.target.closest('#gpPack');
   if(!pack||!gfxState||gfxState.torn)return;
@@ -4956,13 +4961,20 @@ window.addEventListener('pointermove',e=>{
   const dy=Math.max(-20,Math.min(150,e.clientY-gfxDrag.startY));
   const p=gfxDrag.pack;
   p.style.transform=`translateY(${(dy*0.5).toFixed(1)}px) rotate(${(dy*0.015).toFixed(2)}deg)`;
-  p.style.setProperty('--tear',Math.min(1,Math.max(0,dy/90)).toFixed(2));
-  if(dy>=90)doGfxTear();
+  p.style.setProperty('--tear',Math.min(1,Math.max(0,dy/60)).toFixed(2));
+  if(dy>=60)doGfxTear();
 });
 window.addEventListener('pointerup',()=>{
   if(!gfxDrag)return;
   const p=gfxDrag.pack;gfxDrag=null;p.classList.remove('drag');
   if(gfxState&&!gfxState.torn){p.style.transform='';p.style.setProperty('--tear',0);}
+});
+window.addEventListener('pointercancel',()=>{
+  if(!gfxDrag||!gfxState||gfxState.torn)return;
+  doGfxTear();   // 触屏手势被系统打断时直接撕开，不卡住
+});
+document.addEventListener('click',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('#gpPack')&&gfxState&&!gfxState.torn)doGfxTear();
 });
 $('gfxSkip').onclick=e=>{e.stopPropagation();closeGachaFx();};
 $('gachaFx').addEventListener('click',e=>{
@@ -9558,7 +9570,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2719';
+window.__BUILD__='2026-12-26.2720';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');
@@ -9567,6 +9579,12 @@ try{
   const vl=$('verLine');if(vl&&vl.parentNode)vl.parentNode.insertBefore(cr,vl.nextSibling);
 }catch(e){}
 /*__SFX__credit-settings__END*/
+/* 把全屏特效层挂到 body：脱离 #stage 的缩放与 overflow:hidden，Toy 容器安全区下也能完整置顶显示 */
+try{
+  const gf=$('gachaFx'),wf=$('wishFx');
+  if(gf&&gf.parentElement!==document.body)document.body.appendChild(gf);
+  if(wf&&wf.parentElement!==document.body)document.body.appendChild(wf);
+}catch(e){}
 fit();setTimeout(fit,300);setTimeout(fit,900);setTimeout(fit,1800);
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit();fitMenu();});}catch(e){}
 applyPerf();applySkin();applyEquipped();renderShop();

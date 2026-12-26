@@ -19,7 +19,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.6.5';
+const VERSION = '0.7.0';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
 const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
@@ -47,7 +47,7 @@ export default {
       }
       return env.MATCH.get(env.MATCH.idFromName('global')).fetch(request);
     }
-    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek' || url.pathname === '/serial/state' || url.pathname === '/serial/list' || url.pathname === '/admin/reset-mythics') {
+    if (url.pathname === '/serial/next' || url.pathname === '/serial/peek' || url.pathname === '/serial/state' || url.pathname === '/serial/list' || url.pathname === '/serial/clear' || url.pathname === '/admin/reset-mythics') {
       if (!env.COUNTER) return json({ ok: false, error: '未配置计数器' }, cors, 503);
       return env.COUNTER.get(env.COUNTER.idFromName('global')).fetch(request);
     }
@@ -840,6 +840,22 @@ export class SerialCounter extends DurableObject {
       owners.push(rec);
       await this.ctx.storage.put({ serial: next, owners });
       return json({ ok: true, n: next, max: MYTHIC_MAX, epoch, soldout: next >= MYTHIC_MAX }, corsH);
+    }
+    if (url.pathname === '/serial/clear' && request.method === 'POST') {
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      const openId = String(body.openId || '').slice(0, 64);
+      if (!openId) return json({ ok: false, error: 'need_auth', msg: '需提供 toyOpenId' }, corsH, 401);
+      // 清空存档时移除本人名册记录，后续编号依次前移补位（002→001），保证编号连续且不被后来者抢先号
+      const keep = owners.filter(o => !(o.epoch === epoch && o.oid === openId));
+      const cleared = owners.length - keep.length;
+      let n = 0;
+      const updated = keep.map(o => {
+        if (o.epoch === epoch) { o.n = ++n; return o; }
+        return o;
+      });
+      await this.ctx.storage.put({ serial: n, owners: updated });
+      return json({ ok: true, cleared, n, max: MYTHIC_MAX, epoch, soldout: n >= MYTHIC_MAX }, corsH);
     }
     if (url.pathname === '/admin/reset-mythics' && request.method === 'POST') {
       const key = request.headers.get('x-admin-key') || '';

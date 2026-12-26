@@ -3272,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2727</span>
+          <span class="hc-desc">v2026-12-26.2728</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3306,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2728 · 清空存档同步移除名册</div><div class="log-txt">清空存档时同步从钟楼名册移除本人编号，后续编号自动前移补位（002→001），保证编号连续且不被后来者抢先号；Worker 0.7.0。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2727 · 盲盒幽灵卡与空转保底修复</div><div class="log-txt">「巅峰牌佬」等排位/绝版限定从盲盒池与碎片页彻底剔除，消除「显示可抽但永远抽不到」的幽灵卡；保底计数改为仅在真实产出卡片时递增，不再空转。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2726 · 盲盒空池状态收尾</div><div class="log-txt">全皮肤账号盲盒池为空时明确显示「全部抽完 · 暂无新碎片可抽」并禁用开盒；确认出卡后才扣 UO，不再出现扣了又退的假象；清理调试诊断行。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2725 · 盲盒空结果兜底</div><div class="log-txt">空抽取结果直接退款不进动画，动画内部再加兜底卡组，诊断行补充 state/stage/wrap 状态。</div></div>
@@ -7243,6 +7244,16 @@ window.addEventListener('resize',()=>{if(tourActive)showTourStep();if(tutCoachOn
 /* ── 清除游戏数据（本地 + B站云存档） ── */
 let cloudClearing=false;
 async function clearAllGameData(){
+  let serialCleared=0;
+  try{
+    const openId=SAVE.toyOpenId||'',base=mpBase();
+    if(openId&&base){
+      const r=await fetch(base+'/serial/clear',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',
+        body:JSON.stringify({openId})});
+      const j=await r.json();
+      if(j&&j.ok)serialCleared=j.cleared||0;
+    }
+  }catch(e){}
   cloudDirty=false;if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
   cloudClearing=true;
   try{if(TOY.on&&TOY.sdk&&typeof TOY.sdk.removeCloudStorage==='function'){await TOY.sdk.removeCloudStorage(['uno_save','uno_save2','uno_avatar']);}}catch(e){}
@@ -7264,7 +7275,7 @@ async function clearAllGameData(){
   refreshAllFromSave();
   $('menuOverlay').classList.add('show');
   fit();fitMenu();
-  toast('已清除全部游戏数据');
+  toast(serialCleared?'已清除全部数据 · 钟楼名册记录已移除，后续编号自动前移':'已清除全部游戏数据');
   showOnboarding();
 }
 $('setClearSave').onclick=()=>{
@@ -9588,7 +9599,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2727';
+window.__BUILD__='2026-12-26.2728';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

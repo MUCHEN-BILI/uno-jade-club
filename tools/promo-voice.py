@@ -85,7 +85,7 @@ async def main():
         inputs += ['-i', ln['path']]
         filt.append(f"[{i}:a]adelay={int(round(ln['start']*1000))}|{int(round(ln['start']*1000))}[a{i}]")
     mix_in = ''.join(f'[a{i}]' for i in range(len(lines)))
-    filt.append(f"{mix_in}amix=inputs={len(lines)}:duration=longest,volume={len(lines)},atrim=0:{total}[out]")
+    filt.append(f"{mix_in}amix=inputs={len(lines)}:duration=longest,volume={len(lines)*0.8},atrim=0:{total}[out]")
     wav = os.path.join(OUT, 'voice.wav')
     subprocess.run([FFMPEG, '-y', '-loglevel', 'error', *inputs,
                     '-filter_complex', ';'.join(filt), '-map', '[out]', '-t', str(total),

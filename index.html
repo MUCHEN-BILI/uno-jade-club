@@ -2063,6 +2063,11 @@ body.touch .li-ico,body.touch .li-name{animation-play-state:paused!important}
 /* 一次性动画不受影响（流星皮肤落地冲击等） */
 body.touch .discard-slot .card.skin-meteor.impact{animation-play-state:running!important}
 /*__P4__touch-pause__END__*/
+/*__P6__touch-transition__START__*/
+/* 触屏降负 2：砍掉逐帧重绘型过渡（box-shadow / filter / background 过渡 = 每帧重绘）。只保留 transform 过渡 */
+body.touch .card{transition:transform .34s var(--ease)!important}
+body.touch .opponent,body.touch .avatar,body.touch .frame-ring,body.touch .mini-hand,body.touch .mini-card,body.touch .color-dot,body.touch .draw-pile,body.touch .think,body.touch .bubble,body.touch .pname,body.touch .pcount{transition:none!important}
+/*__P6__touch-transition__END__*/
 /*__P5__perf-test__START__*/
 /* 性能自测：顶部实时帧率 HUD + 报告弹窗 */
 #perfHud{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:400;display:none;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(6,10,8,.88);border:1px solid rgba(246,217,138,.7);color:#ffe9a8;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.4px;box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none;white-space:nowrap}
@@ -6889,11 +6894,12 @@ function perfCompute(frames,durMs){
   const s=[...frames].sort((a,b)=>a-b);
   const avg=s.reduce((a,b)=>a+b,0)/n;
   const k=Math.max(1,Math.floor(n*.01));
-  const low1=1000/(s.slice(0,k).reduce((a,b)=>a+b,0)/k);
+  const low1=1000/(s.slice(-k).reduce((a,b)=>a+b,0)/k);   // 最慢的 1% 帧（尾部）均耗时→fps
   let acc=0,cnt=0,cur=0,minSec=0; const secs=[];
   for(const f of frames){acc+=f;cnt++;cur+=f;if(cur>=1000){const v=1000*cnt/acc;secs.push(v);if(!minSec||v<minSec)minSec=v;acc=0;cnt=0;cur=0;}}
   let j33=0,j50=0,j100=0; for(const f of frames){if(f>33.4)j33++;if(f>50)j50++;if(f>100)j100++;}
-  return {n,dur:durMs/1000,avg,avgFps:1000/avg,med:s[Math.floor(n*.5)],p95:s[Math.min(n-1,Math.floor(n*.95))],p99:s[Math.min(n-1,Math.floor(n*.99))],max:s[n-1],low1,minSec,j33,j50,j100};
+  let tt=0; const slow=frames.map(f=>{tt+=f;return {t:+(tt/1000).toFixed(1),ms:Math.round(f)};}).sort((a,b)=>b.ms-a.ms).slice(0,5);
+  return {n,dur:durMs/1000,avg,avgFps:1000/avg,med:s[Math.floor(n*.5)],p95:s[Math.min(n-1,Math.floor(n*.95))],p99:s[Math.min(n-1,Math.floor(n*.99))],max:s[n-1],low1,minSec,j33,j50,j100,slow};
 }
 function perfTestBegin(){
   try{
@@ -6981,6 +6987,7 @@ function perfTestFinish(){
   L.push('最差单帧：'+st.max.toFixed(1)+' ms');
   L.push('1% Low：'+st.low1.toFixed(1)+' fps ｜ 最低 1 秒：'+st.minSec.toFixed(1)+' fps');
   L.push('掉帧(>33ms)：'+st.j33+' 帧 ('+(st.j33/st.n*100).toFixed(1)+'%) ｜ 卡顿(>50ms)：'+st.j50+' 帧 ｜ 冻帧(>100ms)：'+st.j100+' 次');
+  if(st.slow&&st.slow.length)L.push('最慢 '+st.slow.length+' 帧：'+st.slow.map(x=>'第 '+x.t+'s '+x.ms+'ms').join(' ｜ '));
   L.push('──────────────────────────────');
   L.push('评级：'+grade);
   const txt=L.join('\n');
@@ -8239,7 +8246,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{fi
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2530';
+window.__BUILD__='2026-12-26.2540';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

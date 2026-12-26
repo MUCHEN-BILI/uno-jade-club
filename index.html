@@ -1533,7 +1533,7 @@ button{font-family:inherit}
 .cond-line{font-size:10px;color:#c9a85a;margin-top:3px;font-weight:700;letter-spacing:.3px}
 
 /* ── 盲盒开包动画 ── */
-.gacha-fx{position:absolute;inset:0;z-index:120;display:none;align-items:center;justify-content:center;overflow:hidden;
+.gacha-fx{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(ellipse at 50% 42%,rgba(44,30,70,.96),rgba(8,6,16,.985) 70%)}
 .gacha-fx.show{display:flex}
 .gfx-skip{position:absolute;top:18px;right:22px;z-index:6;padding:8px 16px;border-radius:20px;border:1px solid rgba(246,217,138,.45);background:rgba(20,14,10,.6);color:#f6d98a;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
@@ -2989,7 +2989,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   .pool-actions .gacha-btn.ghost{padding:5px 9px;font-size:10px}
 }
 /* ================= B6.7 抽卡动画（二游风：流星光束 → 卡背翻转 → 亮牌） ================= */
-.wish-fx{position:fixed;inset:0;z-index:210;display:none;overflow:hidden;background:#04030a;--wc:110,180,255;--wc2:80,120,255}
+.wish-fx{position:fixed;inset:0;z-index:225;display:none;overflow:hidden;background:#04030a;--wc:110,180,255;--wc2:80,120,255}
 .wish-fx.show{display:block}
 .wish-fx.r-rare{--wc:110,180,255;--wc2:80,120,255}
 .wish-fx.r-epic{--wc:186,124,255;--wc2:120,70,230}
@@ -3272,7 +3272,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2718</span>
+          <span class="hc-desc">v2026-12-26.2719</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3306,6 +3306,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2719 · 联机体验与动画层级修复</div><div class="log-txt">修复联机 AI 头像每轮换一次（按玩家固定）、新增轮到你时的醒目提示与音效、中途退出交 AI 托管打完且不计经济、随机匹配连退超 2 把休息 5 分钟（仅排位，娱乐房不限，Worker 0.6.5）；修复商城打开时盲盒翻卡动画被盖住的问题，盲盒与抽奖动画统一置顶。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2718 · 段位奖励锁、入口改版与匹配修复</div><div class="log-txt">修复商城漏锁「巅峰牌佬」卡套导致青铜可免费领取的严重漏洞（未达巅峰不可购买/领取，并自动清理误领存档）；段位入口从右上角移至联机页中央，改为鎏金大横条，避开 B 站胶囊且更醒目；修复双人同时点随机匹配时并发丢队列、双方卡在 1/2 的问题（Worker 0.6.2）。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2717 · 四模式玩法逻辑修复</div><div class="log-txt">修复联机 AI 忘喊 UNO 导致对局卡死、+2/+4 叠加类型未升级、本地 AI 摸牌后偷出旧牌、UNO 锤子窗口被覆盖、星语绝境 AI 凭空弃牌、叠叠叠 28 张爆仓不扣命；清理已取消的联机每日额度残留。Worker 0.6.1。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2716 · 巅峰卡套重制</div><div class="log-txt">段位最高奖励卡套「巅峰牌佬」重绘：王冠、三层金羽双翼、八芒星核、鎏金雕花边框与 APEX 缎带，中央改为按红/黄/蓝/绿牌色变色的宝石盾，去掉旧版圆盘造型。</div></div>
@@ -6673,7 +6674,7 @@ function rankApply(res){
 /* 每日 20 局额度已于 2714 取消（零成本联机不设限），相关计数函数一并移除 */
 
 /* ============ 联机对战（经典场 · 2~4 人 + AI 补齐） ============ */
-const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null,matchStart:0,matchTick:null,matchCount:1,matchFillLeft:0,matchFillAt:0};
+const ONLINE={on:false,inGame:false,ws:null,code:'',state:null,mySeat:0,host:false,reconnectTries:0,lastTopId:null,lastPhase:'',rewarded:false,lastSeq:0,quick:false,mode:'casual',matchWs:null,matchTimer:null,matchStart:0,matchTick:null,matchCount:1,matchFillLeft:0,matchFillAt:0,avatarMap:{},lastTurnOwner:-1};
 const ONLINE_CN={red:'红',yellow:'黄',blue:'蓝',green:'绿'};
 function onlineCardName(c,color){
   if(!c)return '';
@@ -6822,6 +6823,11 @@ function onlineQuickMatch(){
       onlineMatchTick();
       return;
     }
+    if(m.t==='match_blocked'){
+      const sec=Number(m.remainSec)||300;
+      onlineMatchFail((m.msg||'退出局数太多，需要休息一会')+'（还剩 '+Math.ceil(sec/60)+' 分钟）');
+      return;
+    }
     if(m.t==='match_timeout'){onlineMatchFail('5 分钟内未凑齐 2 位真人，匹配已结束');return;}
     if(m.t==='matched'&&m.code){onlineStopMatch();onlineStatus('匹配成功！正在进入房间 '+m.code+' …','ok');onlineJoinCode(m.code,true);}
   };
@@ -6896,10 +6902,18 @@ function onlineRenderGame(st){
   try{tutCoachOff();resetUno();setHammer(false);}catch(e){}
   gameMode='online';
   const map=i=>(my+i)%4;
-  const avOf=s2=>{if(!s2||!s2.avatar)return randomAvatar();return onlineAvatarSrc(s2.avatar)||randomAvatar();};
+  const avOf=(s2,seatIdx)=>{
+    const key=s2?(s2.pid||s2.name||('seat'+seatIdx)):('seat'+seatIdx);
+    if(s2&&s2.avatar){const src=onlineAvatarSrc(s2.avatar);if(src)return src;}
+    if(!ONLINE.avatarMap[key]){
+      let h=2166136261;for(let k=0;k<key.length;k++){h^=key.charCodeAt(k);h=Math.imul(h,16777619);}
+      ONLINE.avatarMap[key]=AVATARS[(h>>>0)%AVATARS.length];
+    }
+    return ONLINE.avatarMap[key];
+  };
   players=[0,1,2,3].map(i=>{
     const s2=st.seats[map(i)];const isMe=i===0;
-    return {id:i,name:s2?(s2.name||'牌友'):(isMe?(myName||'你'):'牌友'),avatar:isMe?myAvatar:avOf(s2),skin:s2?(s2.skin||'classic'):'classic',frame:s2?(s2.frame||''):'',title:s2?(s2.title||''):'',hand:isMe?(g.hand||[]).slice():Array.from({length:(s2&&s2.count)||0},()=>({id:'x',color:'wild',type:'wild'})),char:null,mana:0,shield:0,frozen:0};
+    return {id:i,name:s2?(s2.name||'牌友'):(isMe?(myName||'你'):'牌友'),avatar:isMe?myAvatar:avOf(s2,map(i)),skin:s2?(s2.skin||'classic'):'classic',frame:s2?(s2.frame||''):'',title:s2?(s2.title||''):'',hand:isMe?(g.hand||[]).slice():Array.from({length:(s2&&s2.count)||0},()=>({id:'x',color:'wild',type:'wild'})),char:null,mana:0,shield:0,frozen:0,bot:!!(s2&&s2.bot),abandoned:!!(s2&&s2.abandoned)};
   });
   deck=Array.from({length:g.deckCount||0},()=>({}));
   discard=[g.top];currentColor=g.color;dir=g.dir||1;
@@ -6908,6 +6922,11 @@ function onlineRenderGame(st){
   drewThisTurn=!!g.drawnCardId;drawnCardId=g.drawnCardId||null;
   gameOver=(st.room.phase==='over')||(g.winner!==null&&g.winner!==undefined);
   phase=gameOver?'over':(current===0?'human':'ai');
+  if(!gameOver&&phase==='human'&&ONLINE.lastTurnOwner!==0){
+    ONLINE.lastTurnOwner=0;
+    toast('🔔 轮到你了！',1600);try{SND.turn();}catch(e){}
+    hint('🔔 轮到你出牌了！',true);
+  }else if(!gameOver&&phase==='ai'){ONLINE.lastTurnOwner=-1;}
   busy=false;hinted=null;pendingWild=null;
   render();
   if(ONLINE.lastTopId!==g.top.id){
@@ -6942,7 +6961,9 @@ function onlineRenderGame(st){
     ONLINE.mode=mode;
     if(!ONLINE.rewarded){
       ONLINE.rewarded=true;
-      if(mode==='quick'){
+      if(mode==='quick'&&st.seats[my]&&st.seats[my].abandoned){
+        $('scoreText').textContent='中途退出 · 已由 AI 托管打完本局，不计 UO 与段位';
+      }else if(mode==='quick'){
         const add=Math.round((won?180:60)*1.5);   // 快速对决 = 人机局 UO 的 150%
         try{dailyAdd('games',1);if(won)dailyAdd('wins',1);}catch(e){}
         SAVE.beans+=add;
@@ -9537,7 +9558,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2718';
+window.__BUILD__='2026-12-26.2719';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

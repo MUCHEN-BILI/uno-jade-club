@@ -19,7 +19,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.6.2';
+const VERSION = '0.6.5';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
 const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
@@ -37,6 +37,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'uno-mp', ver: VERSION, time: Date.now() }, cors);
+    }
+    if (url.pathname === '/match/abandon' && request.method === 'POST') {
+      return env.MATCH.get(env.MATCH.idFromName('global')).fetch(request);
     }
     if (url.pathname === '/match/ws') {
       if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
@@ -194,7 +197,10 @@ export class UnoRoom extends DurableObject {
     }
     if (msg.t === 'leave') {
       const s = this.state.seats[idx];
-      if (s) { s.online = false; if (this.state.phase === 'playing') s.bot = true; }
+      if (s) {
+        this.markAbandon(idx);
+        s.online = false; if (this.state.phase === 'playing') s.bot = true;
+      }
       try { ws.serializeAttachment({ pid: null }); } catch (e) {}
       this.kick();
       this.ctx.waitUntil(this.runBotsPaced());
@@ -251,7 +257,7 @@ export class UnoRoom extends DurableObject {
       if (!st.hostPid) st.hostPid = pid;
     } else {
       const seat = st.seats[idx];
-      seat.online = true; seat.bot = false;
+      seat.online = true; seat.bot = false; seat.abandoned = false;   // 重连接管后恢复结算资格
       if (msg.name) seat.name = String(msg.name).slice(0, 12);
       if (msg.avatar) seat.avatar = String(msg.avatar).slice(0, 300);
       if (msg.skin) seat.skin = String(msg.skin).slice(0, 20);
@@ -378,6 +384,23 @@ export class UnoRoom extends DurableObject {
     g.current = this.nextIdx(seatIdx, g.dir);
     g.last = { seq: ++g.seq, by: seatIdx, act: 'pass', n: 0 };
     return null;
+  }
+
+  // 中途退出：交给 AI 托管打完本局，标记 abandoned 用于跳过经济结算；仅随机匹配计入连退冷却
+  markAbandon(idx) {
+    const st = this.state, g = st && st.game;
+    if (!st || st.phase !== 'playing' || !g || g.winner !== null) return;
+    const s = st.seats[idx];
+    if (!s || s.abandoned) return;
+    s.abandoned = true;
+    if (st.mode === 'quick' && s.pid) {
+      try {
+        const stub = this.env.MATCH.get(this.env.MATCH.idFromName('global'));
+        this.ctx.waitUntil(stub.fetch(new Request('https://match/abandon', {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pid: s.pid })
+        })));
+      } catch (e) {}
+    }
   }
 
   penalizeUno(target, by) {
@@ -616,6 +639,7 @@ export class UnoRoom extends DurableObject {
       room: { code: st.code, phase: st.phase, host: st.hostPid, mode: st.mode || 'casual' },
       you: seatIdx,
       seats: st.seats.map((s, i) => s ? {
+        pid: s.pid, abandoned: !!s.abandoned,
         name: s.name, avatar: s.avatar, skin: s.skin, frame: s.frame, title: s.title,
         ready: !!s.ready, online: !!s.online, bot: !!s.bot, host: s.pid === st.hostPid,
         count: g ? g.hands[i].length : 0,
@@ -637,6 +661,7 @@ export class UnoRoom extends DurableObject {
     const idx = this.seatOf(att.pid);
     if (idx < 0) return;
     const seat = this.state.seats[idx];
+    this.markAbandon(idx);
     seat.online = false;
     if (this.state.phase === 'playing') seat.bot = true;   // 掉线由 AI 托管，随时可重连接管
     this.kick();
@@ -662,6 +687,12 @@ export class Matchmaker extends DurableObject {
     this.ctx = ctx; this.env = env; this._pumping = false;
   }
   async fetch(request) {
+    const url = new URL(request.url);
+    if ((url.pathname === '/abandon' || url.pathname === '/match/abandon') && request.method === 'POST') {
+      let b = {}; try { b = await request.json(); } catch (e) {}
+      await this.recordAbandon(String(b.pid || ''));
+      return json({ ok: true });
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -675,11 +706,29 @@ export class Matchmaker extends DurableObject {
     if (msg.t === 'ping') { try { ws.send(JSON.stringify({ t: 'pong', ts: msg.ts || 0 })); } catch (e) {} return; }
     if (msg.t === 'queue') {
       const pid = String(msg.pid || '').slice(0, 40) || ('p' + Math.random().toString(36).slice(2, 10));
+      const ab = (await this.ctx.storage.get('abandons')) || {};
+      const rec = ab[pid];
+      if (rec && rec.cooldownUntil > Date.now()) {
+        try { ws.send(JSON.stringify({ t: 'match_blocked', msg: '退出局数太多，需要休息 5 分钟后再匹配', remainSec: Math.ceil((rec.cooldownUntil - Date.now()) / 1000) })); } catch (e) {}
+        return;
+      }
       ws.serializeAttachment({ pid, rp: Number(msg.rp) || 0, since: Date.now(), room: null });
       this.pumpSoon();
       return;
     }
     if (msg.t === 'cancel') { try { ws.close(4002, 'cancel'); } catch (e) {} }
+  }
+  async recordAbandon(pid) {
+    if (!pid) return;
+    const all = (await this.ctx.storage.get('abandons')) || {};
+    const now = Date.now();
+    const rec = all[pid] || { count: 0, lastAt: 0, cooldownUntil: 0 };
+    rec.count = (now - (rec.lastAt || 0) < 30 * 60 * 1000) ? (rec.count | 0) + 1 : 1;
+    rec.lastAt = now;
+    if (rec.count > 2) { rec.cooldownUntil = now + 5 * 60 * 1000; rec.count = 0; }
+    all[pid] = rec;
+    for (const k of Object.keys(all)) if (now - (all[k].lastAt || 0) > 86400000) delete all[k];
+    await this.ctx.storage.put('abandons', all);
   }
   async webSocketClose() { this.pumpSoon(); }
   async webSocketError() { this.pumpSoon(); }

@@ -3716,9 +3716,9 @@ function autoDrawEnd(){
   if(drawStack>0){
     const n=drawStack;drawStack=0;stackType=null;
     if(gameMode==='skill'&&players[0].shield>0){
-      players[0].shield--;const prev=((current-dir)%4+4)%4;deckRefill();
+      players[0].shield--;gainMana(players[0],1);const prev=((current-dir)%4+4)%4;deckRefill();
       for(let i=0;i<n;i++)players[prev].hand.push(deck.pop());
-      toast(`🛡 护盾反弹！${players[prev].name} 替你抽了 ${n} 张`,1900);
+      toast(`🛡 护盾反弹！${players[prev].name} 替你抽了 ${n} 张（老铁响应：回 1 蓝）`,1900);
       say(prev,pick(LINES.hurt));try{SND.skill('shield');}catch(e){}
       busy=true;render();setTimeout(()=>{nextTurn();beginTurn(gen);},700);return;
     }
@@ -4522,9 +4522,9 @@ $('drawPile').addEventListener('click',()=>{
   if(drawStack>0){
     const n=drawStack;drawStack=0;stackType=null;
     if(gameMode==='skill'&&players[0].shield>0){
-      players[0].shield--;const prev=((current-dir)%4+4)%4;deckRefill();
+      players[0].shield--;gainMana(players[0],1);const prev=((current-dir)%4+4)%4;deckRefill();
       for(let i=0;i<n;i++)players[prev].hand.push(deck.pop());
-      toast(`🛡 护盾反弹！${players[prev].name} 替你抽了 ${n} 张`,1900);
+      toast(`🛡 护盾反弹！${players[prev].name} 替你抽了 ${n} 张（老铁响应：回 1 蓝）`,1900);
       say(prev,pick(LINES.hurt));try{SND.skill('shield');}catch(e){}
       busy=true;render();setTimeout(()=>{nextTurn();beginTurn(gen);},700);return;
     }
@@ -4747,8 +4747,8 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
     if(myGen!==gen)return;   // 出牌动画期间开了新局，丢弃这次结算
     card._skin=p.skin||'classic';   // 记录出牌者皮肤，弃牌堆据此显示
     p.hand.splice(cardIdx,1);discard.push(card);
-    if((gameMode==='skill'||gameMode==='stack')&&card.type!=='skill'){   // 打出普通牌回蓝（叠叠叠：囤牌客手牌≥18 翻倍）
-      const add=(gameMode==='stack'&&p.char==='hoarder'&&p.hand.length>=18)?2:1;
+    if((gameMode==='skill'||gameMode==='stack')&&card.type!=='skill'){   // 打出普通牌回蓝（叠叠叠：囤牌客手牌≥18 翻倍；B4 逆风补正：落后方 +2）
+      const add=(gameMode==='stack'&&p.char==='hoarder'&&p.hand.length>=18)?2:manaGain(p);
       p.mana=Math.min(MANA_MAX,(p.mana||0)+add);
     }
     if(stackBefore>0){
@@ -4842,6 +4842,8 @@ function deckRefill(){
   if(deck.length>0)return;
   const top=discard.pop();deck=discard;discard=[top];
   for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]];}
+  // 弃牌堆只剩顶牌时洗不出牌：兜底补一副新牌堆，保证 deck.pop() 永远有牌（避免 undefined 进手牌导致 AI 回合崩溃卡死）
+  if(!deck.length){deck=(gameMode==='stack'&&typeof stackDeck==='function')?stackDeck():makeDeck();}
   toast('牌堆已重洗');
 }
 function nextTurn(steps=1){
@@ -4894,7 +4896,7 @@ function aiTurn(g){
   if(gamePaused){const gg=g;setTimeout(()=>aiTurn(gg),300);return;}   // 打开设置/规则/商城时暂停出牌
   const p=players[current];
   if(gameMode==='skill'){
-    if(p.hand.length>1){let chg=false;for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(c.type==='skill'&&c.excl&&c.excl!==p.char&&p.hand.length>1){p.hand.splice(i,1);chg=true;}}if(chg)render();}
+    if(p.hand.length>1){let chg=false;for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(!c){p.hand.splice(i,1);chg=true;continue;}if(c.type==='skill'&&c.excl&&c.excl!==p.char&&p.hand.length>1){p.hand.splice(i,1);chg=true;}}if(chg)render();}
     if(!p._skillCast&&canCastSkill(current)&&tryAiSkill(p))return;
   }
   if(gameMode==='stack'){
@@ -4925,9 +4927,9 @@ function aiTurn(g){
     deckRefill();
     if(drawStack>0){const n=drawStack;drawStack=0;stackType=null;
       if(gameMode==='skill'&&p.shield>0){
-        p.shield--;const prev=((current-dir)%4+4)%4;deckRefill();
+        p.shield--;gainMana(p,1);const prev=((current-dir)%4+4)%4;deckRefill();
         for(let i=0;i<n;i++)players[prev].hand.push(deck.pop());
-        toast(`🛡 ${p.name} 护盾反弹！${players[prev].name} 抽了 ${n} 张`,1900);say(current,'反弹！');if(prev===0)say(0,pick(LINES.hurt));
+        toast(`🛡 ${p.name} 护盾反弹！${players[prev].name} 抽了 ${n} 张（老铁响应：回 1 蓝）`,1900);say(current,'反弹！');if(prev===0)say(0,pick(LINES.hurt));
         try{SND.skill('shield');}catch(e){}
         render();setTimeout(()=>{nextTurn();beginTurn(g);},950);return;
       }
@@ -6472,10 +6474,10 @@ const CHAR_ART={
   skSwirl:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18c5-8 20-11 29-5 4 3 5 6 4 9"/><path d="M40 27c-4 8-19 11-27 5-3-2-4-5-3-8"/><path d="M14 30c4 4 12 4 17 0"/></svg>'
 };
 const CHARS={
-  thief:{name:'老千',icon:CHAR_ART.thief,title:'千眼神偷',skill:'stealSkill',skillName:'妙手空空',skillIcon:CHAR_ART.skSteal,cost:3,target:true,c1:'#5b3fc4',c2:'#241654',cg:'140,110,255',desc:'偷取目标对手 1 张技能牌（对方没有技能牌时，自己从技能堆摸 1 张）· 点技能后点对手头像选目标'},
-  snow:{name:'雪女',icon:CHAR_ART.snow,title:'冰封术士',skill:'freeze1',skillName:'冰封',skillIcon:CHAR_ART.skFreeze,cost:3,target:false,c1:'#2f78c4',c2:'#0e2a52',cg:'110,190,255',desc:'冻结下家 1 个回合：只能摸 1 张，不能出牌（自动打向下一家）'},
-  guard:{name:'老铁',icon:CHAR_ART.guard,title:'铁壁守卫',skill:'shield',skillName:'铁壁',skillIcon:CHAR_ART.skShield,cost:2,target:false,c1:'#b06a20',c2:'#3e1e06',cg:'255,170,80',desc:'获得护盾：下一次 +2/+4 原样反弹给对手（自动，自身生效）'},
-  seer:{name:'星语',icon:CHAR_ART.seer,title:'占星术士',skill:'peek3',skillName:'透视',skillIcon:CHAR_ART.skPeek,cost:2,target:true,c1:'#7a3fc0',c2:'#2e1050',cg:'200,120,255',desc:'偷看一名对手 3 张手牌 3 秒（点技能后点对手头像选目标）'}
+  thief:{name:'老千',icon:CHAR_ART.thief,title:'千眼神偷',role:'主动',skill:'stealSkill',skillName:'妙手空空',skillIcon:CHAR_ART.skSteal,cost:3,target:true,c1:'#5b3fc4',c2:'#241654',cg:'140,110,255',desc:'【主动】偷取目标对手 1 张技能牌（对方没有技能牌时，自己从技能堆摸 1 张）· 点技能后点对手头像选目标'},
+  snow:{name:'雪女',icon:CHAR_ART.snow,title:'冰封术士',role:'搅局',skill:'freeze1',skillName:'冰封',skillIcon:CHAR_ART.skFreeze,cost:3,target:false,c1:'#2f78c4',c2:'#0e2a52',cg:'110,190,255',desc:'【搅局】冻结下家 1 个回合：只能摸 1 张，不能出牌（自动打向下一家），专打断对手节奏'},
+  guard:{name:'老铁',icon:CHAR_ART.guard,title:'铁壁守卫',role:'响应',skill:'shield',skillName:'铁壁',skillIcon:CHAR_ART.skShield,cost:2,target:false,c1:'#b06a20',c2:'#3e1e06',cg:'255,170,80',desc:'【响应】获得 1 层护盾：下一次 +2/+4 原样反弹给对手，反弹成功后回复 1 蓝（护盾最多 1 层，不叠加）'},
+  seer:{name:'星语',icon:CHAR_ART.seer,title:'占星术士',role:'绝境',skill:'peek3',skillName:'透视',skillIcon:CHAR_ART.skPeek,cost:2,target:true,c1:'#7a3fc0',c2:'#2e1050',cg:'200,120,255',desc:'【绝境】偷看一名对手 3 张手牌 3 秒；手牌落后时（全场唯一最多或 ≥ 8 张）升级为「天眼」：看穿所有对手各 2 张，并弃掉 1 张当前出不了的废牌'}
 };
 const SKILL_DEFS={
   peek:{name:'透视',icon:'👀',desc:'偷看下家 3 张手牌'},
@@ -6489,6 +6491,31 @@ const SKILL_DEFS={
   skyeye:{name:'天眼',icon:'🔮',excl:'seer',desc:'查看所有对手各 2 张牌（星语专属）'}
 };
 const MANA_MAX=4, SKILL_DRAW_CHANCE=0.4;
+/* —— B4 蓝条逆风补正：落后方每打一张普通牌回 2 蓝，领先/均势回 1 蓝 —— */
+function manaBehind(p){
+  if(!p||!players||players.length<2)return false;
+  if(gameMode==='stack'){
+    const alive=players.filter(x=>x&&!x.out);
+    if(alive.length>1){const top=Math.max(...alive.map(x=>x.lives||0));if((p.lives||0)<top)return true;}
+    return p.hand.length>=14;
+  }
+  const others=players.filter(x=>x&&x!==p);
+  if(!others.length)return false;
+  const minH=Math.min(...others.map(x=>x.hand.length));
+  return p.hand.length>=8||p.hand.length-minH>=3;
+}
+function manaGain(p){return manaBehind(p)?2:1;}
+function gainMana(p,n){
+  if(!p||(gameMode!=='skill'&&gameMode!=='stack'))return 0;
+  const before=p.mana||0, after=Math.min(MANA_MAX,before+(n==null?1:n));
+  p.mana=after;return after-before;
+}
+/* 星语「绝境」：手牌严格多于每个对手（或 ≥ 8 张）才算落后 */
+function seerDesperate(p){
+  if(!p||!players||players.length<2)return false;
+  const maxOpp=Math.max(...players.filter(x=>x&&x!==p).map(x=>x.hand.length));
+  return p.hand.length>maxOpp||p.hand.length>=8;
+}
 let gameMode='classic', myChar=null, skillPile=[], pendingSkillTarget=null, peekTimer=null;
 
 function makeSkillCard(skill,excl){
@@ -6603,8 +6630,9 @@ function skillFreeze(targetIdx,turns){
 }
 function skillShield(casterIdx){
   const c=players[casterIdx];if(!c)return;
-  c.shield=(c.shield||0)+1;
-  toast(`🛡 ${c.id===0?'你':c.name} 获得了护盾（下次 +2/+4 反弹）`,1900);
+  if((c.shield||0)>=1){toast('已有护盾（最多 1 层），等它挡下 +2/+4 再放');return;}
+  c.shield=1;
+  toast(`🛡 ${c.id===0?'你':c.name} 获得了护盾（下次 +2/+4 反弹，并回 1 蓝）`,1900);
   if(c.id===0)say(0,'铁壁护身！');else say(c.id,pick(['看我铁壁！','反弹回去！']));
   try{SND.skill('shield');}catch(e){}
   render();
@@ -6635,6 +6663,7 @@ function tryCastSkill(who){
   if(ch.skill==='stackDefuse'&&!(potato&&potato.holder===0)){toast('山芋不在你手里，暂时不用拆弹');return;}
   if(ch.skill==='stackDetonate'&&!potato){toast('场上没有山芋，引爆暂时用不了');return;}
   if((p.mana||0)<ch.cost){toast('蓝条不足：打出普通牌可以回复蓝条（当前 '+p.mana+'/'+ch.cost+'）');return;}
+  if(ch.skill==='shield'&&(p.shield||0)>=1){toast('已有护盾（最多 1 层），等它挡下 +2/+4 再放');return;}
   if(ch.target){
     pendingSkillTarget={who:0};render();
     hint('点击一名对手的头像发动「'+ch.skillName+'」（再点技能取消）',true);
@@ -6643,10 +6672,11 @@ function tryCastSkill(who){
   castCharSkill(0,nextPlayerIdx(0));
 }
 function castCharSkill(who,targetIdx){
-  const p=players[who];if(!p||!p.char)return;
-  const ch=(gameMode==='stack'?STACK_CHARS:CHARS)[p.char];if(!ch||(p.mana||0)<ch.cost)return;
-  if(ch.skill==='stackDetonate'&&!potato)return;                       // 没有山芋不能引爆（不扣蓝）
-  if(ch.skill==='stackDefuse'&&!(potato&&potato.holder===who))return;  // 山芋不在自己手里不能拆弹
+  const p=players[who];if(!p||!p.char)return false;
+  const ch=(gameMode==='stack'?STACK_CHARS:CHARS)[p.char];if(!ch||(p.mana||0)<ch.cost)return false;
+  if(ch.skill==='stackDetonate'&&!potato)return false;                       // 没有山芋不能引爆（不扣蓝）
+  if(ch.skill==='stackDefuse'&&!(potato&&potato.holder===who))return false;  // 山芋不在自己手里不能拆弹
+  if(ch.skill==='shield'&&(p.shield||0)>=1){if(who===0)toast('已有护盾（最多 1 层），等它挡下 +2/+4 再放');return false;}   // 响应：护盾不叠加
   p.mana-=ch.cost;
   if(pendingSkillTarget)cancelSkillTarget();
   if(who===0)hideHint();
@@ -6655,12 +6685,23 @@ function castCharSkill(who,targetIdx){
   if(ch.skill==='stealSkill')skillStealSkill(who,targetIdx,1,'self');
   else if(ch.skill==='freeze1')skillFreeze(targetIdx,1);
   else if(ch.skill==='shield')skillShield(who);
-  else if(ch.skill==='peek3')skillPeek(who,targetIdx,3);
+  else if(ch.skill==='peek3'){
+    if(seerDesperate(p)){
+      // 绝境·天眼：手牌落后时升级 —— 看穿所有对手各 2 张，并弃掉 1 张当前出不了的废牌
+      skillSkyeye(who);
+      if(p.hand.length>1){
+        let di=-1;
+        for(let i=p.hand.length-1;i>=0;i--){const c=p.hand[i];if(c&&!canPlay(c,p)){di=i;break;}}
+        if(di>=0){const dead=p.hand.splice(di,1)[0];toast(`🌟 绝境·天眼：弃掉 1 张废牌（${dead&&dead.name?dead.name:(dead&&dead.value!=null?dead.value:'')}）`,1900);}
+      }
+    }else skillPeek(who,targetIdx,3);
+  }
   else if(ch.skill==='stackDetonate')stackSkillDetonate(who,targetIdx);
   else if(ch.skill==='stackDefuse')stackSkillDefuse(who);
   else if(ch.skill==='stackHoard')stackSkillHoard(who);
   else if(ch.skill==='stackTrouble')stackSkillTrouble(who,targetIdx);
   render();
+  return true;
 }
 /* —— 技能牌效果（当作万能牌打出后触发） —— */
 function applySkillCardEffect(card,casterIdx){
@@ -6709,7 +6750,7 @@ function renderSkillHUD(){
       hud._sig=sig;hud.style.display='flex';
       hud.style.setProperty('--cc1',ch.c1||'#7a5cff');hud.style.setProperty('--cc2',ch.c2||'#2a1a66');hud.style.setProperty('--ccg',ch.cg||'120,90,255');
       hud.innerHTML=`
-      <div class="sk-char"><span class="sk-ico">${ch.icon}</span><div class="sk-meta"><b>${ch.name}</b><small>${ch.title}</small></div></div>
+      <div class="sk-char"><span class="sk-ico">${ch.icon}</span><div class="sk-meta"><b>${ch.name}</b><small>${ch.title}${ch.role?' · '+ch.role:''}</small></div></div>
       <div class="sk-mana">${pipsHTML(p.mana||0,MANA_MAX,'big')}<span class="sk-mana-txt">${p.mana||0}/${MANA_MAX}</span></div>
       <button class="sk-btn${ready?' ready':''}${targeting?' targeting':''}" id="skillBtn"><span class="sk-btn-ico">${ch.skillIcon}</span><span class="sk-btn-txt"><b>${targeting?'选择目标…':ch.skillName}</b><small>${targeting?'点对手头像 / 再点取消':('耗 '+ch.cost+' 蓝'+(ch.target?' · 需选目标':' · 打下家'))}</small></span></button>
       <div class="sk-status">${p.shield?'<span class="sk-buff">🛡 护盾</span>':''}${p.frozen?'<span class="sk-buff cold">❄️ 冰封 '+p.frozen+'</span>':''}</div>`;
@@ -6759,7 +6800,7 @@ function tryAiSkill(p){
   }else if(ch.skill==='peek3'){
     target=[0,1,2,3].find(i=>i!==p.id&&players[i].hand.length);
     if(target===undefined)return false;
-    if(Math.random()<.5){p._skillCast=true;return false;}
+    if(!seerDesperate(p)&&Math.random()<.5){p._skillCast=true;return false;}   // 绝境时必放（透视+摸 1 张）
   }else if(ch.skill==='shield'){
     if(p.shield)return false;
   }
@@ -6793,10 +6834,10 @@ function renderCharSelect(mode){
   const table=isStack?STACK_CHARS:CHARS;
   const g=$('charGrid');if(!g)return;
   if($('charTitle'))$('charTitle').textContent=isStack?'选择叠叠叠角色':'选择你的角色';
-  if($('charSub'))$('charSub').textContent=isStack?'3 条命 · +6/+8/+12 叠加 · 烫手山芋传炸弹 · 打出普通牌攒蓝放技能':'每名角色都有专属技能 · 打出普通牌积攒蓝条，蓝条满了就能发动';
+  if($('charSub'))$('charSub').textContent=isStack?'3 条命 · +6/+8/+12 叠加 · 烫手山芋传炸弹 · 打出普通牌攒蓝放技能':'四个定位错开：主动 / 搅局 / 响应 / 绝境 · 打出普通牌攒蓝，手牌落后时每张回 2 蓝';
   g.innerHTML=Object.keys(table).map(id=>{const c=table[id];return `<div class="char-card" data-char="${id}" style="--c1:${c.c1};--c2:${c.c2};--cg:${c.cg}">
     <div class="cc-ico">${c.icon}</div>
-    <div class="cc-name">${c.name}</div><div class="cc-title">${c.title}</div>
+    <div class="cc-name">${c.name}</div><div class="cc-title">${c.title}${c.role?' · '+c.role:''}</div>
     <div class="cc-skill"><b>${c.skillIcon} ${c.skillName}</b><small>耗 ${c.cost} 蓝 · ${c.target?'需选目标':'直接发动'}</small></div>
     <div class="cc-desc">${c.desc}</div>
     <div class="cc-pick">选择</div></div>`;}).join('');
@@ -7033,7 +7074,7 @@ function fitMenu(){
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,420);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
-window.__BUILD__='2026-12-26.2420';
+window.__BUILD__='2026-12-26.2430';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

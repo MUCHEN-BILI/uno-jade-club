@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鎏金翡翠牌馆 · 卡套图鉴</title>
+<link rel="stylesheet" href="./skin-cards.css">
+<style>
+:root{--jade:#0b1712;--jade2:#12241b;--cream:#f6e8c8;--gold:#f6d98a;--gold2:#c9963f;--line:rgba(246,217,138,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--jade);color:var(--cream);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background-image:radial-gradient(ellipse at 50% 115%,rgba(120,70,20,.32),transparent 58%),
+    radial-gradient(circle at 10% 12%,rgba(246,217,138,.08),transparent 26%),
+    linear-gradient(160deg,#14170f 0%,#0b120d 46%,#070a08 100%)}
+.shell{display:flex;flex-direction:column;height:100%}
+.top{height:78px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 34px;
+  border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(20,40,30,.9),rgba(10,22,16,.75))}
+.brand{display:flex;align-items:center;gap:16px}
+.brand .logo{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#ffe9a8,#c9963f);color:#2a1a08;font-weight:900;font-size:17px;letter-spacing:1px;
+  box-shadow:0 4px 0 #7a4d14,0 8px 20px rgba(0,0,0,.45)}
+.brand h1{font-size:24px;font-weight:800;letter-spacing:3px;background:linear-gradient(180deg,#fff8e0,#f6d98a 60%,#c9963f);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .sub{font-size:11px;letter-spacing:2.5px;color:#a9b8a9;margin-top:3px;font-weight:700}
+.top-right{display:flex;align-items:center;gap:14px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:1px;color:#e8d8b0;
+  background:rgba(8,16,12,.6);font-weight:700}
+.pill b{color:var(--gold);font-size:14px}
+.keyhint{display:flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;
+  border:1px solid rgba(246,217,138,.42);background:linear-gradient(180deg,rgba(246,217,138,.16),rgba(246,217,138,.04));
+  font-size:13px;font-weight:700;color:#ffe9a8}
+kbd{display:inline-block;padding:3px 10px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:900;
+  background:linear-gradient(180deg,#ffe9a8,#d9a94e);color:#2a1608;box-shadow:0 2px 0 #7a4d14}
+.body{display:flex;flex:1;min-height:0}
+.rail{width:212px;flex:none;border-right:1px solid var(--line);background:rgba(0,0,0,.24);padding:22px 14px;display:flex;flex-direction:column;gap:8px}
+.rail-title{font-size:11px;letter-spacing:3px;color:#8a9a8c;font-weight:800;padding:0 12px 8px}
+.rnav{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:11px;cursor:pointer;
+  border:1px solid transparent;color:#c6d1c4;font-size:14px;font-weight:700;letter-spacing:.5px;transition:.18s}
+.rnav:hover{background:rgba(246,217,138,.08);color:var(--cream)}
+.rnav.active{background:linear-gradient(180deg,#ffe9a8,#d9a94e);color:#2a1a08;border-color:#fff1c4;
+  box-shadow:0 3px 0 #7a4d14,0 8px 16px rgba(0,0,0,.38)}
+.rnav small{font-size:11px;opacity:.8;font-weight:800}
+.rail-foot{margin-top:auto;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,16,12,.55);
+  font-size:11.5px;line-height:1.75;color:#a9b8a9}
+.rail-foot b{color:var(--gold);display:block;font-size:12px;margin-bottom:4px;letter-spacing:1px}
+.main{flex:1;min-width:0;padding:18px 26px 20px;display:flex;flex-direction:column}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex:none}
+.section-head h2{font-size:19px;font-weight:800;letter-spacing:2px;color:#ffe9a8}
+.section-head .en{font-size:11px;letter-spacing:3px;color:#8a9a8c;font-weight:800}
+.section-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:14px}
+.item{position:relative;border-radius:14px;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(170deg,rgba(24,54,42,.78),rgba(9,22,16,.9));
+  border:1px solid rgba(246,217,138,.2);box-shadow:0 6px 18px rgba(0,0,0,.32);
+  opacity:0;transform:translateY(54px) scale(.86);will-change:transform,opacity}
+.item.in{animation:popIn .52s cubic-bezier(.2,1.28,.38,1) forwards}
+@keyframes popIn{0%{opacity:0;transform:translateY(54px) scale(.86)}65%{opacity:1;transform:translateY(-5px) scale(1.02)}100%{opacity:1;transform:none}}
+.item::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(112deg,transparent 34%,rgba(255,246,214,.24) 50%,transparent 66%);background-size:240% 100%}
+.item.in::before{animation:sweep .75s ease-out .18s 1}
+@keyframes sweep{0%{opacity:1;background-position:120% 0}100%{opacity:0;background-position:-120% 0}}
+.item.r-mythic{border-color:rgba(255,122,217,.7);box-shadow:0 0 24px rgba(255,122,217,.28),inset 0 0 0 1px rgba(255,233,168,.35);
+  background:linear-gradient(165deg,rgba(60,28,48,.88),rgba(14,12,20,.94))}
+.item.r-legend{border-color:rgba(255,201,60,.58);box-shadow:0 0 18px rgba(255,201,60,.2)}
+.item.r-epic{border-color:rgba(180,92,255,.42)}
+.item.r-rare{border-color:rgba(51,144,255,.36)}
+.item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.rar{font-size:10px;font-weight:900;letter-spacing:1.5px;padding:3px 8px;border-radius:5px;color:#171008}
+.rar.mythic{background:linear-gradient(90deg,#ffe9a8,#ff7ad9,#ffe9a8);background-size:220% 100%;animation:ttShine 2.6s linear infinite}
+.rar.legend{background:linear-gradient(90deg,#ffe9a8,#ffc93c)}
+.rar.epic{background:linear-gradient(90deg,#d6a8ff,#b45cff);color:#fff}
+.rar.rare{background:linear-gradient(90deg,#8fc4ff,#3390ff);color:#fff}
+.rar.common{background:rgba(160,170,160,.24);color:#d6dfd4;border:1px solid rgba(255,255,255,.15)}
+@keyframes ttShine{to{background-position:220% 0}}
+.idx{font-size:10px;font-weight:900;letter-spacing:1px;color:#7d8f80}
+.cards{height:150px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0}
+.cards .card{transform:scale(.82);box-shadow:0 10px 22px rgba(0,0,0,.55)}
+.cards .c-a{transform:translateX(-42px) rotate(-8deg) scale(.82);z-index:2}
+.cards .c-b{transform:translateX(42px) rotate(8deg) scale(.82);z-index:3}
+.cards .card.skin-clock,.cards .card.skin-hourglass,.cards .card.skin-astrolabe{box-shadow:0 10px 22px rgba(0,0,0,.6),0 0 16px rgba(255,200,90,.42)}
+.info{display:flex;flex-direction:column;gap:4px;min-height:0;flex:1}
+.name{font-size:16px;font-weight:800;letter-spacing:1px;color:#fff6e0;display:flex;align-items:center;gap:8px}
+.name .en{font-size:9px;letter-spacing:1.5px;color:#8fa090;font-weight:700}
+.price{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.5px}
+.price.free{color:#9fe0b8}
+.desc{font-size:10.5px;line-height:1.45;color:#9fae9f;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,rgba(246,217,138,.5),transparent);opacity:.55}
+.item.r-mythic .bar{background:linear-gradient(90deg,transparent,#ff7ad9,#ffe9a8,#ff7ad9,transparent);opacity:1}
+.item.r-legend .bar{background:linear-gradient(90deg,transparent,#ffc93c,#ffe9a8,transparent);opacity:.9}
+.foot{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+  border-top:1px solid var(--line);font-size:11px;letter-spacing:1px;color:#849487}
+.foot b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="brand"><div class="logo">UNO</div><div><h1>鎏金翡翠牌馆 · 卡套图鉴</h1><div class="sub">ATELIER &amp; VAULT · SKIN COLLECTION</div></div></div>
+    <div class="top-right">
+      <div class="pill">共 <b id="totalNum">14</b> 款卡套</div>
+      <div class="keyhint"><kbd>SPACE</kbd> 播放出场动画</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="rail">
+      <div class="rail-title">稀有度 · RARITY</div>
+      <div class="rnav active" data-f="all">全部卡套 <small>14</small></div>
+      <div class="rnav" data-f="mythic">神话限定 <small>1</small></div>
+      <div class="rnav" data-f="legend">传说 <small>4</small></div>
+      <div class="rnav" data-f="epic">史诗 <small>3</small></div>
+      <div class="rnav" data-f="rare">稀有 <small>3</small></div>
+      <div class="rnav" data-f="common">普通 <small>3</small></div>
+      <div class="rail-foot"><b>录制提示</b>按空格键或回车键，全部卡套将依次快速弹出。再次按键可重播。录制时建议全屏 1920×1080。</div>
+    </div>
+    <div class="main">
+      <div class="section-head"><h2 id="secName">全系列卡套</h2><span class="en">ALL SKINS</span><span class="rule"></span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+  <div class="foot"><span>鎏金翡翠牌馆 · 皮肤图鉴展示页（素材录制专用）</span><span><b>SPACE</b> 出场动画 · <b>1–6</b> 切换稀有度</span></div>
+</div>
+<script>
+const RAR={mythic:'神话',legend:'传说',epic:'史诗',rare:'稀有',common:'普通'};
+const DATA=[
+  {id:'clock',name:'黄铜大本钟',en:'BRASS BIG BEN',rar:'mythic',price:'神话池限定 · 全服限量 200',free:1,desc:'数字牌是钟面，时针指向当前数字；全服唯一编号，第 1 期绝版称号「钟楼首抽」'},
+  {id:'meteor',name:'陨星熔核',en:'METEOR CORE',rar:'legend',price:'5000 UO',desc:'天外陨石切片，四色熔流，星火不熄；进场播报与出牌全屏晶爆'},
+  {id:'sanlian',name:'一键三连',en:'TRIPLE FAV',rar:'legend',price:'B站三连礼遇 · 限时常驻',free:1,desc:'粉白屏幕卡套，关注与三连解锁的应援纪念'},
+  {id:'hourglass',name:'流沙时计',en:'SAND HOURGLASS',rar:'legend',price:'神话池传说 · 0.8% / 碎片兑换',free:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢；四色与万能牌独立立绘'},
+  {id:'astrolabe',name:'星轨怀表',en:'ASTROLABE',rar:'legend',price:'神话池传说 · 0.8% / 碎片兑换',free:1,desc:'深蓝表盘星轨交错，指针指向银河；四色与万能牌独立立绘'},
+  {id:'wasteland',name:'锈蚀纪元',en:'WASTELAND',rar:'epic',price:'2400 UO',desc:'废土锈钢，齿轮低鸣，余烬未熄'},
+  {id:'arcade',name:'像素街机',en:'ARCADE',rar:'epic',price:'2400 UO',desc:'8-bit 霓虹，像素电玩，INSERT COIN'},
+  {id:'glacier',name:'冰川纪元',en:'GLACIER',rar:'epic',price:'2400 UO',desc:'万年冰川，极光流转，霜雪不化'},
+  {id:'frost',name:'霜银镜面',en:'FROST MIRROR',rar:'rare',price:'600 UO',desc:'银框冷光，一线流光'},
+  {id:'sakura',name:'樱瓣和纸',en:'SAKURA WASHI',rar:'rare',price:'700 UO',desc:'花瓣飘落，粉彩和纸'},
+  {id:'neon',name:'霓虹脉冲',en:'NEON PULSE',rar:'rare',price:'800 UO',desc:'暗框霓虹，牌色鲜亮'},
+  {id:'classic',name:'经典原版',en:'CLASSIC',rar:'common',price:'初始拥有',free:1,desc:'永不过时的经典牌面'},
+  {id:'paper',name:'象牙纸艺',en:'IVORY PAPER',rar:'common',price:'200 UO',desc:'温润纸纹，素雅耐看'},
+  {id:'ink',name:'墨线波普',en:'INK POP',rar:'common',price:'300 UO',desc:'粗黑描边，漫画网点'}
+];
+function cardHTML(color,label,skin,wild){
+  const sk=skin&&skin!=='classic'?' skin-'+skin:'';
+  const v=wild?'':' style="--v:'+label+'"';
+  return '<div class="card '+color+(wild?' wild':'')+sk+'"'+v+'><div class="face">'+
+    '<span class="corner tl">'+label+'</span><div class="oval"><span class="'+(wild?'sym long':'')+'">'+label+'</span></div>'+
+    '<span class="corner br">'+label+'</span></div></div>';
+}
+const grid=document.getElementById('grid');
+function build(filter){
+  const list=filter==='all'?DATA:DATA.filter(d=>d.rar===filter);
+  grid.innerHTML=list.map((d,i)=>'<div class="item r-'+d.rar+'" data-id="'+d.id+'">'+
+    '<div class="item-head"><span class="rar '+d.rar+'">'+RAR[d.rar]+'</span><span class="idx">NO.'+String(i+1).padStart(2,'0')+'</span></div>'+
+    '<div class="cards"><div class="c-a">'+cardHTML('red',7,d.id,false)+'</div><div class="c-b">'+cardHTML('wild','+4',d.id,true)+'</div></div>'+
+    '<div class="info"><div class="name">'+d.name+' <span class="en">'+d.en+'</span></div>'+
+    '<div class="price'+(d.free?' free':'')+'">'+d.price+'</div><div class="desc">'+d.desc+'</div></div>'+
+    '<div class="bar"></div></div>').join('');
+  document.getElementById('totalNum').textContent=list.length;
+  document.getElementById('secName').textContent=filter==='all'?'全系列卡套':RAR[filter]+'卡套';
+  return list;
+}
+let timers=[];
+function playReveal(){
+  timers.forEach(clearTimeout);timers=[];
+  const items=[...grid.querySelectorAll('.item')];
+  items.forEach(el=>el.classList.remove('in'));
+  void grid.offsetWidth;
+  items.forEach((el,i)=>{timers.push(setTimeout(()=>el.classList.add('in'),i*115));});
+}
+let cur='all';
+build('all');
+setTimeout(playReveal,260);
+document.querySelectorAll('.rnav').forEach(n=>n.onclick=()=>{
+  document.querySelectorAll('.rnav').forEach(x=>x.classList.remove('active'));
+  n.classList.add('active');cur=n.dataset.f;build(cur);playReveal();
+});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();playReveal();}
+  const map={'Digit1':'all','Digit2':'mythic','Digit3':'legend','Digit4':'epic','Digit5':'rare','Digit6':'common'};
+  if(map[e.code]){
+    const f=map[e.code];cur=f;
+    document.querySelectorAll('.rnav').forEach(x=>x.classList.toggle('active',x.dataset.f===f));
+    build(f);playReveal();
+  }
+});
+</script>
+</body>
+</html>

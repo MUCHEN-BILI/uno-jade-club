@@ -3,6 +3,8 @@ node_modules/
 dist/
 release/
 *.zip
+promo/*.mp4
+promo/.check/
 .DS_Store
 Thumbs.db
 .env

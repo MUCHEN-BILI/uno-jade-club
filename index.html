@@ -2678,6 +2678,12 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .card.skin-clock:not(.back) .face::after{top:auto!important;bottom:3.4%!important}
 .card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{top:3%!important;bottom:auto!important}
 .card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{top:auto!important;bottom:3.2%!important}
+/* B8.1 修复：黄铜大本钟回归 AI 生图卡面，移除旧版程序化指针与叠层小圆盘 */
+.card.skin-clock:not(.back) .oval::before,
+.card.skin-clock:not(.back) .oval::after{display:none!important}
+.card.skin-clock:not(.back) .oval{width:54px!important;height:54px!important;top:49.6%!important;
+  border:0!important;background:none!important;box-shadow:none!important}
+.card.skin-clock:not(.back) .oval span{font-size:30px!important}
 
 /* ================= B6.7 限定池整屏舞台（大图铺满 + 右下单抽/十连） ================= */
 .sc-main.pool-mode{padding:0!important;overflow:hidden}
@@ -3011,7 +3017,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2710</span>
+          <span class="hc-desc">v2026-12-26.2711</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3045,6 +3051,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2711 · 神话卡面修正</div><div class="log-txt">「黄铜大本钟」移除旧版程序化指针与叠层小圆盘，回归 AI 生图黄铜钟盘 + 中央数字，卡面更干净统一。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2710 · 三连活动绑定</div><div class="log-txt">「三连福利」已绑定作者 B 站主页，「去关注」可直接跳转作者空间；未指定专属视频时，自动检测作者最近投稿并引导前往最新一期三连。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2700 · 经济、活动与授权</div><div class="log-txt">新增「每日任务」（每天重置，最高 +590 UO）与首次解锁成就称号的 UO 奖励；神话「黄铜大本钟」改为全服限量 200 份，新增「钟楼名册」可查看 1~200 号归属；上榜、联机、云同步需授权 B 站昵称与头像（单机游玩照常免登录）；神话池传说概率调至 2%、碎片 100 个可换传说皮肤或回收 200 UO；活动展示区配专属插画并同步修正活动状态；手机端轻载保流畅、可解锁原画全特效，横屏铺满与退出清场已修。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2450 · 商城「典藏阁」</div><div class="log-txt">商城改为独立整屏场景；盲盒与神话池拆成两套独立玩法；神话池「星轨钟楼」上线，含单抽/十连、软硬保底、全服编号、二游风抽卡动画与全花色改色立绘；传说皮肤「流沙时计 / 星轨怀表」四色万能牌重做。</div></div>
@@ -8971,7 +8978,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2710';
+window.__BUILD__='2026-12-26.2711';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

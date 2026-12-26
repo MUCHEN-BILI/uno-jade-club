@@ -1,0 +1,1397 @@
+
+.draw-pile .card{position:absolute;left:0;top:0}
+
+.draw-pile .card:nth-child(2){transform:translate(-4px,4px)}
+
+.draw-pile.can-draw .card.back .face::after{opacity:0}
+
+.draw-pile .card.back .face::after{transition:opacity .25s}
+
+
+/* ── 卡牌（主角） ── */
+.card{width:106px;height:156px;border-radius:13px;position:relative;overflow:hidden;
+  background:#fbf5e6;border:4px solid #fffdf7;
+  box-shadow:0 2px 0 rgba(30,15,5,.35),0 12px 24px rgba(0,0,0,.5),0 0 0 1px rgba(40,20,5,.35);
+  transition:transform .34s var(--ease),box-shadow .34s,filter .25s}
+
+.card::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 16%,transparent 30%,transparent 72%,rgba(0,0,0,.14) 100%)}
+
+.card::after{content:"";position:absolute;inset:3px;border-radius:8px;border:1.5px solid rgba(255,255,255,.4);pointer-events:none;z-index:3}
+
+.card .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.3),transparent 55%),
+             repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 5px,transparent 5px 11px)}
+
+.card .oval{width:76px;height:110px;border-radius:50%;transform:rotate(-36deg);position:relative;
+  background:linear-gradient(160deg,#ffffff 0%,#fbf5e6 55%,#efe4cb 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -4px 8px rgba(0,0,0,.14),0 5px 12px rgba(0,0,0,.3)}
+
+.card .oval::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid rgba(0,0,0,.07)}
+
+.card .oval span{transform:rotate(36deg);font-family:var(--font-dis);font-size:52px;font-weight:900;font-style:italic;line-height:1;letter-spacing:-3px;
+  text-shadow:0 2px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.12)}
+
+.card .oval .sym{font-size:31px;font-style:normal;letter-spacing:0;text-align:center;line-height:1.05}
+
+.card .corner{position:absolute;font-family:var(--font-dis);font-size:19px;font-weight:900;font-style:italic;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+
+.card .corner.tl{top:8px;left:10px}
+.card .corner.br{bottom:8px;right:10px;transform:rotate(180deg)}
+
+.card.red{background:linear-gradient(155deg,#ff7a72 0%,#e2263c 42%,#b0122a 100%)}
+
+.card.yellow{background:linear-gradient(155deg,#ffd76a 0%,#f2a51f 45%,#c97a08 100%)}
+
+.card.blue{background:linear-gradient(155deg,#5fa8ff 0%,#2a6fd8 45%,#1547a0 100%)}
+
+.card.green{background:linear-gradient(155deg,#4fe39b 0%,#1eab73 45%,#0d7a4e 100%)}
+
+.card.red .oval span{color:#d81f38}
+.card.yellow .oval span{color:#d98a08}
+
+.card.blue .oval span{color:#1c62cf}
+.card.green .oval span{color:#12915f}
+
+.card.yellow .corner{color:#5a3400;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+
+.card.wild{background:linear-gradient(150deg,#2a2440 0%,#12101d 55%,#06050b 100%)}
+
+.card.wild .face{background:radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.14),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 5px,transparent 5px 11px)}
+
+.card.wild .oval{width:78px;height:112px;background:conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0);
+  border:5px solid #fffdf7;box-shadow:0 4px 14px rgba(0,0,0,.5),0 0 0 2px rgba(246,217,138,.35)}
+
+.card.wild .oval::before{inset:14px;background:#14111f;border:0;box-shadow:inset 0 0 12px rgba(0,0,0,.8)}
+
+.card.wild .oval span{position:relative;z-index:2;color:#fff;font-size:36px;text-shadow:0 0 12px rgba(255,255,255,.55)}
+
+.card.wild .corner{color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+.card.wild.chosen.red .oval{background:radial-gradient(circle at 35% 30%,#ff8a8f,#e0263f 60%,#a30f25);box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 4px #fff,0 0 22px rgba(224,38,63,.8)}
+
+.card.wild.chosen.yellow .oval{background:radial-gradient(circle at 35% 30%,#ffe08a,#f0a52e 60%,#b26f0c);box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 4px #fff,0 0 22px rgba(240,165,46,.8)}
+
+.card.wild.chosen.blue .oval{background:radial-gradient(circle at 35% 30%,#8cc0ff,#2f6fd6 60%,#173f8f);box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 4px #fff,0 0 22px rgba(47,111,214,.8)}
+
+.card.wild.chosen.green .oval{background:radial-gradient(circle at 35% 30%,#8af0c0,#1fae7a 60%,#0d6e4b);box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 4px #fff,0 0 22px rgba(31,174,122,.8)}
+
+.card.back{background:linear-gradient(150deg,#1c4d7c 0%,#0e2a47 55%,#071a2e 100%);border-color:#f3d27e}
+
+.card.back .face{display:flex;align-items:center;justify-content:center;background:
+  radial-gradient(circle at 50% 50%,rgba(246,217,138,.2),transparent 60%),
+  repeating-linear-gradient(45deg,rgba(246,217,138,.22) 0 1.5px,transparent 1.5px 9px),
+  repeating-linear-gradient(-45deg,rgba(246,217,138,.22) 0 1.5px,transparent 1.5px 9px)}
+
+.card.back .face::before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(246,217,138,.6);border-radius:7px}
+
+.card.back .face::after{content:"UNO";font-family:var(--font-dis);font-style:italic;font-weight:900;font-size:28px;letter-spacing:-1px;
+  color:#f6d98a;transform:rotate(-18deg);text-shadow:0 2px 4px rgba(0,0,0,.65),0 0 14px rgba(246,217,138,.35)}
+
+.card.back::before{background:linear-gradient(118deg,rgba(255,255,255,.2) 0%,transparent 26%,transparent 76%,rgba(0,0,0,.18) 100%)}
+
+
+/* ── 卡牌皮肤（卡套）：只改边框/纹理/小特效，牌面四色必须一眼可辨 ── */
+
+/* 象牙纸艺 —— 暖白纸边 + 做旧纸纹 + 细褐内框（无粒子） */
+.card.skin-paper:not(.back){border-color:#f3e2ba;box-shadow:0 2px 0 rgba(70,45,15,.45),0 10px 22px rgba(0,0,0,.45),0 0 0 1px rgba(122,77,20,.6)}
+
+.card.skin-paper:not(.back) .face{background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(90deg,rgba(122,77,20,.07) 0 1px,transparent 1px 6px),
+  linear-gradient(160deg,rgba(255,236,200,.26),rgba(122,77,20,.10)),
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.25),transparent 55%)}
+
+.card.skin-paper:not(.back) .face::before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(122,77,20,.5);border-radius:6px;pointer-events:none}
+
+.card.skin-paper:not(.back) .face::after{content:"❦";position:absolute;right:7px;top:4px;font-size:11px;color:rgba(255,248,230,.92);text-shadow:0 1px 1px rgba(60,30,5,.55);pointer-events:none}
+
+.card.skin-paper:not(.back)::after{border-color:rgba(122,77,20,.5);box-shadow:inset 0 0 0 2px rgba(255,248,230,.35)}
+
+.card.skin-paper:not(.back) .oval{background:linear-gradient(160deg,#fffdf6,#f3e6c8);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px rgba(122,77,20,.16),0 5px 12px rgba(0,0,0,.28),0 0 0 1.5px rgba(122,77,20,.32)}
+
+.card.skin-paper:not(.back) .oval::before{border-color:rgba(122,77,20,.22)}
+
+
+/* 墨线波普 —— 粗黑描边 + 漫画网点 + 贴纸式椭圆（无粒子） */
+.card.skin-ink:not(.back){border-color:#14110d;box-shadow:4px 4px 0 rgba(10,8,6,.85),0 12px 22px rgba(0,0,0,.45)}
+
+.card.skin-ink:not(.back) .face{background:
+  radial-gradient(rgba(0,0,0,.18) 1.3px,transparent 1.7px) 0 0/7px 7px,
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.32),transparent 55%)}
+
+.card.skin-ink:not(.back)::after{border-color:rgba(20,17,13,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+
+.card.skin-ink:not(.back)::before{background:linear-gradient(118deg,rgba(255,255,255,.3) 0%,transparent 26%,transparent 78%,rgba(0,0,0,.16) 100%)}
+
+.card.skin-ink:not(.back) .oval{background:#fffdf6;box-shadow:0 0 0 2.5px #14110d,0 5px 0 rgba(20,17,13,.9),0 9px 14px rgba(0,0,0,.3)}
+
+.card.skin-ink:not(.back) .oval::before{border-color:rgba(20,17,13,.2)}
+
+.card.skin-ink:not(.back) .oval span{text-shadow:2px 2px 0 rgba(20,17,13,.22)}
+
+.card.skin-ink:not(.back) .corner{color:#fff;text-shadow:1.5px 1.5px 0 #14110d}
+
+
+/* 霜银镜面 —— 拉丝银框 + 冷光 + 流光扫过 */
+.card.skin-frost:not(.back){border-color:#eef6fc;box-shadow:0 0 0 1px #7f9db5,0 0 0 2px rgba(210,235,255,.75),0 0 20px rgba(150,205,255,.5),0 10px 24px rgba(0,0,0,.5)}
+
+.card.skin-frost:not(.back) .face{background:
+  repeating-linear-gradient(115deg,rgba(255,255,255,.12) 0 2px,transparent 2px 6px),
+  linear-gradient(160deg,rgba(190,225,255,.28),rgba(120,170,210,.12)),
+  radial-gradient(120% 90% at 26% 16%,rgba(230,246,255,.42),transparent 58%)}
+
+.card.skin-frost:not(.back) .face::after{content:"❄";position:absolute;right:7px;top:4px;font-size:11px;color:rgba(240,250,255,.95);text-shadow:0 0 6px #9fd8ff;pointer-events:none}
+
+.card.skin-frost:not(.back)::after{border-color:rgba(235,246,255,.75);box-shadow:inset 0 0 0 1px rgba(120,160,190,.35)}
+
+.card.skin-frost:not(.back)::before{background:linear-gradient(118deg,rgba(255,255,255,0) 34%,rgba(235,248,255,.8) 47%,rgba(255,255,255,0) 60%,rgba(255,255,255,0) 100%);background-size:280% 100%;animation:sheenSweep 3.6s ease-in-out infinite}
+
+.card.skin-frost:not(.back) .oval{background:linear-gradient(160deg,#ffffff,#eaf4fb);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px rgba(90,130,160,.18),0 5px 12px rgba(0,0,0,.3),0 0 0 1.5px rgba(140,175,200,.55)}
+
+.card.skin-frost:not(.back) .oval::before{border-color:rgba(140,175,200,.3)}
+
+
+/* 樱瓣和纸 —— 粉白和纸边 + 飘瓣纹理 + 落樱粒子 */
+.card.skin-sakura:not(.back){border-color:#ffe6f0;box-shadow:0 0 0 1px rgba(226,69,127,.45),0 0 18px rgba(255,150,190,.35),0 10px 24px rgba(0,0,0,.45)}
+
+.card.skin-sakura:not(.back) .face{background:
+  radial-gradient(circle at 16% 22%,rgba(255,255,255,.8) 0 3px,transparent 4px),
+  radial-gradient(circle at 80% 28%,rgba(255,255,255,.65) 0 2.5px,transparent 3.5px),
+  radial-gradient(circle at 26% 80%,rgba(255,255,255,.65) 0 3px,transparent 4px),
+  radial-gradient(circle at 84% 84%,rgba(255,255,255,.7) 0 2px,transparent 3px),
+  radial-gradient(120% 90% at 26% 16%,rgba(255,236,244,.4),transparent 55%)}
+
+.card.skin-sakura:not(.back)::after{border-color:rgba(255,220,235,.8)}
+
+.card.skin-sakura:not(.back) .oval{background:linear-gradient(160deg,#fff,#fff2f8);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px rgba(200,90,140,.12),0 5px 12px rgba(0,0,0,.28),0 0 0 1.5px rgba(240,150,190,.55)}
+
+.card.skin-sakura:not(.back) .oval::before{border-color:rgba(226,69,127,.2)}
+
+
+/* 霓虹脉冲 —— 深色卡套边 + 霓虹描边呼吸，牌面保留鲜亮四色 + 轻扫描线 */
+.card.skin-neon:not(.back){border-color:#8ff4ff;animation:neonEdge 1.8s ease-in-out infinite alternate}
+
+.card.skin-neon:not(.back) .face{background:
+  repeating-linear-gradient(0deg,rgba(4,10,18,.15) 0 1.5px,transparent 1.5px 5px),
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.3),transparent 55%)}
+
+.card.skin-neon:not(.back)::after{border-color:rgba(140,244,255,.7);box-shadow:inset 0 0 12px rgba(35,216,255,.35)}
+
+.card.skin-neon:not(.back) .oval{background:linear-gradient(160deg,#ffffff,#eafaff);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px rgba(20,80,110,.16),0 5px 12px rgba(0,0,0,.35),0 0 0 2px #23d8ff,0 0 14px rgba(35,216,255,.6)}
+
+.card.skin-neon:not(.back) .oval::before{border-color:rgba(35,216,255,.35)}
+
+.card.skin-neon:not(.back) .corner{text-shadow:0 0 8px rgba(140,244,255,.9),0 1px 2px rgba(0,0,0,.5)}
+
+
+/* 万能牌在各皮肤下保留四色轮盘 + 深色圆心，避免白字白底 */
+.card.wild.skin-paper .oval,.card.wild.skin-ink .oval,.card.wild.skin-frost .oval,.card.wild.skin-sakura .oval,.card.wild.skin-neon .oval{
+  background:conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0)}
+
+.card.wild.skin-paper .oval::before,.card.wild.skin-ink .oval::before,.card.wild.skin-frost .oval::before,.card.wild.skin-sakura .oval::before,.card.wild.skin-neon .oval::before{
+  inset:14px;background:#14111f;border:0;box-shadow:inset 0 0 12px rgba(0,0,0,.8)}
+
+.card.wild.skin-paper .oval span,.card.wild.skin-ink .oval span,.card.wild.skin-frost .oval span,.card.wild.skin-sakura .oval span,.card.wild.skin-neon .oval span{
+  color:#fff;text-shadow:0 0 12px rgba(255,255,255,.55)}
+
+
+/* ══ 史诗款：锈蚀纪元 · 废土锈钢装甲卡套 ══════════════════════════════
+   · 牌面：四种油漆色的做旧钢板（红/黄/蓝/绿漆色保留，掉漆露锈、风沙划痕、裸钢磕痕）
+   · 牌色光晕：红牌发红橙光、黄牌发琥珀光、蓝牌发蓝光、绿牌发翠光 —— 颜色比经典款更醒目
+   · 卡框：黄铜细框 + 四角黄铜铆钉 + 左右卡扣 + 顶部散热槽 + 底部警示条
+   · 中央：暗铁能量核心（泛牌色辉光）+ 黄铜齿轮环正转 + 橙黄能量弧反转，数字静止
+   · 屏幕：底部余烬光晕、上升火星、暖色暗角（applySkin 里 .skin-fx.rise）
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 牌色 → 光晕色（RGB 三元组；wild 默认橙） */
+.card.skin-wasteland{--sk:255,168,64;--sk2:255,120,40}
+
+.card.skin-wasteland.red{--sk:255,84,66;--sk2:255,170,70}
+
+.card.skin-wasteland.yellow{--sk:255,196,54;--sk2:255,130,40}
+
+.card.skin-wasteland.blue{--sk:72,150,255;--sk2:90,215,255}
+
+.card.skin-wasteland.green{--sk:54,220,150;--sk2:150,255,120}
+
+
+/* 外框：铁边 + 黄铜线 + 牌色外发光 */
+.card.skin-wasteland:not(.back){border-color:#6b4720;
+  box-shadow:0 0 0 1px #160c05,0 0 0 3px #b8873a,0 0 0 4.5px #2a1608,0 0 18px rgba(var(--sk),.5),0 0 40px rgba(var(--sk),.24),0 12px 26px rgba(0,0,0,.62)}
+
+
+/* 钢板底：拉丝 + 长划痕 + 倒角明暗 */
+.card.skin-wasteland:not(.back) .face{background:
+  repeating-linear-gradient(102deg,rgba(255,255,255,.085) 0 1px,transparent 1px 3px),
+  linear-gradient(114deg,transparent 37%,rgba(255,255,255,.26) 37.5%,transparent 38.3%,transparent 57%,rgba(255,255,255,.18) 57.4%,transparent 58.3%),
+  linear-gradient(64deg,transparent 22%,rgba(0,0,0,.16) 22.4%,transparent 23.2%),
+  linear-gradient(160deg,rgba(255,255,255,.22) 0%,transparent 16%,transparent 80%,rgba(0,0,0,.28) 100%),
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.2),transparent 55%)}
+
+
+/* 掉漆露钢 + 锈斑 + 边缘暗角 */
+.card.skin-wasteland:not(.back) .face::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 15% 9%,rgba(215,210,200,.65) 0 2px,transparent 3px),
+    radial-gradient(circle at 86% 21%,rgba(215,210,200,.55) 0 1.6px,transparent 2.6px),
+    radial-gradient(circle at 79% 89%,rgba(215,210,200,.6) 0 2.2px,transparent 3.2px),
+    radial-gradient(circle at 22% 85%,rgba(215,210,200,.5) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 95% 5%,rgba(92,40,13,.5),transparent 30%),
+    radial-gradient(circle at 4% 95%,rgba(108,48,15,.55),transparent 30%),
+    radial-gradient(circle at 91% 90%,rgba(78,33,10,.4),transparent 24%),
+    linear-gradient(180deg,rgba(30,14,4,.2),transparent 11%,transparent 89%,rgba(20,8,2,.26));
+  box-shadow:inset 0 0 0 2px rgba(30,14,4,.3),inset 0 0 12px rgba(20,8,2,.35)}
+
+
+/* 牌色能量内框（呼吸脉动） */
+.card.skin-wasteland:not(.back) .face::after{content:"";position:absolute;inset:5px;border-radius:7px;pointer-events:none;
+  border:1.5px solid rgba(var(--sk),.8);
+  box-shadow:inset 0 0 10px rgba(var(--sk),.5),0 0 6px rgba(var(--sk),.4);
+  animation:skPulse 2.2s ease-in-out infinite alternate}
+
+
+/* 卡框装甲件：黄铜细框 + 四角铆钉 + 左右卡扣 + 顶部散热槽 + 底部警示条 */
+.card.skin-wasteland:not(.back)::after{inset:3px;border-radius:8px;border:1.5px solid #b8873a;
+  box-shadow:inset 0 0 0 1px rgba(50,24,6,.8),inset 0 0 12px rgba(0,0,0,.45),0 0 0 1px rgba(16,8,3,.65);
+  background:
+    radial-gradient(circle at 9px 9px,#ffe9b8 0 2px,#8a5a1c 2.4px 3.3px,transparent 3.8px),
+    radial-gradient(circle at calc(100% - 9px) 9px,#ffe9b8 0 2px,#8a5a1c 2.4px 3.3px,transparent 3.8px),
+    radial-gradient(circle at 9px calc(100% - 9px),#ffe9b8 0 2px,#8a5a1c 2.4px 3.3px,transparent 3.8px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#ffe9b8 0 2px,#8a5a1c 2.4px 3.3px,transparent 3.8px),
+    linear-gradient(90deg,#f0c877,#8a5a1c) 4px 50%/3px 18px no-repeat,
+    linear-gradient(90deg,#f0c877,#8a5a1c) calc(100% - 4px) 50%/3px 18px no-repeat,
+    repeating-linear-gradient(90deg,#1a1008 0 2px,transparent 2px 6px) 50% 7px/26px 3px no-repeat,
+    repeating-linear-gradient(-45deg,#e8a22e 0 3px,#1a1208 3px 6px) 50% calc(100% - 8px)/36px 4px no-repeat;
+  background-repeat:no-repeat}
+
+.card.skin-wasteland:not(.back)::before{background:linear-gradient(118deg,rgba(255,255,255,.2) 0%,transparent 22%,transparent 78%,rgba(0,0,0,.22) 100%)}
+
+
+/* 能量核心：暗铁圆盘泛牌色辉光（呼吸） */
+.card.skin-wasteland:not(.back) .oval{width:70px;height:104px;
+  background:radial-gradient(circle at 50% 46%,rgba(var(--sk),.44) 0%,#3a2a18 42%,#1a110a 72%,#0a0603 100%);
+  box-shadow:inset 0 0 0 2px #c9963f,inset 0 0 0 4px #2a1a0c,inset 0 0 18px rgba(0,0,0,.75),0 0 0 2px #241206,0 0 14px rgba(var(--sk),.5);
+  animation:corePulse 2.2s ease-in-out infinite alternate}
+
+
+/* 黄铜齿轮环（正转，16s 一圈）+ 橙黄能量弧（反转，4s 一圈） */
+.card.skin-wasteland:not(.back) .oval::before{content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:5px dashed #d9a441;background:none;box-shadow:0 0 8px rgba(255,160,50,.45),inset 0 0 0 1px rgba(60,30,8,.6);
+  animation:gearSpin 16s linear infinite}
+
+.card.skin-wasteland:not(.back) .oval::after{content:"";position:absolute;inset:-1px;border-radius:50%;
+  border:2.5px solid transparent;border-top-color:#ffb347;border-right-color:rgba(255,170,60,.55);
+  filter:drop-shadow(0 0 5px #ff9d2e);animation:gearSpinRev 4s linear infinite}
+
+
+/* 数字与角标（数字保持静止，颜色随牌色发光） */
+.card.skin-wasteland:not(.back) .oval span{position:relative;z-index:2;font-size:46px;text-shadow:0 0 12px rgba(var(--sk),.85),0 2px 0 rgba(0,0,0,.75)}
+
+.card.skin-wasteland:not(.back) .oval .sym{font-size:27px}
+
+.card.skin-wasteland.red .oval span{color:#ffb3a6}
+
+.card.skin-wasteland.yellow .oval span{color:#ffe27e}
+
+.card.skin-wasteland.blue .oval span{color:#a8d4ff}
+
+.card.skin-wasteland.green .oval span{color:#8df5c4}
+
+.card.skin-wasteland:not(.back) .corner{color:#ffe9c4;text-shadow:0 1px 0 #1a0d05,0 0 7px rgba(255,160,60,.5)}
+
+.card.skin-wasteland:not(.back) .corner.tl{top:12px;left:17px}
+
+.card.skin-wasteland:not(.back) .corner.br{bottom:12px;right:17px}
+
+@keyframes skHandGlow{
+  from{box-shadow:0 0 0 2px rgba(var(--sk),.9),0 0 0 5px rgba(255,180,80,.25),0 10px 22px rgba(0,0,0,.55)}
+  to{box-shadow:0 0 0 2px rgba(var(--sk),1),0 0 0 7px rgba(255,180,80,.42),0 0 28px rgba(var(--sk),.85),0 12px 24px rgba(0,0,0,.55)}}
+
+
+/* 锈蚀纪元 · 万能牌：四色轮盘当能量环，圆心暗铁 */
+.card.wild.skin-wasteland .oval{width:72px;height:106px;background:conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0);
+  border:4px solid #c9963f;box-shadow:0 0 0 2px #2a1608,0 0 18px rgba(255,150,40,.55),inset 0 0 0 1px #2a1608;animation:none}
+
+.card.wild.skin-wasteland .oval::before{inset:13px;border:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,#3a2a18,#0d0805 75%);animation:none;box-shadow:inset 0 0 10px rgba(0,0,0,.85)}
+
+.card.wild.skin-wasteland .oval span{font-size:34px;color:#ffe9c4;text-shadow:0 0 12px rgba(255,170,60,.9),0 2px 0 rgba(0,0,0,.7)}
+
+.card.wild.skin-wasteland .oval .sym{font-size:26px}
+
+.card.wild.skin-wasteland.chosen.red .oval{background:radial-gradient(circle at 35% 30%,#ff8a8f,#e0263f 60%,#a30f25)}
+
+.card.wild.skin-wasteland.chosen.yellow .oval{background:radial-gradient(circle at 35% 30%,#ffe08a,#f0a52e 60%,#b26f0c)}
+
+.card.wild.skin-wasteland.chosen.blue .oval{background:radial-gradient(circle at 35% 30%,#8cc0ff,#2f6fd6 60%,#173f8f)}
+
+.card.wild.skin-wasteland.chosen.green .oval{background:radial-gradient(circle at 35% 30%,#8af0c0,#1fae7a 60%,#0d6e4b)}
+
+/* 锈蚀纪元 · 屏幕特效：底部余烬光晕 + 暖色暗角 + 上升火星 */
+.skin-fx.rise::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 108%,rgba(255,140,40,.24),rgba(255,90,20,.07) 42%,transparent 64%);
+  animation:emberGlow 3.4s ease-in-out infinite alternate}
+
+.skin-fx.rise::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 170px rgba(60,18,0,.5),inset 0 0 46px rgba(255,120,30,.12)}
+
+@keyframes emberGlow{from{opacity:.55}to{opacity:1}}
+
+.skin-fx.rise i{top:auto;bottom:-24px;animation-name:riseUp;opacity:0;text-shadow:0 0 10px currentColor,0 0 3px #fff3cf}
+
+
+/* ══ 史诗款：像素街机 · 8-bit 电玩霓虹卡套 ════════════════════════════
+   · 牌面：四种霓虹漆色的街机屏幕（红/黄/蓝/绿底 + 扫描线 + 像素点阵 + 边框角码）
+   · 牌色光晕：红牌粉红霓虹、黄牌琥珀、蓝牌青蓝、绿牌荧光绿 —— 颜色一眼可辨
+   · 中央：像素字体的 CRT 屏幕面板（横平竖直的像素数字 + 红青故障重影 + 加载条 + 扫描光带）
+   · 牌框：像素角码 + 像素爱心 + 能量条 + 顶部闪烁 LED + CRT 刷新扫光
+   · 屏幕：掉落二进制 0/1、上升像素方块、霓虹角落光、细扫描线（applySkin 里 .skin-fx.arcade）
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 牌色 → 霓虹光晕色（RGB 三元组；wild 默认青） */
+.card.skin-arcade{--sk:90,230,255;--sk2:255,90,200}
+
+.card.skin-arcade.red{--sk:255,70,120;--sk2:255,150,90}
+
+.card.skin-arcade.yellow{--sk:255,214,60;--sk2:255,140,40}
+
+.card.skin-arcade.blue{--sk:64,170,255;--sk2:90,240,255}
+
+.card.skin-arcade.green{--sk:64,245,160;--sk2:160,255,110}
+
+
+/* 外框：深色机壳 + 霓虹描边 + 牌色外发光 */
+.card.skin-arcade:not(.back){border-color:#0b0e22;border-radius:11px;
+  box-shadow:0 0 0 1px #04050d,0 0 0 3px #1b2452,0 0 0 4.5px rgba(var(--sk),.95),0 0 16px rgba(var(--sk),.55),0 0 36px rgba(var(--sk),.25),0 12px 26px rgba(0,0,0,.62)}
+
+
+/* 屏幕底：霓虹漆色 + 扫描线 + 像素点阵 + 暗角 */
+.card.skin-arcade:not(.back) .face{background:
+  repeating-linear-gradient(0deg,rgba(4,6,22,.22) 0 1.5px,transparent 1.5px 4px),
+  radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.25px) 0 0/8px 8px,
+  radial-gradient(125% 105% at 50% 45%,transparent 52%,rgba(4,6,22,.55) 100%),
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.26),transparent 55%)}
+
+
+/* 像素爱心（右上）+ 能量条（底部） */
+.card.skin-arcade:not(.back) .face::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(var(--sk),1) 0 72%,rgba(255,255,255,.22) 72% 100%) 50% calc(100% - 8px)/36px 4px no-repeat,
+    linear-gradient(#0a0c1e,#0a0c1e) 50% calc(100% - 7px)/40px 6px no-repeat,
+    linear-gradient(#ff5c7a,#ff5c7a) calc(100% - 33px) 9px/4px 4px no-repeat,
+    linear-gradient(#ff5c7a,#ff5c7a) calc(100% - 28px) 9px/4px 4px no-repeat,
+    linear-gradient(#ff5c7a,#ff5c7a) calc(100% - 30.5px) 13px/4px 4px no-repeat}
+
+
+/* 顶部闪烁 LED */
+.card.skin-arcade:not(.back) .face::after{content:"";position:absolute;left:50%;top:9px;width:6px;height:6px;margin-left:-3px;border-radius:0;
+  background:rgba(var(--sk),1);box-shadow:0 0 8px rgba(var(--sk),.95),0 0 2px #fff;animation:pixelBlink 1.1s steps(1) infinite}
+
+
+/* CRT 刷新扫光（从卡顶扫到底） */
+.card.skin-arcade:not(.back)::before{background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.22) 50%,transparent 100%);
+  background-size:100% 46%;background-repeat:no-repeat;background-position:0 -60%;animation:crtSweep 3.8s linear infinite}
+
+
+/* 像素角码 + 内描边 */
+.card.skin-arcade:not(.back)::after{inset:3px;border-radius:7px;border:0;opacity:.95;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);
+  background:
+    linear-gradient(#fff,#fff) 4px 4px/10px 2.5px no-repeat,
+    linear-gradient(#fff,#fff) 4px 4px/2.5px 10px no-repeat,
+    linear-gradient(#fff,#fff) calc(100% - 4px) 4px/10px 2.5px no-repeat,
+    linear-gradient(#fff,#fff) calc(100% - 4px) 4px/2.5px 10px no-repeat,
+    linear-gradient(#fff,#fff) 4px calc(100% - 4px)/10px 2.5px no-repeat,
+    linear-gradient(#fff,#fff) 4px calc(100% - 4px)/2.5px 10px no-repeat,
+    linear-gradient(#fff,#fff) calc(100% - 4px) calc(100% - 4px)/10px 2.5px no-repeat,
+    linear-gradient(#fff,#fff) calc(100% - 4px) calc(100% - 4px)/2.5px 10px no-repeat}
+
+
+/* 中央 CRT 屏幕面板（横平竖直，像素字体数字） */
+.card.skin-arcade:not(.back) .oval{transform:rotate(0deg);width:82px;height:104px;border-radius:10px;overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1.5px,transparent 1.5px 4px),
+    radial-gradient(120% 100% at 50% 40%,rgba(var(--sk),.3) 0%,#0d1128 55%,#05060f 100%);
+  box-shadow:inset 0 0 0 2px rgba(var(--sk),.95),inset 0 0 0 4px #0a0c1e,inset 0 0 18px rgba(var(--sk),.42),0 0 0 2px #05060f,0 0 16px rgba(var(--sk),.55);
+  animation:arcadeScreen 2.2s steps(3) infinite alternate}
+
+
+/* 屏幕内：底部像素加载条（阶梯式伸缩）+ 下扫光带 */
+.card.skin-arcade:not(.back) .oval::before{content:"";position:absolute;inset:auto;left:12px;bottom:8px;width:58px;height:4px;border:0;border-radius:0;
+  background:linear-gradient(90deg,rgba(var(--sk),1),rgba(var(--sk),.55));box-shadow:0 0 6px rgba(var(--sk),.7);
+  transform-origin:0 50%;animation:arcadeBar 1.5s steps(5) infinite alternate}
+
+.card.skin-arcade:not(.back) .oval::after{content:"";position:absolute;left:4px;right:4px;top:-12px;height:12px;border-radius:0;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.26),transparent);animation:crtScan 2.6s linear infinite}
+
+/*__OPT__crt-transform__END*/
+
+/* 像素数字：静止不动，红青故障重影 + 霓虹辉光 */
+.card.skin-arcade:not(.back) .oval span{transform:none;font-family:"UNO Pixel","Courier New",monospace;font-weight:400;font-style:normal;
+  font-size:29px;letter-spacing:0;line-height:1;margin-bottom:10px;color:#fff;
+  text-shadow:1.5px 0 0 rgba(255,60,130,.85),-1.5px 0 0 rgba(60,220,255,.85),0 0 14px rgba(var(--sk),.95)}
+
+.card.skin-arcade:not(.back) .oval .sym{font-size:16px;line-height:1.15}
+
+
+/* 像素角标 */
+.card.skin-arcade:not(.back) .corner{z-index:5;font-family:"UNO Pixel","Courier New",monospace;font-style:normal;font-weight:400;
+  font-size:12px;letter-spacing:0;color:#fff;text-shadow:0 0 6px rgba(var(--sk),.95),1px 1px 0 rgba(0,0,0,.7)}
+
+.card.skin-arcade:not(.back) .corner.tl{top:11px;left:16px}
+
+.card.skin-arcade:not(.back) .corner.br{bottom:11px;right:16px}
+
+@keyframes arcadeHandGlow{
+  from{box-shadow:0 0 0 2px rgba(var(--sk),.9),0 0 0 5px rgba(var(--sk),.28),0 10px 22px rgba(0,0,0,.55)}
+  to{box-shadow:0 0 0 2px rgba(var(--sk),1),0 0 0 7px rgba(var(--sk),.45),0 0 28px rgba(var(--sk),.85),0 12px 24px rgba(0,0,0,.55)}}
+
+
+/* 像素街机 · 万能牌：四色轮盘当屏幕能量环，圆心暗蓝 */
+.card.wild.skin-arcade .oval{background:conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.92),inset 0 0 0 4px #0a0c1e,0 0 0 2px #05060f,0 0 18px rgba(255,200,60,.55);animation:none}
+
+.card.wild.skin-arcade .oval::before{inset:15px;left:15px;right:15px;bottom:15px;width:auto;height:auto;border:0;border-radius:6px;
+  background:radial-gradient(circle at 50% 45%,#1a2040,#05060f 80%);box-shadow:inset 0 0 10px rgba(0,0,0,.8);animation:none;transform:none}
+
+.card.wild.skin-arcade .oval span{margin-bottom:0;font-size:21px;color:#fff;text-shadow:1.5px 0 0 rgba(255,60,130,.9),-1.5px 0 0 rgba(60,220,255,.9),0 0 12px #fff}
+
+.card.wild.skin-arcade .oval .sym{font-size:18px}
+
+.card.wild.skin-arcade.chosen.red .oval{background:radial-gradient(circle at 35% 30%,#ff8a8f,#e0263f 60%,#a30f25)}
+
+.card.wild.skin-arcade.chosen.yellow .oval{background:radial-gradient(circle at 35% 30%,#ffe08a,#f0a52e 60%,#b26f0c)}
+
+.card.wild.skin-arcade.chosen.blue .oval{background:radial-gradient(circle at 35% 30%,#8cc0ff,#2f6fd6 60%,#173f8f)}
+
+.card.wild.skin-arcade.chosen.green .oval{background:radial-gradient(circle at 35% 30%,#8af0c0,#1fae7a 60%,#0d6e4b)}
+
+
+/* 像素街机 · 屏幕特效：掉落 0/1 + 上升像素方块 + 霓虹角落光 + 细扫描线 */
+.skin-fx.arcade::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(60,220,255,.13),transparent 42%),
+    radial-gradient(ellipse at 100% 100%,rgba(255,70,200,.13),transparent 42%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 4px)}
+
+.skin-fx.arcade::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 170px rgba(6,8,30,.5)}
+
+.skin-fx.arcade i{font-family:"UNO Pixel","Courier New",monospace;font-style:normal;opacity:.85;text-shadow:0 0 8px currentColor;animation-name:arcadeFall}
+
+.skin-fx.arcade i.b{animation-name:arcadeRise}
+
+
+/* ══ 史诗款：冰川纪元 · 冰雪包裹卡套 v4 ═══════════════════════════════
+   核心：整张牌"嵌进一块不规则冰板"里——
+   · 牌后面（::after，z-index:-1）是一块锯齿状冰板：多边形轮廓从四周不规则地伸出牌外
+     （顶部冰尖、两侧冰棱、底部冰棱），冰板上有棱面反光；冰板把牌的矩形轮廓整个吞掉
+   · 牌面（.face::before，硬边图形，不是软雾）：
+       7 根长短不一的冰凌从顶部垂下盖在牌色上
+       四角+底边+两侧的硬边雪堆（带淡蓝边缘阴影的雪块）
+       四角向内的霜楔（硬边扇形霜纹）+ 雪点
+   · 中央：不规则深蓝冰核把数字冻在里面（白色冰字+牌色辉光），冰釉盖在数字上方
+   · 动效：极光带扫过牌面、屏幕飘雪、冰晶冷光呼吸
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 牌色 → 冰晶光晕色（RGB 三元组；wild 默认冰蓝） */
+.card.skin-glacier{--sk:170,230,255;--sk2:140,200,255;--field:linear-gradient(150deg,#2a2440 0%,#12101d 55%,#06050b 100%)}
+
+.card.skin-glacier.red{--sk:255,120,150;--sk2:255,170,200;--field:linear-gradient(155deg,#ff7a72 0%,#e2263c 42%,#b0122a 100%)}
+
+.card.skin-glacier.yellow{--sk:255,225,140;--sk2:255,190,90;--field:linear-gradient(155deg,#ffd76a 0%,#f2a51f 45%,#c97a08 100%)}
+
+.card.skin-glacier.blue{--sk:120,205,255;--sk2:90,240,255;--field:linear-gradient(155deg,#5fa8ff 0%,#2a6fd8 45%,#1547a0 100%)}
+
+.card.skin-glacier.green{--sk:110,240,200;--sk2:150,255,220;--field:linear-gradient(155deg,#4fe39b 0%,#1eab73 45%,#0d7a4e 100%)}
+
+
+/* 外框：允许冰板溢出牌外 */
+.card.skin-glacier:not(.back){overflow:visible;border-color:#cfeafc;
+  box-shadow:0 0 0 1px #4d84ad,0 0 18px rgba(var(--sk),.45),0 12px 26px rgba(0,0,0,.55)}
+
+
+/* 冰面底（圆角窗口，露出牌色） */
+.card.skin-glacier:not(.back) .face{border-radius:9px;overflow:hidden;background:
+  repeating-linear-gradient(118deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),
+  linear-gradient(160deg,rgba(225,246,255,.1) 0%,rgba(180,225,255,.02) 30%,rgba(20,60,110,.2) 100%),
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.12),transparent 55%),
+  var(--field);filter:saturate(1.12)}
+
+
+/* 正面冰雪：冰凌 → 硬边雪堆 → 四角霜楔 → 雪点（硬边，不是软雾） */
+.card.skin-glacier:not(.back) .face::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    /* 冰凌 7 根（顶部垂下） */
+    conic-gradient(from -7.77deg at 50% 100%,rgba(228,247,255,.97) 0 15.53deg,transparent 15.53deg) 6px -1px/6px 22px no-repeat,
+    conic-gradient(from -8.13deg at 50% 100%,rgba(228,247,255,.95) 0 16.26deg,transparent 16.26deg) 20px -1px/8px 28px no-repeat,
+    conic-gradient(from -12.09deg at 50% 100%,rgba(228,247,255,.9) 0 24.19deg,transparent 24.19deg) 34px -1px/6px 14px no-repeat,
+    conic-gradient(from -8.53deg at 50% 100%,rgba(232,249,255,.97) 0 17.06deg,transparent 17.06deg) 48px -1px/9px 30px no-repeat,
+    conic-gradient(from -9.46deg at 50% 100%,rgba(228,247,255,.92) 0 18.92deg,transparent 18.92deg) 62px -1px/6px 18px no-repeat,
+    conic-gradient(from -8.3deg at 50% 100%,rgba(232,249,255,.96) 0 16.6deg,transparent 16.6deg) 76px -1px/7px 24px no-repeat,
+    conic-gradient(from -14.04deg at 50% 100%,rgba(228,247,255,.9) 0 28.07deg,transparent 28.07deg) 88px -1px/6px 12px no-repeat,
+    /* 硬边雪堆：左下大雪山 + 右下 + 底边连接 + 右上雪帽 + 左上 + 左右边缘 */
+    radial-gradient(ellipse 22px 8px at 10px 153px,#ffffff 0 62%,rgba(206,236,255,.85) 64% 69%,transparent 71%),
+    radial-gradient(ellipse 18px 7px at 36px 154px,#ffffff 0 60%,rgba(206,236,255,.8) 62% 67%,transparent 69%),
+    radial-gradient(ellipse 22px 8px at 62px 153px,#ffffff 0 62%,rgba(206,236,255,.85) 64% 69%,transparent 71%),
+    radial-gradient(ellipse 18px 7px at 86px 153px,#ffffff 0 60%,rgba(206,236,255,.8) 62% 67%,transparent 69%),
+    radial-gradient(ellipse 14px 6px at 72px 156px,#ffffff 0 58%,transparent 66%),
+    radial-gradient(ellipse 11px 6px at 95px 2px,#ffffff 0 60%,rgba(206,236,255,.85) 62% 68%,transparent 70%),
+    radial-gradient(ellipse 8px 5px at 82px 1px,#ffffff 0 56%,transparent 64%),
+    radial-gradient(ellipse 9px 5px at 2px 2px,#ffffff 0 56%,transparent 64%),
+    radial-gradient(ellipse 8px 16px at -1px 72px,#f4fcff 0 58%,transparent 66%),
+    radial-gradient(ellipse 7px 14px at 99px 58px,#f4fcff 0 58%,transparent 66%),
+    /* 四角霜楔（硬边扇形霜纹向里爬） */
+    conic-gradient(from 90deg at 0% 0%,rgba(240,251,255,.4) 0 9deg,transparent 9.5deg),
+    conic-gradient(from 158deg at 0% 0%,rgba(240,251,255,.32) 0 9deg,transparent 9.5deg),
+    conic-gradient(from 244deg at 100% 0%,rgba(240,251,255,.4) 0 9deg,transparent 9.5deg),
+    conic-gradient(from 176deg at 100% 0%,rgba(240,251,255,.32) 0 9deg,transparent 9.5deg),
+    conic-gradient(from 0deg at 0% 100%,rgba(240,251,255,.4) 0 10deg,transparent 10.5deg),
+    conic-gradient(from 58deg at 0% 100%,rgba(240,251,255,.32) 0 10deg,transparent 10.5deg),
+    conic-gradient(from 270deg at 100% 100%,rgba(240,251,255,.4) 0 10deg,transparent 10.5deg),
+    conic-gradient(from 334deg at 100% 100%,rgba(240,251,255,.32) 0 10deg,transparent 10.5deg),
+    /* 雪点 */
+    radial-gradient(circle at 30% 34%,rgba(255,255,255,.92) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 68% 28%,rgba(255,255,255,.82) 0 1.2px,transparent 2.1px),
+    radial-gradient(circle at 38% 68%,rgba(255,255,255,.82) 0 1.4px,transparent 2.3px),
+    radial-gradient(circle at 64% 72%,rgba(255,255,255,.78) 0 1.2px,transparent 2.1px)}
+
+
+/* 极光带：从左到右扫过牌面（青绿→冰蓝→紫） */
+.card.skin-glacier:not(.back) .face::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 0%,rgba(120,255,220,.22) 30%,rgba(140,195,255,.26) 50%,rgba(190,150,255,.2) 70%,transparent 100%);
+  background-size:96px 100%;background-repeat:no-repeat;background-position:-140px 0;
+  animation:auroraSweep 4.2s ease-in-out infinite}
+
+
+/* 冰面高光（圆角，静态斜向反光） */
+.card.skin-glacier:not(.back)::before{border-radius:9px;background:linear-gradient(118deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.08) 15%,transparent 28%,transparent 76%,rgba(0,0,0,.16) 100%)}
+
+
+/* ══ 锯齿冰板：垫在牌后面（z-index:-1），从四周伸出牌外，把矩形轮廓吞掉 ══
+   ::after 盒 = padding box 外扩 14px → 126×176；牌体在 x14..112 / y14..162 */
+.card.skin-glacier:not(.back)::after{z-index:-1;inset:-14px;border:0;border-radius:0;box-shadow:none;pointer-events:none;
+  clip-path:polygon(8px 2px,24px 2px,36px 12px,48px 2px,60px 12px,72px 0px,84px 12px,96px 2px,108px 12px,120px 4px,124px 24px,118px 38px,126px 56px,118px 74px,124px 92px,116px 110px,124px 128px,114px 144px,120px 160px,112px 174px,100px 164px,88px 176px,74px 162px,60px 174px,46px 162px,32px 174px,20px 164px,12px 172px,4px 156px,10px 140px,0px 124px,8px 108px,2px 90px,10px 74px,2px 56px,12px 42px,2px 28px);
+  background:
+    linear-gradient(128deg,rgba(255,255,255,.8) 0 15%,transparent 16% 100%),
+    linear-gradient(200deg,rgba(46,126,186,.55) 0 22%,transparent 23% 100%),
+    linear-gradient(70deg,rgba(255,255,255,.36) 0 33%,transparent 34% 100%),
+    linear-gradient(160deg,transparent 58%,rgba(36,108,160,.45) 58.5% 100%),
+    linear-gradient(162deg,#e6f6ff 0%,#c4e7fc 32%,#93d0f3 64%,#63b1e0 100%);
+  filter:drop-shadow(0 0 10px rgba(var(--sk),.55)) drop-shadow(0 5px 9px rgba(0,12,28,.5))}
+
+
+/* 中央：不规则深蓝冰核（78×102，多边形 + 棱面反光），光晕跟着轮廓走 */
+.card.skin-glacier:not(.back) .oval{transform:rotate(0deg);width:64px;height:86px;background:none;box-shadow:none;border-radius:0;
+  filter:drop-shadow(0 0 10px rgba(var(--sk),.6)) drop-shadow(0 3px 6px rgba(0,20,40,.5))}
+
+.card.skin-glacier:not(.back) .oval::before{content:"";position:absolute;inset:0;border:0;border-radius:0;
+  clip-path:polygon(46% 0%,61% 3%,78% 9%,91% 22%,97% 40%,100% 57%,94% 74%,86% 87%,70% 95%,52% 100%,35% 96%,18% 90%,7% 76%,1% 58%,3% 36%,13% 15%,29% 4%);
+  background:
+    linear-gradient(126deg,rgba(240,252,255,.92) 0 16%,transparent 17% 100%),
+    linear-gradient(196deg,rgba(16,84,140,.6) 0 27%,transparent 28% 100%),
+    linear-gradient(66deg,rgba(255,255,255,.3) 0 39%,transparent 40% 100%),
+    linear-gradient(150deg,rgba(12,66,116,.5) 0 9%,transparent 10% 100%),
+    linear-gradient(160deg,#d4f1ff 0%,#8fd0f4 32%,#56aee0 64%,#2b82c0 100%)}
+
+/* 冰釉：盖在数字上方的半透明反光与上下霜雾（数字像冻在冰里） */
+.card.skin-glacier:not(.back) .oval::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  clip-path:polygon(46% 0%,61% 3%,78% 9%,91% 22%,97% 40%,100% 57%,94% 74%,86% 87%,70% 95%,52% 100%,35% 96%,18% 90%,7% 76%,1% 58%,3% 36%,13% 15%,29% 4%);
+  background:
+    linear-gradient(118deg,transparent 30%,rgba(255,255,255,.32) 40%,rgba(255,255,255,.06) 48%,transparent 56%,transparent 100%),
+    linear-gradient(180deg,rgba(235,250,255,.24) 0%,transparent 26%,transparent 74%,rgba(225,246,255,.32) 100%)}
+
+
+/* 数字（静止，白色冰字 + 深蓝描边 + 牌色辉光，像冻在冰核里）与角标（压在雪上） */
+.card.skin-glacier:not(.back) .oval span{transform:none;position:relative;z-index:2;font-size:44px;color:#fff;
+  text-shadow:0 2px 0 rgba(5,36,70,.9),0 0 14px rgba(var(--sk),.95),0 0 2px #fff}
+
+.card.skin-glacier:not(.back) .oval .sym{font-size:25px}
+
+.card.skin-glacier:not(.back) .corner{z-index:5;color:#fff;text-shadow:0 1px 2px rgba(8,40,72,.95),0 0 2px rgba(8,40,72,.9),0 0 8px rgba(150,220,255,.85)}
+
+@keyframes glacierHandGlow{
+  from{box-shadow:0 0 0 2px rgba(var(--sk),.85),0 0 0 5px rgba(200,240,255,.25),0 10px 22px rgba(0,0,0,.55)}
+  to{box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(var(--sk),.45),0 0 28px rgba(var(--sk),.8),0 12px 24px rgba(0,0,0,.55)}}
+
+
+/* 冰川纪元 · 万能牌：四色轮盘封进冰核，中心深冰蓝核 */
+.card.wild.skin-glacier .oval::before{background:
+  radial-gradient(circle at 50% 50%,#0c2034 0 32%,rgba(12,32,52,.9) 39%,transparent 45%),
+  linear-gradient(126deg,rgba(240,252,255,.55) 0 16%,transparent 17% 100%),
+  conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0)}
+
+.card.wild.skin-glacier .oval span{color:#eaf9ff;text-shadow:0 2px 0 rgba(5,36,70,.85),0 0 12px rgba(150,225,255,.9)}
+
+.card.wild.skin-glacier.chosen.red .oval::before{background:radial-gradient(circle at 50% 50%,#0c2034 0 32%,rgba(12,32,52,.9) 39%,transparent 45%),radial-gradient(circle at 35% 30%,#ff8a8f,#e0263f 60%,#a30f25)}
+
+.card.wild.skin-glacier.chosen.yellow .oval::before{background:radial-gradient(circle at 50% 50%,#0c2034 0 32%,rgba(12,32,52,.9) 39%,transparent 45%),radial-gradient(circle at 35% 30%,#ffe08a,#f0a52e 60%,#b26f0c)}
+
+.card.wild.skin-glacier.chosen.blue .oval::before{background:radial-gradient(circle at 50% 50%,#0c2034 0 32%,rgba(12,32,52,.9) 39%,transparent 45%),radial-gradient(circle at 35% 30%,#8cc0ff,#2f6fd6 60%,#173f8f)}
+
+.card.wild.skin-glacier.chosen.green .oval::before{background:radial-gradient(circle at 50% 50%,#0c2034 0 32%,rgba(12,32,52,.9) 39%,transparent 45%),radial-gradient(circle at 35% 30%,#8af0c0,#1fae7a 60%,#0d6e4b)}
+
+
+/* 冰川纪元 · 屏幕特效：四角霜雾蔓延 + 极光冷光 + 飘落雪花 ❄ 与雪粒 + 冷色暗角 */
+.skin-fx.ice::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 420px 260px at 0% 0%,rgba(225,246,255,.22),transparent 70%),
+    radial-gradient(ellipse 380px 240px at 100% 0%,rgba(200,190,255,.16),transparent 70%),
+    radial-gradient(ellipse 440px 260px at 0% 100%,rgba(210,242,255,.2),transparent 70%),
+    radial-gradient(ellipse 420px 240px at 100% 100%,rgba(190,235,255,.18),transparent 70%)}
+
+.skin-fx.ice::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(8,26,52,.55),inset 0 0 60px rgba(130,205,255,.12)}
+
+.skin-fx.ice i{animation-name:iceFall;opacity:.9;text-shadow:0 0 10px currentColor,0 0 3px #fff}
+
+.skin-fx.ice i.s{animation-name:iceDrift}
+
+
+/* ══ 传说款：陨星熔核 v2（第一轮：卡面结构重做） ═══════════════════════
+   结构：暗晶卡座 + 切角八边形晶切片（.face clip-path）+ 八边形切面宝石核（.oval）
+        + 熔岩裂脉（从核心向四角辐射的牌色发光裂纹，呼吸）
+        + 棱面晶框（四边晶棱 + 四角晶簇 + 四边晶尖，全部伸出牌外，打破圆角矩形）
+        + 熔光流动（screen 混合的熔色光带扫过整张牌）+ 星尘
+   牌色承载：牌色浸染 + 熔岩裂脉 + 宝石核 + 外焰光晕 + 白热数字 —— 四色一眼可辨
+   万能牌：宝石核 = 四色熔流漩涡（conic）+ 暗晶核 + 旋转四色熔环
+   牌背：暗晶 + 切角 + 四色熔环徽章
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 牌色 → 熔流色（RGB 三元组；wild 默认橙金） */
+.card.skin-meteor{--sk:255,120,60;--sk2:255,205,120}
+
+.card.skin-meteor.red{--sk:255,84,56;--sk2:255,176,90}
+
+.card.skin-meteor.yellow{--sk:255,196,60;--sk2:255,240,160}
+
+.card.skin-meteor.blue{--sk:72,158,255;--sk2:130,228,255}
+
+.card.skin-meteor.green{--sk:54,232,160;--sk2:160,255,195}
+
+
+/* 卡座：暗晶底 + 外焰光晕（允许晶簇伸出牌外） */
+.card.skin-meteor:not(.back){overflow:visible;border-radius:10px;border-color:#1c1636;
+  background:linear-gradient(160deg,#161226 0%,#0a0814 55%,#05040a 100%);
+  box-shadow:0 0 0 1px #04030a,0 0 0 2px rgba(185,168,255,.26),0 0 20px rgba(var(--sk),.62),0 0 46px rgba(var(--sk),.32),0 12px 26px rgba(0,0,0,.68)}
+
+
+/* 切角八边形晶切片：星尘 + 晶面明暗 + 牌色浸染 + 暗晶底 */
+.card.skin-meteor:not(.back) .face{overflow:hidden;
+  clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);
+  background:
+    radial-gradient(rgba(255,255,255,.55) .7px,transparent 1.1px) 0 0/13px 13px,
+    radial-gradient(rgba(196,184,255,.5) .8px,transparent 1.2px) 6px 7px/19px 19px,
+    linear-gradient(128deg,rgba(185,168,255,.16) 0 14%,transparent 15% 100%),
+    linear-gradient(206deg,rgba(90,74,170,.2) 0 22%,transparent 23% 100%),
+    linear-gradient(52deg,rgba(255,255,255,.06) 0 30%,transparent 31% 100%),
+    radial-gradient(ellipse 72% 64% at 50% 48%,rgba(var(--sk),.6) 0%,rgba(var(--sk),.26) 46%,rgba(var(--sk),.06) 70%,transparent 86%),
+    linear-gradient(160deg,#191426 0%,#0c0a15 52%,#06050c 100%)}
+
+
+/* 熔岩裂脉：从宝石核向四角辐射的牌色发光裂纹（呼吸） */
+.card.skin-meteor:not(.back) .face::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(118deg,transparent 22%,rgba(var(--sk),.0) 23%,rgba(var(--sk2),.95) 23.6%,rgba(var(--sk),.85) 24.6%,transparent 25.4%),
+    linear-gradient(62deg,transparent 30%,rgba(var(--sk2),.9) 30.5%,rgba(var(--sk),.8) 31.4%,transparent 32.2%),
+    linear-gradient(148deg,transparent 68%,rgba(var(--sk2),.9) 68.6%,rgba(var(--sk),.8) 69.6%,transparent 70.4%),
+    linear-gradient(38deg,transparent 60%,rgba(var(--sk2),.85) 60.5%,rgba(var(--sk),.75) 61.4%,transparent 62.2%),
+    linear-gradient(96deg,transparent 44%,rgba(var(--sk2),.7) 44.4%,transparent 45.2%),
+    linear-gradient(20deg,transparent 16%,rgba(var(--sk),.7) 16.3%,transparent 16.9%),
+    linear-gradient(170deg,transparent 82%,rgba(var(--sk),.65) 82.4%,transparent 83%);
+  filter:drop-shadow(0 0 3px rgba(var(--sk),.9));
+  animation:meteorVein 2.4s ease-in-out infinite alternate}
+
+
+/* 熔光流动：牌色光带缓慢扫过整张牌（screen 混合，只提亮不遮色） */
+.card.skin-meteor:not(.back) .face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:linear-gradient(112deg,transparent 22%,rgba(var(--sk2),0) 30%,rgba(var(--sk2),.5) 44%,rgba(var(--sk),.4) 54%,transparent 70%);
+  background-size:240% 100%;mix-blend-mode:screen;
+  animation:meteorSweep 3.6s ease-in-out infinite}
+
+
+/* 晶面高光（斜向反光，裁成八边形） */
+.card.skin-meteor:not(.back)::before{z-index:4;
+  clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);
+  background:linear-gradient(118deg,rgba(214,204,255,.22) 0%,rgba(255,255,255,.05) 13%,transparent 26%,transparent 78%,rgba(0,0,0,.3) 100%)}
+
+
+/* 棱面晶框（::after 外扩 9px，坐标盒 116×166；牌体边框 x5..111 / y5..161）：
+   四边晶棱条 + 四角晶簇（伸出牌外）+ 四边晶尖 */
+.card.skin-meteor:not(.back)::after{z-index:6;inset:-9px;border:0;border-radius:0;box-shadow:none;pointer-events:none;background:
+  /* 四边晶棱（亮→暗斜切） */
+  linear-gradient(180deg,#efe9ff 0%,#a998f5 45%,#4a3d8f 100%) 11px 5px/94px 4px no-repeat,
+  linear-gradient(0deg,#efe9ff 0%,#a998f5 45%,#4a3d8f 100%) 11px calc(100% - 9px)/94px 4px no-repeat,
+  linear-gradient(90deg,#efe9ff 0%,#a998f5 45%,#4a3d8f 100%) 5px 11px/4px 144px no-repeat,
+  linear-gradient(270deg,#efe9ff 0%,#a998f5 45%,#4a3d8f 100%) calc(100% - 9px) 11px/4px 144px no-repeat,
+  /* 四角晶簇（从牌角向外伸出） */
+  conic-gradient(from 256deg at 62% 62%,#efe9ff 0 11deg,#a998f5 11deg 20deg,#4a3d8f 20deg 27deg,transparent 28deg) -20px -20px/40px 40px no-repeat,
+  conic-gradient(from 64deg at 38% 62%,#efe9ff 0 11deg,#a998f5 11deg 20deg,#4a3d8f 20deg 27deg,transparent 28deg) calc(100% - 20px) -20px/40px 40px no-repeat,
+  conic-gradient(from 244deg at 62% 88%,#efe9ff 0 11deg,#a998f5 11deg 20deg,#4a3d8f 20deg 27deg,transparent 28deg) -20px calc(100% - 20px)/40px 40px no-repeat,
+  conic-gradient(from 92deg at 38% 88%,#efe9ff 0 11deg,#a998f5 11deg 20deg,#4a3d8f 20deg 27deg,transparent 28deg) calc(100% - 20px) calc(100% - 20px)/40px 40px no-repeat,
+  /* 四边晶尖（中点小晶簇，向外） */
+  conic-gradient(from -20deg at 50% 100%,#d9d0ff 0 40deg,#8f7fe0 40deg 50deg,transparent 51deg) calc(50% - 11px) -7px/22px 14px no-repeat,
+  conic-gradient(from 160deg at 50% 0%,#d9d0ff 0 40deg,#8f7fe0 40deg 50deg,transparent 51deg) calc(50% - 11px) calc(100% - 7px)/22px 14px no-repeat,
+  conic-gradient(from 70deg at 100% 50%,#d9d0ff 0 40deg,#8f7fe0 40deg 50deg,transparent 51deg) -7px calc(50% - 11px)/14px 22px no-repeat,
+  conic-gradient(from 250deg at 0% 50%,#d9d0ff 0 40deg,#8f7fe0 40deg 50deg,transparent 51deg) calc(100% - 7px) calc(50% - 11px)/14px 22px no-repeat;
+  background-repeat:no-repeat;
+  filter:drop-shadow(0 0 5px rgba(var(--sk),.55)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+
+
+/* 中央宝石核（八边形切面宝石：牌色熔核 + 切面明暗 + 呼吸） */
+.card.skin-meteor:not(.back) .oval{transform:rotate(0deg);width:70px;height:96px;background:none;box-shadow:none;border-radius:0;z-index:2;
+  filter:drop-shadow(0 0 8px rgba(var(--sk),.78)) drop-shadow(0 3px 5px rgba(0,8,16,.55))}
+
+.card.skin-meteor:not(.back) .oval::before{content:"";position:absolute;inset:0;border:0;border-radius:0;
+  clip-path:polygon(50% 0,88% 13%,100% 50%,88% 87%,50% 100%,12% 87%,0 50%,12% 13%);
+  background:
+    linear-gradient(126deg,rgba(255,255,255,.58) 0 22%,transparent 23% 100%),
+    linear-gradient(196deg,rgba(0,0,0,.44) 0 26%,transparent 27% 100%),
+    linear-gradient(66deg,rgba(255,255,255,.22) 0 38%,transparent 39% 100%),
+    radial-gradient(circle at 50% 46%,#fff 0%,rgba(var(--sk2),1) 16%,rgba(var(--sk),.95) 40%,rgba(var(--sk),.55) 62%,#1a0f1c 88%,#0a0610 100%);
+  animation:meteorGem 2s ease-in-out infinite alternate}
+
+/* 环绕熔流光弧（正转，像一道流动的熔流绕着宝石转） */
+.card.skin-meteor:not(.back) .oval::after{content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:3px solid transparent;border-top-color:rgba(var(--sk2),1);border-right-color:rgba(var(--sk),.75);border-left-color:rgba(var(--sk),.28);
+  filter:drop-shadow(0 0 6px rgba(var(--sk),.95));animation:meteorSpin 2.8s linear infinite}
+
+
+/* 白热数字 + 角标 */
+.card.skin-meteor:not(.back) .oval span{transform:none;position:relative;z-index:2;font-size:46px;color:#fff;
+  text-shadow:0 0 2px #fff,0 0 10px rgba(var(--sk2),1),0 0 24px rgba(var(--sk),.95),0 2px 3px rgba(20,8,10,.85),0 -1px 2px rgba(20,8,10,.5)}
+
+.card.skin-meteor:not(.back) .oval .sym{font-size:25px}
+
+.card.skin-meteor:not(.back) .corner{z-index:7;color:#f6f1ff;font-size:17px;text-shadow:0 1px 2px #000,0 0 8px rgba(var(--sk),.95),0 0 14px rgba(var(--sk),.5)}
+
+.card.skin-meteor:not(.back) .corner.tl{top:10px;left:14px}
+
+.card.skin-meteor:not(.back) .corner.br{bottom:10px;right:14px}
+
+@keyframes meteorHandGlow{
+  from{box-shadow:0 0 0 2px rgba(var(--sk),.9),0 0 0 5px rgba(196,184,255,.22),0 10px 22px rgba(0,0,0,.55)}
+  to{box-shadow:0 0 0 2px rgba(var(--sk2),1),0 0 0 7px rgba(255,170,90,.32),0 0 30px rgba(var(--sk),.95),0 12px 24px rgba(0,0,0,.55)}}
+
+
+/* 传说牌背：暗晶切角 + 四色熔环徽章 */
+.card.back.skin-meteor{overflow:visible;border-radius:10px;border-color:#1c1636;background:linear-gradient(160deg,#161226,#07060d);
+  box-shadow:0 0 0 1px #04030a,0 0 0 2px rgba(185,168,255,.3),0 0 16px rgba(255,150,60,.38),0 10px 24px rgba(0,0,0,.6)}
+
+.card.back.skin-meteor .face{overflow:hidden;
+  clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);
+  background:
+    radial-gradient(circle at 50% 50%,#0b0814 0 22px,transparent 23px),
+    radial-gradient(circle at 50% 50%,transparent 0 27px,#0b0816 31px),
+    radial-gradient(rgba(255,255,255,.55) .7px,transparent 1.1px) 0 0/14px 14px,
+    conic-gradient(from 20deg,#ff5a3c,#ffc93c 25%,#3fa0ff 50%,#36e0a0 75%,#ff5a3c),
+    radial-gradient(circle at 50% 50%,rgba(255,150,60,.2),transparent 62%),
+    linear-gradient(160deg,#18142c,#07060d)}
+
+.card.back.skin-meteor .face::before{inset:7px;border:1.5px solid rgba(196,184,255,.6);border-radius:0;
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);box-shadow:none}
+
+.card.back.skin-meteor .face::after{color:#ffe9b0;text-shadow:0 0 12px rgba(255,150,60,.9),0 2px 4px rgba(0,0,0,.7)}
+
+
+/* 传说牌 · 万能牌：宝石核 = 四色熔流漩涡 + 暗晶核 + 旋转四色熔环 */
+.card.wild.skin-meteor .oval::before{clip-path:polygon(50% 0,88% 13%,100% 50%,88% 87%,50% 100%,12% 87%,0 50%,12% 13%);
+  background:
+    linear-gradient(126deg,rgba(255,255,255,.5) 0 20%,transparent 21% 100%),
+    radial-gradient(circle at 50% 46%,#0c0714 0 34%,rgba(12,7,20,.88) 40%,transparent 46%),
+    conic-gradient(from 0deg,#ff5a3c,#ffc93c 25%,#3fa0ff 50%,#36e0a0 75%,#ff5a3c);
+  animation:meteorGem 2s ease-in-out infinite alternate}
+
+.card.wild.skin-meteor .oval::after{content:"";position:absolute;inset:-9px;border-radius:50%;
+  border:4px solid transparent;border-top-color:#ff5a3c;border-right-color:#ffc93c;border-bottom-color:#3fa0ff;border-left-color:#36e0a0;
+  filter:drop-shadow(0 0 7px rgba(255,180,80,.9));animation:meteorSpin 2.4s linear infinite}
+
+.card.wild.skin-meteor .oval span{color:#fff;text-shadow:0 0 8px #fff,0 0 18px rgba(255,190,110,.95),0 2px 0 rgba(0,0,0,.65)}
+
+.card.wild.skin-meteor.chosen.red .oval::before{background:linear-gradient(126deg,rgba(255,255,255,.5) 0 20%,transparent 21% 100%),radial-gradient(circle at 50% 46%,#fff 0%,#ffb0a0 14%,#e0263f 46%,#7a0d1c 88%)}
+
+.card.wild.skin-meteor.chosen.yellow .oval::before{background:linear-gradient(126deg,rgba(255,255,255,.5) 0 20%,transparent 21% 100%),radial-gradient(circle at 50% 46%,#fff 0%,#ffe9a0 14%,#f0a52e 46%,#8a5208 88%)}
+
+.card.wild.skin-meteor.chosen.blue .oval::before{background:linear-gradient(126deg,rgba(255,255,255,.5) 0 20%,transparent 21% 100%),radial-gradient(circle at 50% 46%,#fff 0%,#a8d4ff 14%,#2f6fd6 46%,#12306e 88%)}
+
+.card.wild.skin-meteor.chosen.green .oval::before{background:linear-gradient(126deg,rgba(255,255,255,.5) 0 20%,transparent 21% 100%),radial-gradient(circle at 50% 46%,#fff 0%,#a8f0c8 14%,#1fae7a 46%,#0a5a3c 88%)}
+
+
+/* 屏幕特效：余烬星火 + 漂浮晶屑 + 偶尔流星 + 宇宙暗角 */
+.skin-fx.meteor::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 112%,rgba(255,120,50,.22),transparent 55%),
+    radial-gradient(ellipse at 0% 0%,rgba(120,90,255,.16),transparent 45%),
+    radial-gradient(ellipse at 100% 0%,rgba(255,90,60,.12),transparent 45%)}
+
+.skin-fx.meteor::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 170px rgba(6,4,14,.62),inset 0 0 60px rgba(150,110,255,.12)}
+
+.skin-fx.meteor i{top:auto;bottom:-24px;animation-name:meteorRise;opacity:0;text-shadow:0 0 10px currentColor,0 0 3px #fff}
+
+.skin-fx.meteor i.c{animation-name:meteorFloat}
+
+.skin-fx.meteor i.sh{top:0;bottom:auto;left:auto;width:2px;height:64px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,236,190,.95));
+  box-shadow:0 0 10px rgba(255,190,110,.85);transform:rotate(34deg);opacity:0;animation:meteorShoot 9s linear infinite}
+
+@keyframes liShine{0%{background-position:120% 0}100%{background-position:-100% 0}}
+
+
+/* 皮肤飘落粒子容器 */
+.skin-fx{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+
+.skin-fx i{position:absolute;font-style:normal;animation:fall linear infinite;opacity:.75;text-shadow:0 0 8px rgba(255,255,255,.35)}
+
+@keyframes playableGlow{
+  from{box-shadow:0 0 0 2px rgba(255,233,168,.85),0 0 0 5px rgba(246,217,138,.25),0 10px 22px rgba(0,0,0,.5)}
+  to{box-shadow:0 0 0 2px #fff1c4,0 0 0 7px rgba(246,217,138,.45),0 0 26px rgba(246,217,138,.7),0 12px 24px rgba(0,0,0,.5)}}
+
+@keyframes targetGlow{to{outline-color:#ff5c78;outline-offset:8px;box-shadow:0 0 28px rgba(246,217,138,.8)}}
+
+.skin-card{position:relative;background:linear-gradient(180deg,#183026 0%,#0c1a14 100%);border:1px solid rgba(246,217,138,.28);border-radius:15px;
+  padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:.25s var(--ease);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.08),0 8px 18px rgba(0,0,0,.35)}
+
+.skin-card:hover{transform:translateY(-4px);border-color:rgba(246,217,138,.75);
+  box-shadow:0 14px 28px rgba(0,0,0,.5),0 0 22px rgba(246,217,138,.15),inset 0 1px 0 rgba(255,240,200,.14)}
+
+.skin-demo{position:relative;width:160px;height:112px;display:flex;align-items:center;justify-content:center;flex:none}
+
+.skin-demo::before{content:"";position:absolute;inset:8px 12px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(246,217,138,.16),transparent 70%)}
+
+.skin-demo .demo-card{position:absolute;left:50%;top:50%;width:106px;height:156px;margin:-78px 0 0 -53px;pointer-events:none}
+
+.skin-demo .demo-card .card{position:absolute;inset:0;width:100%;height:100%}
+
+.skin-demo .demo-a{transform:translate(-23px,4px) rotate(-12deg) scale(.54);z-index:1}
+
+.skin-demo .demo-b{transform:translate(23px,-4px) rotate(10deg) scale(.54);z-index:2}
+
+.skin-card .nm{font-size:14.5px;font-weight:900;margin-top:0;color:var(--cream);letter-spacing:1px}
+
+.skin-card .ds{font-size:10.5px;color:#9db3a2;text-align:center;min-height:22px;line-height:1.3}
+
+/*__MENUW__mc-pos__END*/
+@keyframes floatCard{to{translate:0 -22px;rotate:5deg}}
+
+
+
+/* ══ 限定奖励款：一键三连 · B站应援卡套（Toy 三连礼专属，不进商城/盲盒） ══
+   卡面：四色漆面保留（颜色照旧可辨）+ 粉白「小电视」边框 + 白屏粉环 + 底部三连图标（白 = 未点亮态） */
+.card.skin-sanlian:not(.back){border-radius:14px;border-color:#fb7299;
+  box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 18px rgba(251,114,153,.6),0 10px 24px rgba(0,0,0,.55)}
+
+.card.skin-sanlian:not(.back) .face{background:
+  linear-gradient(160deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 22%,transparent 45%),
+  linear-gradient(0deg,rgba(251,114,153,.42) 0%,transparent 26%),
+  radial-gradient(rgba(255,255,255,.3) 1.6px,transparent 1.9px) 0 0/16px 16px,
+  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.25),transparent 55%)}
+
+.card.skin-sanlian:not(.back) .face::after{content:"";position:absolute;inset:4px;border-radius:8px;pointer-events:none;
+  border:2px solid rgba(255,255,255,.92);box-shadow:inset 0 0 10px rgba(251,114,153,.35),0 0 6px rgba(255,255,255,.35)}
+
+.card.skin-sanlian:not(.back) .face::before{content:"";position:absolute;left:0;right:0;bottom:5px;height:14px;pointer-events:none;z-index:4;
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M3%2010h3.4v10H3zM7.6%2010l3.8-6.4c.5-.8%201.8-.8%202.3.1.4.7.3%201.6-.1%202.4l-1.4%203.4h6.3c1.4%200%202.4%201.2%202.2%202.5l-1%206c-.2%201.2-1.2%202-2.4%202H7.6z%22%2F%3E%3C%2Fsvg%3E") calc(50% - 18px) center/12px 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.5%22%20fill%3D%22%23fff%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fb7299%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7.6%208h8.8%22%2F%3E%3Cpath%20d%3D%22M12%208v11%22%2F%3E%3Cpath%20d%3D%22M8.8%2011.6h6.4V16H8.8z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 50% center/12px 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M12%202.4l2.9%206%206.6.9-4.8%204.6%201.2%206.5L12%2017.2%206.1%2020.4l1.2-6.5L2.5%209.3l6.6-.9z%22%2F%3E%3C%2Fsvg%3E") calc(50% + 18px) center/12px 12px no-repeat;
+  filter:drop-shadow(0 1px 1px rgba(120,20,50,.55))}
+
+.card.skin-sanlian:not(.back)::before{background:linear-gradient(118deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,.08) 16%,transparent 30%,transparent 76%,rgba(0,0,0,.14) 100%)}
+
+.card.skin-sanlian:not(.back) .oval{width:72px;height:102px;
+  background:linear-gradient(180deg,#ffffff 0%,#fff5f8 70%,#ffe3ec 100%);
+  box-shadow:inset 0 0 0 3px #fb7299,inset 0 0 0 5px #ffffff,inset 0 6px 10px rgba(251,114,153,.18),0 4px 10px rgba(0,0,0,.25),0 0 0 1.5px rgba(255,255,255,.95)}
+
+.card.skin-sanlian:not(.back) .oval span{font-size:48px;text-shadow:0 2px 0 #fff,0 0 8px rgba(255,255,255,.8)}
+
+.card.skin-sanlian.red .oval span{color:#e0263f}
+
+.card.skin-sanlian.yellow .oval span{color:#d98a00}
+
+.card.skin-sanlian.blue .oval span{color:#2f6fd6}
+
+.card.skin-sanlian.green .oval span{color:#1fae7a}
+
+.card.skin-sanlian:not(.back) .oval .sym{font-size:27px}
+
+.card.skin-sanlian:not(.back) .corner{z-index:5;color:#fff;text-shadow:0 1px 0 rgba(200,40,90,.9),0 2px 3px rgba(0,0,0,.45)}
+
+/* 万能牌：白屏粉环 + 四色轮盘 */
+.card.wild.skin-sanlian .oval{width:72px;height:102px;background:conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0);
+  box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #fb7299,0 4px 10px rgba(0,0,0,.25),0 0 0 2px #fb7299}
+
+.card.wild.skin-sanlian .oval::before{inset:14px;background:#fff;border:0;box-shadow:inset 0 0 0 2px #fb7299,inset 0 4px 8px rgba(251,114,153,.2)}
+
+.card.wild.skin-sanlian .oval span{font-size:36px;color:#fb7299;text-shadow:none}
+
+.card.wild.skin-sanlian.chosen .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+
+.card.wild.skin-sanlian.chosen.red .oval{background:radial-gradient(circle at 35% 30%,#ff8a8f,#e0263f 60%,#a30f25)}
+
+.card.wild.skin-sanlian.chosen.yellow .oval{background:radial-gradient(circle at 35% 30%,#ffe08a,#f0a52e 60%,#b26f0c)}
+
+.card.wild.skin-sanlian.chosen.blue .oval{background:radial-gradient(circle at 35% 30%,#8cc0ff,#2f6fd6 60%,#173f8f)}
+
+.card.wild.skin-sanlian.chosen.green .oval{background:radial-gradient(circle at 35% 30%,#8af0c0,#1fae7a 60%,#0d6e4b)}
+
+@keyframes sanlianGlow{from{box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 16px rgba(251,114,153,.55),0 10px 22px rgba(0,0,0,.5)}to{box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 6px #ffd3e1,0 0 30px rgba(251,114,153,.95),0 12px 24px rgba(0,0,0,.5)}}
+
+.skin-fx.bili::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 112%,rgba(251,114,153,.2),transparent 55%),radial-gradient(ellipse at 0% 0%,rgba(255,180,210,.14),transparent 45%)}
+
+.skin-fx.bili::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 170px rgba(30,8,18,.5)}
+
+.skin-fx.bili i{top:auto;bottom:-24px;animation-name:biliRise;opacity:0;text-shadow:0 0 10px currentColor}
+
+/* 传说牌背：粉白小电视 */
+.card.back.skin-sanlian{border-color:#fb7299;border-radius:14px;background:linear-gradient(160deg,#ff9dbb,#fb7299 55%,#e85a86);
+  box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 16px rgba(251,114,153,.5),0 10px 24px rgba(0,0,0,.55)}
+
+.card.back.skin-sanlian .face{background:radial-gradient(rgba(255,255,255,.22) 1.6px,transparent 1.9px) 0 0/15px 15px,linear-gradient(160deg,#ff9dbb,#fb7299 60%,#ea5f8a)}
+
+.card.back.skin-sanlian .face::before{inset:24px 15px 16px;border:3px solid #fff;border-radius:10px;box-shadow:0 2px 0 rgba(160,30,70,.35);
+  background:radial-gradient(circle at 32% 44%,#fff 0 5px,transparent 5.5px),radial-gradient(circle at 68% 44%,#fff 0 5px,transparent 5.5px)}
+
+.card.back.skin-sanlian .face::after{content:"";left:50%;top:8px;width:24px;height:16px;transform:translateX(-50%);color:transparent;
+  background:linear-gradient(60deg,transparent 45%,#fff 46% 54%,transparent 55%) 0 100%/12px 16px no-repeat,linear-gradient(-60deg,transparent 45%,#fff 46% 54%,transparent 55%) 100% 100%/12px 16px no-repeat}
+
+@keyframes ttShine{0%{background-position:120% 0}100%{background-position:-120% 0}}
+
+@keyframes packShine{0%{left:-30%}60%,100%{left:120%}}
+
+@keyframes gpCardIn{from{opacity:0;transform:translate(0,0) scale(.2) rotate(0deg)}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--rot))}}
+
+
+/* ══ 技能场（整活场 · 技能乱斗） ══ */
+.card.skill{border-color:#7a5cff;background:linear-gradient(160deg,#3b2a7a 0%,#1d1440 55%,#0e0a22 100%);
+  box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 14px rgba(140,110,255,.55),0 8px 18px rgba(0,0,0,.5)}
+
+.card.skill .face{background:radial-gradient(circle at 50% 30%,rgba(140,110,255,.35),transparent 60%),linear-gradient(160deg,#2f2266,#140e30)}
+
+.card.skill .oval{width:76px;height:106px;transform:rotate(0deg);border-radius:18px;background:radial-gradient(circle at 50% 36%,#6a4fe0,#2a1b5e 62%,#120c2e);border:2px solid rgba(246,217,138,.8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 3px rgba(10,6,26,.8),0 0 14px rgba(140,110,255,.6)}
+
+.card.skill .oval::before,.card.skill .oval::after{display:none}
+
+.card.skill .oval .sk-ico{font-size:34px;line-height:1;font-style:normal}
+
+.card.skill .oval .sk-name{font-size:11px;font-weight:900;color:#ffe9a8;letter-spacing:1px;text-shadow:0 1px 2px #000}
+
+.card.skill .corner{font-size:15px;color:#ffe9a8;text-shadow:0 1px 2px #000}
+
+.card.skill .sk-excl{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);font-size:8px;font-weight:900;color:#fff;background:rgba(255,90,120,.9);padding:1px 6px;border-radius:6px;white-space:nowrap;z-index:6;letter-spacing:.5px}
+
+.card.skill.excl{border-color:#ff6b8a;background:linear-gradient(160deg,#6a2340 0%,#3a1226 55%,#1e0812 100%);box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 14px rgba(255,100,140,.6),0 8px 18px rgba(0,0,0,.5)}
+
+.card.skill.excl .face{background:radial-gradient(circle at 50% 30%,rgba(255,110,140,.35),transparent 60%),linear-gradient(160deg,#5a1c36,#200a16)}
+
+.card.skill.excl .oval{background:radial-gradient(circle at 50% 36%,#c94a6e,#5a1b34 62%,#2a0c18);border-color:#ffd0da}
+
+.card.skill.chosen.red .oval{background:radial-gradient(circle at 50% 36%,#ff8a7a,#b02434 62%,#4a0c14)}
+
+.card.skill.chosen.yellow .oval{background:radial-gradient(circle at 50% 36%,#ffe08a,#c98a1c 62%,#5a3a06)}
+
+.card.skill.chosen.blue .oval{background:radial-gradient(circle at 50% 36%,#8cc0ff,#2f5fc0 62%,#10265a)}
+
+.card.skill.chosen.green .oval{background:radial-gradient(circle at 50% 36%,#8af0c0,#1c8a62 62%,#0a3a2a)}
+
+.peek-card .card{position:absolute;left:0;top:0;transform:scale(.53);transform-origin:top left}
+
+body.perf .skin-fx{display:none}
+
+body.perf .card,body.perf .card::before,body.perf .card::after,body.perf .card *::before,body.perf .card *::after{animation:none !important}
+
+body.perf .card{transition:transform .16s ease,box-shadow .16s,filter .16s}
+
+body.lite .oval,body.lite .card.wild .oval,body.lite .face{animation:none!important}
+
+body.lite .card::before,body.lite .card::after,body.lite .card .face::before{animation:none!important}
+
+/* 阴影减负：卡牌/头像框由 3~5 层降到 1~2 层，视觉仍立体，GPU 合成大幅减少 */
+body.lite .card{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 1px rgba(40,20,5,.4)!important}
+
+/*__P3__willchange__END*/
+/*__P4__touch-pause__START__*/
+/* 触屏降负：每帧重绘型（box-shadow / filter / background-position）常驻动画在触屏冻结在首帧。
+   可见的静态效果不变（发光/描边/皮肤底图都在），但不再逐帧重绘；桌面端保持原动画。 */
+body.touch .card,
+body.touch .card *,
+body.touch .card::before,body.touch .card::after,
+body.touch .card *::before,body.touch .card *::after,
+body.touch .draw-pile.can-draw,
+body.touch .sk-btn.ready,
+body.touch .avatar.skill-target,
+body.touch .hammer-target,
+body.touch #unoCallBtn,
+body.touch .turn-timer.warn,
+body.touch .tut-pick,
+body.touch .tut-ring,
+body.touch .title-chip,
+body.touch #menuOverlay::before,
+body.touch #wrap::after,
+body.touch .li-ico,body.touch .li-name{animation-play-state:paused!important}
+
+/*__P4__touch-pause__END__*/
+/*__P6__touch-transition__START__*/
+/* 触屏降负 2：砍掉逐帧重绘型过渡（box-shadow / filter / background 过渡 = 每帧重绘）。只保留 transform 过渡 */
+body.touch .card{transition:transform .34s var(--ease)!important}
+
+.show-card .card{position:absolute;inset:0;width:100%;height:100%;animation:none!important}
+
+.card .oval span.long{font-size:32px;letter-spacing:-2px}
+
+.sc-main .skin-card{background:linear-gradient(170deg,rgba(20,52,42,.72),rgba(8,22,17,.86));border:1px solid rgba(246,217,138,.16);border-radius:14px}
+
+.sc-main .skin-card .nm{color:#f6e7c2}
+
+.sc-main .skin-card .ds{color:#9db3a4}
+
+.pb-art .skin-demo{transform:scale(1.15)}
+
+/* 神话皮肤 · 黄铜大本钟 */
+.card.skin-clock{--sk:255,120,60;--sk2:255,205,120}
+
+.card.skin-clock.red{--sk:214,48,36;--sk2:255,150,110}
+
+.card.skin-clock.yellow{--sk:224,158,10;--sk2:255,224,140}
+
+.card.skin-clock.blue{--sk:36,108,214;--sk2:120,190,255}
+
+.card.skin-clock.green{--sk:24,150,96;--sk2:120,240,180}
+
+.card.skin-clock:not(.back){border:3px solid #a06a1e;border-radius:12px;background:linear-gradient(160deg,#ffe9a8,#c9963f 42%,#8a5a1c 62%,#e8c06a);box-shadow:0 0 0 1px rgba(60,32,6,.9),inset 0 0 0 2px rgba(255,240,200,.5),0 8px 18px rgba(0,0,0,.5),0 0 16px rgba(255,200,90,.4);overflow:visible}
+
+.card.skin-clock:not(.back) .face{inset:3px;border-radius:9px;border:2px solid #6e4512;background:radial-gradient(circle at 50% 40%,#fff8e4 0%,#f3e2b8 48%,#d6b678 82%,#a87c3c 100%);box-shadow:inset 0 0 0 2px #e8c06a,inset 0 0 16px rgba(96,56,14,.42);overflow:hidden}
+
+.card.skin-clock:not(.back) .face::before{content:"";position:absolute;inset:5px;border-radius:50%;z-index:1;pointer-events:none;background:repeating-conic-gradient(from -1.4deg,#5a3a12 0deg 2.8deg,transparent 2.8deg 30deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%);mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%)}
+
+.card.skin-clock:not(.back) .oval{width:64px;height:64px;border-radius:50%;border:2px solid #7a4d14;background:radial-gradient(circle at 50% 38%,#fffdf2,#efdcb0 62%,#cfa96a 100%);box-shadow:inset 0 0 0 3px rgba(232,192,106,.75),inset 0 2px 8px rgba(90,50,10,.35),0 2px 0 rgba(255,240,200,.6);transform:rotate(0deg)}
+
+.card.skin-clock:not(.back) .oval::before{content:"";position:absolute;left:50%;bottom:50%;width:5px;height:24px;margin-left:-2.5px;border-radius:3px;transform-origin:50% 100%;transform:rotate(calc(var(--v,12) * 30deg));background:linear-gradient(180deg,#2a1a08,#5a3a12);box-shadow:0 0 0 1px rgba(255,220,140,.35);z-index:3}
+
+.card.skin-clock:not(.back) .oval::after{content:"";position:absolute;left:50%;bottom:50%;width:3px;height:29px;margin-left:-1.5px;border-radius:2px;transform-origin:50% 100%;transform:rotate(0deg);background:linear-gradient(180deg,#b8862f,#6e4512);z-index:2}
+
+.card.skin-clock:not(.back) .oval span{position:relative;z-index:4;color:rgb(var(--sk));font-weight:900;text-shadow:0 0 6px #fffbe8,0 0 2px #fff,0 1px 0 #fff;margin-top:20px}
+
+.card.skin-clock:not(.back) .corner{color:rgb(var(--sk));background:linear-gradient(180deg,#fff3d0,#e2c07a);border:1px solid #8a5a1c;border-radius:5px;padding:0 3px;text-shadow:0 1px 0 #fff8e0;z-index:5}
+
+.card.skin-clock.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 4px #f3e2b8,0 2px 0 rgba(255,240,200,.6)}
+
+.card.skin-clock.wild:not(.back) .oval::before,.card.skin-clock.wild:not(.back) .oval::after{display:none}
+
+.card.skin-clock.wild:not(.back) .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 8px rgba(0,0,0,.5);margin-top:0}
+
+.card.skin-clock:not(.back)::after{content:"";position:absolute;inset:-4px;border-radius:14px;pointer-events:none;box-shadow:0 0 16px rgba(255,200,90,.45);animation:clockGlow 2.6s ease-in-out infinite}
+
+@keyframes clockGlow{0%,100%{opacity:.55}50%{opacity:1}}
+
+.card.skin-clock.back{border-color:#8a5a1c;background:linear-gradient(150deg,#3a2610,#1a1008)}
+
+.card.skin-clock.back .face{background:radial-gradient(circle at 50% 50%,#c9963f 0 16%,#3a2610 17% 30%,#a06a1e 31% 34%,#1a1008 35%)}
+
+/* 传说皮肤 · 流沙时计 */
+.card.skin-hourglass:not(.back){border:2.5px solid #d9a441;border-radius:12px;background:linear-gradient(160deg,#ffe9b0,#b8742a 45%,#5a3410 70%,#e0b05a);box-shadow:0 0 0 1px rgba(40,20,4,.85),0 8px 18px rgba(0,0,0,.45),0 0 14px rgba(255,190,90,.35);overflow:visible}
+
+.card.skin-hourglass:not(.back) .face{inset:3px;border-radius:9px;border:1.5px solid #7a4a14;background:radial-gradient(circle at 50% 24%,#ffe6a8 0%,#c9852f 34%,#6a3c12 72%,#2e1806 100%);background-size:100% 200%;animation:hgFlow 5s ease-in-out infinite alternate;overflow:hidden}
+
+.card.skin-hourglass:not(.back) .face::before{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:54%;transform:translateX(-50%);z-index:1;background:linear-gradient(180deg,transparent 0 8%,rgba(255,230,160,.85) 8% 44%,rgba(255,230,160,.15) 46%,rgba(255,214,130,.9) 56% 92%,transparent 92%);clip-path:polygon(0 0,100% 0,58% 50%,100% 100%,0 100%,42% 50%);opacity:.55}
+
+.card.skin-hourglass:not(.back) .oval{background:transparent;border:0;box-shadow:none;width:70px;height:70px;border-radius:50%;transform:rotate(0deg)}
+
+.card.skin-hourglass:not(.back) .oval span{color:#ffe9a8;font-weight:900;text-shadow:0 2px 0 #3a1c06,0 0 12px rgba(255,180,60,.8),0 0 2px #fff}
+
+.card.skin-hourglass:not(.back) .corner{color:#ffe9a8;text-shadow:0 1px 0 #3a1c06,0 0 6px rgba(255,170,50,.6);z-index:4}
+
+.card.skin-hourglass.wild:not(.back) .face{background:conic-gradient(from 200deg at 50% 50%,#d63030,#e0a010,#246cd6,#189660,#d63030)}
+
+.card.skin-hourglass.wild:not(.back) .face::before{display:none}
+
+.card.skin-hourglass.back{border-color:#b8742a;background:linear-gradient(150deg,#3a2208,#1a0e04)}
+
+.card.skin-hourglass.back .face{background:radial-gradient(circle at 50% 42%,#ffe6a8 0 14%,#b8742a 15% 26%,#3a2208 27%)}
+
+/* 传说皮肤 · 星轨怀表 */
+.card.skin-astrolabe:not(.back){border:2.5px solid #c9b27a;border-radius:12px;background:linear-gradient(160deg,#f2e6c4,#8a7a52 40%,#2c2a48 70%,#cfc08a);box-shadow:0 0 0 1px rgba(10,10,30,.9),0 8px 18px rgba(0,0,0,.5),0 0 14px rgba(140,180,255,.35);overflow:visible}
+
+.card.skin-astrolabe:not(.back) .face{inset:3px;border-radius:9px;border:1.5px solid #5a5a8a;background:radial-gradient(circle at 50% 42%,#2a3a6e 0%,#141c3e 46%,#070b1c 86%);overflow:hidden}
+
+.card.skin-astrolabe:not(.back) .face::before{content:"";position:absolute;inset:6px;border-radius:50%;z-index:1;border:1.5px solid rgba(255,224,150,.55);box-shadow:0 0 0 1px rgba(140,180,255,.3),inset 0 0 14px rgba(120,160,255,.25);background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85) 0 1.2px,transparent 1.6px),radial-gradient(circle at 68% 32%,rgba(255,255,255,.7) 0 1px,transparent 1.5px),radial-gradient(circle at 40% 70%,rgba(180,210,255,.8) 0 1.1px,transparent 1.5px),radial-gradient(circle at 74% 66%,rgba(255,240,190,.75) 0 1px,transparent 1.4px)}
+
+.card.skin-astrolabe:not(.back) .face::after{content:"";position:absolute;left:50%;top:50%;width:74%;height:34%;margin:-17% 0 0 -37%;border-radius:50%;border:1.5px solid rgba(255,220,140,.6);z-index:2;transform:rotate(-24deg);box-shadow:0 0 8px rgba(255,220,140,.35)}
+
+.card.skin-astrolabe:not(.back) .oval{background:transparent;border:0;box-shadow:none;width:68px;height:68px;border-radius:50%;transform:rotate(0deg)}
+
+.card.skin-astrolabe:not(.back) .oval::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(255,224,150,.55);animation:ringSpin 14s linear infinite}
+
+.card.skin-astrolabe:not(.back) .oval span{color:#ffe9a8;font-weight:900;text-shadow:0 2px 0 #060a1a,0 0 12px rgba(140,180,255,.85),0 0 2px #fff}
+
+.card.skin-astrolabe:not(.back) .corner{color:#ffe9a8;text-shadow:0 1px 0 #060a1a,0 0 6px rgba(140,180,255,.7);z-index:4}
+
+.card.skin-astrolabe.wild:not(.back) .face{background:conic-gradient(from 200deg at 50% 50%,#d63030,#e0a010,#246cd6,#189660,#d63030)}
+
+.card.skin-astrolabe.wild:not(.back) .face::before{display:none}
+
+.card.skin-astrolabe.wild:not(.back) .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+
+.card.skin-astrolabe.back{border-color:#8a7a52;background:linear-gradient(150deg,#1a1c38,#070b1c)}
+
+.card.skin-astrolabe.back .face{background:radial-gradient(circle at 50% 42%,#ffe9a8 0 12%,#2a3a6e 13% 28%,#070b1c 29%)}
+
+
+/* ================= B6 第二部分：黄铜大本钟动态演出 + 传说皮肤打磨 + 池子海报升级 ================= */
+/* 黄铜大本钟：分针随回合倒计时扫向 12 点（--m 由 JS 驱动），出牌/超时归 12 点 */
+.card.skin-clock:not(.back) .oval::after{transform:rotate(calc(var(--m,0) * 1deg));transition:transform .28s linear}
+
+.card.skin-clock.clock-reset .oval::after{transition:none!important}
+
+.card.skin-clock.clock-return:not(.back){box-shadow:0 0 0 1px rgba(60,32,6,.9),inset 0 0 0 2px rgba(255,240,200,.6),0 8px 18px rgba(0,0,0,.5),0 0 28px rgba(255,214,120,.95)}
+
+.card.skin-clock:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.42) 50%,transparent 62%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+
+@keyframes clockShine{from{background-position:180% 0}to{background-position:-80% 0}}
+
+.pb-art .skin-demo{transform:scale(1.28)}
+
+
+/* ================= B6.3 神话/传说卡面重做：生成立绘 + 金属牌框（覆盖旧纯 CSS 版） ================= */
+/* —— 黄铜大本钟（神话） —— */
+.card.skin-clock{--sk:196,28,36}
+
+.card.skin-clock.red{--sk:196,28,36}
+
+.card.skin-clock.yellow{--sk:168,108,0}
+
+.card.skin-clock.blue{--sk:22,82,188}
+
+.card.skin-clock.green{--sk:8,126,76}
+
+.card.skin-clock:not(.back){border:0;border-radius:13px;background:#120c06;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.62),0 0 20px rgba(255,196,86,.62),0 0 44px rgba(255,122,217,.22);animation:clockAura 2.8s ease-in-out infinite}
+
+.card.skin-clock:not(.back)::after{display:none}
+
+.card.skin-clock:not(.back) .face{inset:0;border:0;border-radius:13px;background:url('../assets/skins/clock-card.webp') center/100% 100% no-repeat;box-shadow:none;overflow:hidden}
+
+.card.skin-clock:not(.back) .face::before{display:none}
+
+.card.skin-clock:not(.back) .face::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,246,214,.34) 50%,transparent 62%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+
+.card.skin-clock:not(.back) .oval{position:absolute;left:50%;top:47.6%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #8a5a1c;background:radial-gradient(circle at 38% 30%,#fffdf4 0%,#f6ead0 55%,#d8b97c 100%);box-shadow:inset 0 2px 6px rgba(96,56,14,.32),0 0 0 1.5px rgba(255,232,170,.75),0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;overflow:visible;z-index:3}
+
+.card.skin-clock:not(.back) .oval::before{content:"";position:absolute;left:50%;bottom:50%;width:4.5px;height:34px;margin-left:-2.25px;border-radius:3px 3px 2px 2px;transform-origin:50% 100%;transform:rotate(calc(var(--v,12) * 30deg));background:linear-gradient(180deg,#fff6dc 0%,#f6c95a 42%,#9a641c 100%);box-shadow:0 0 0 1px rgba(40,20,4,.8),0 0 8px rgba(255,214,120,.75);z-index:1}
+
+.card.skin-clock:not(.back) .oval::after{content:"";position:absolute;left:50%;bottom:50%;width:3px;height:43px;margin-left:-1.5px;border-radius:2px;transform-origin:50% 100%;transform:rotate(calc(var(--m,0) * 1deg));transition:transform .28s linear;background:linear-gradient(180deg,#fffdf2,#ecd08a 46%,#8a5a1c 100%);box-shadow:0 0 0 1px rgba(40,20,4,.75);z-index:0}
+
+.card.skin-clock.clock-reset .oval::after{transition:none!important}
+
+.card.skin-clock:not(.back) .oval span{transform:none;font-style:normal;font-size:24px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 4px #fffdf4,0 0 7px rgba(255,255,255,.9);z-index:4;margin:0}
+
+.card.skin-clock:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f0d9a8 60%,#cfa96a);border:1px solid #7a4d14;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+
+.card.skin-clock:not(.back) .corner.br{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}
+
+.card.skin-clock.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 3px #f6ead0,0 0 0 1.5px rgba(255,232,170,.8),0 2px 8px rgba(0,0,0,.45)}
+
+.card.skin-clock.wild:not(.back) .oval::before,.card.skin-clock.wild:not(.back) .oval::after{display:none}
+
+.card.skin-clock.wild:not(.back) .oval span{color:#fff;font-size:21px;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.55)}
+
+.card.skin-clock.back{border:0;border-radius:13px;background:#120c06;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(255,196,86,.35)}
+
+.card.skin-clock.back .face{background:url('../assets/skins/clock-card.webp') center/100% 100% no-repeat;filter:brightness(.3) saturate(1.15)}
+
+.card.skin-clock.back .face::after{content:"UNO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;letter-spacing:1px;color:#f6d98a;text-shadow:0 2px 0 #3a2008,0 0 16px rgba(255,200,90,.85);transform:rotate(-16deg)}
+
+/* —— 流沙时计（传说皮肤） —— */
+.card.skin-hourglass{--sk:150,84,10}
+
+.card.skin-hourglass.red{--sk:176,36,26}
+
+.card.skin-hourglass.yellow{--sk:158,102,0}
+
+.card.skin-hourglass.blue{--sk:26,78,168}
+
+.card.skin-hourglass.green{--sk:10,116,70}
+
+.card.skin-hourglass:not(.back){border:0;border-radius:13px;background:#1a0f05;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.6),0 0 18px rgba(255,178,70,.58)}
+
+.card.skin-hourglass:not(.back) .face{inset:0;border:0;border-radius:13px;background:url('../assets/skins/hourglass-card.webp') center/100% 100% no-repeat;box-shadow:none;overflow:hidden;animation:none}
+
+.card.skin-hourglass:not(.back) .face::before{display:none}
+
+.card.skin-hourglass:not(.back) .oval{position:absolute;left:19.4%;top:49.6%;width:36px;height:36px;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;box-shadow:none;overflow:visible;z-index:3}
+
+.card.skin-hourglass:not(.back) .oval::before{display:none}
+
+.card.skin-hourglass:not(.back) .oval span{transform:none;font-style:normal;font-size:23px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9);margin:0}
+
+.card.skin-hourglass:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f3dcb0 60%,#d4ad6e);border:1px solid #7a4d14;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+
+.card.skin-hourglass:not(.back) .corner.br{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}
+
+.card.skin-hourglass.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 2.5px #f6ead0,0 0 0 1.5px rgba(255,232,170,.8)}
+
+.card.skin-hourglass.wild:not(.back) .oval span{color:#fff;font-size:19px;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 6px rgba(0,0,0,.5)}
+
+.card.skin-hourglass.back{border:0;border-radius:13px;background:#1a0f05;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(255,178,70,.35)}
+
+.card.skin-hourglass.back .face{background:url('../assets/skins/hourglass-card.webp') center/100% 100% no-repeat;filter:brightness(.32) saturate(1.1)}
+
+.card.skin-hourglass.back .face::after{content:"UNO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;letter-spacing:1px;color:#ffe9a8;text-shadow:0 2px 0 #3a2008,0 0 16px rgba(255,190,80,.85);transform:rotate(-16deg)}
+
+/* —— 星轨怀表（传说皮肤） —— */
+.card.skin-astrolabe{--sk:30,54,120}
+
+.card.skin-astrolabe.red{--sk:176,36,26}
+
+.card.skin-astrolabe.yellow{--sk:150,98,0}
+
+.card.skin-astrolabe.blue{--sk:26,70,166}
+
+.card.skin-astrolabe.green{--sk:10,112,70}
+
+.card.skin-astrolabe:not(.back){border:0;border-radius:13px;background:#0a1026;overflow:hidden;box-shadow:0 7px 18px rgba(0,0,0,.62),0 0 18px rgba(150,184,255,.55)}
+
+.card.skin-astrolabe:not(.back) .face{inset:0;border:0;border-radius:13px;background:url('../assets/skins/astrolabe-card.webp') center/100% 100% no-repeat;box-shadow:none;overflow:hidden}
+
+.card.skin-astrolabe:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::after{display:none}
+
+.card.skin-astrolabe:not(.back) .oval{position:absolute;left:50%;top:49%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff8dc 0%,#f6dc98 52%,#cfa650 100%);border:1.5px solid #8a6a2a;box-shadow:inset 0 2px 6px rgba(90,60,10,.32),0 0 0 1.5px rgba(255,240,200,.7),0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;overflow:visible;z-index:3}
+
+.card.skin-astrolabe:not(.back) .oval::before{display:none}
+
+.card.skin-astrolabe:not(.back) .oval span{transform:none;font-style:normal;font-size:24px;font-weight:900;line-height:1;letter-spacing:-1px;color:rgb(var(--sk));text-shadow:0 1px 0 #fffdf4,0 0 4px #fffdf4;margin:0}
+
+.card.skin-astrolabe:not(.back) .corner{top:5px;left:5px;font-style:normal;font-size:15px;font-weight:900;line-height:1.12;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f0dcb0 60%,#d0aa6a);border:1px solid #7a5a1c;border-radius:5px;padding:1px 4px 0;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+
+.card.skin-astrolabe:not(.back) .corner.br{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}
+
+.card.skin-astrolabe.wild:not(.back) .oval{background:conic-gradient(#d63030 0 25%,#e0a010 0 50%,#246cd6 0 75%,#189660 0);box-shadow:inset 0 0 0 3px #f6e8c0,0 0 0 1.5px rgba(255,240,200,.8)}
+
+.card.skin-astrolabe.wild:not(.back) .oval span{color:#fff;font-size:21px;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.55)}
+
+.card.skin-astrolabe.back{border:0;border-radius:13px;background:#0a1026;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(150,184,255,.35)}
+
+.card.skin-astrolabe.back .face{background:url('../assets/skins/astrolabe-card.webp') center/100% 100% no-repeat;filter:brightness(.32) saturate(1.1)}
+
+.card.skin-astrolabe.back .face::after{content:"UNO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;letter-spacing:1px;color:#dfe8ff;text-shadow:0 2px 0 #0a1026,0 0 16px rgba(150,184,255,.85);transform:rotate(-16deg)}
+
+.pb-art .skin-demo{transform:scale(1.02)}
+
+/* —— 黄铜大本钟：上下铭牌 + 翡翠珐琅角标 + 雕版数字 —— */
+.card.skin-clock:not(.back)::before{content:"";position:absolute;inset:0;z-index:8;border-radius:13px;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,246,214,.34) 50%,transparent 62%);background-size:240% 100%;animation:clockShine 4.2s linear infinite}
+
+.card.skin-clock:not(.back) .face::before{content:"WESTMINSTER";display:block;position:absolute;left:0;right:0;top:3.1%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Mythic',serif;font-weight:700;font-size:8px;line-height:1;letter-spacing:2.4px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.65);z-index:6;pointer-events:none}
+
+.card.skin-clock:not(.back) .face::after{content:"BIG BEN · LONDON";display:block;position:absolute;left:0;right:0;top:auto;bottom:3.4%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Mythic',serif;font-weight:700;font-size:8px;line-height:1;letter-spacing:2.2px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.65);z-index:6;pointer-events:none;animation:none;transform:none}
+
+.card.skin-clock[data-t="skip"]:not(.back) .face::after{content:"SKIP · TURN"}
+
+.card.skin-clock[data-t="reverse"]:not(.back) .face::after{content:"REVERSE"}
+
+.card.skin-clock[data-t="draw2"]:not(.back) .face::after{content:"DRAW TWO"}
+
+.card.skin-clock[data-t="wild"]:not(.back) .face::after{content:"WILD · CHANGE"}
+
+.card.skin-clock[data-t="wd4"]:not(.back) .face::after{content:"WILD FOUR"}
+
+.card.skin-clock:not(.back) .corner{font-family:'UNO Mythic',serif;font-weight:900;font-size:16px;font-style:normal;line-height:1;letter-spacing:.5px;color:#ffe9a8;background:linear-gradient(180deg,#1a6a4e 0%,#0c3a2a 58%,#062018 100%);border:1.5px solid #e8c06a;border-radius:6px;padding:2px 5px 1px;box-shadow:inset 0 0 6px rgba(0,0,0,.55),0 1px 0 rgba(0,0,0,.55),0 0 8px rgba(255,200,90,.4);text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,220,140,.55);z-index:7}
+
+.card.skin-clock[data-t="num"]:not(.back) .oval span{font-family:'UNO Mythic',serif;font-weight:900;font-size:25px;font-style:normal;letter-spacing:0;line-height:1;margin:0;background:linear-gradient(180deg,#8a4410 0%,#2a1206 46%,#6a3208 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 rgba(255,248,224,.95)) drop-shadow(0 0 3px rgba(255,240,200,.5))}
+
+.card.skin-clock:not([data-t="num"]):not(.wild):not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-weight:900;font-size:21px;font-style:normal;letter-spacing:0;line-height:1;margin:0;color:#2a1206;text-shadow:0 1px 0 rgba(255,248,224,.95),0 0 3px rgba(255,240,200,.6)}
+
+.card.skin-clock.wild:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-weight:900;font-size:21px;font-style:normal;letter-spacing:0;line-height:1;margin:0;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.55)}
+
+/* —— 流沙时计 / 星轨怀表：专属衬线字体 + 顶部铭牌 —— */
+.card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{content:"LEGENDARY";display:block;position:absolute;left:0;right:0;top:3%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Legend',serif;font-weight:700;font-size:9px;line-height:1;letter-spacing:3.4px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.6);z-index:6;pointer-events:none}
+
+.card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{content:"HOURGLASS";display:block;position:absolute;left:0;right:0;top:auto;bottom:3.2%;inset:auto;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;text-align:center;font-family:'UNO Legend',serif;font-weight:700;font-size:10px;line-height:1;letter-spacing:3px;color:#ffe9a8;text-shadow:0 1px 0 #2a1408,0 0 6px rgba(255,200,90,.6);z-index:6;pointer-events:none}
+
+.card.skin-astrolabe:not(.back) .face::after{content:"ASTROLABE"}
+
+.card.skin-hourglass:not(.back) .corner,.card.skin-astrolabe:not(.back) .corner{font-family:'UNO Legend',serif;font-weight:700;font-size:16px;font-style:normal;line-height:1.05;letter-spacing:.5px;color:rgb(var(--sk));background:linear-gradient(180deg,#fffaf0,#f3dcb0 60%,#d4ad6e);border:1px solid #7a4d14;border-radius:6px;padding:2px 5px 1px;box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 #fffdf4;z-index:7}
+
+.card.skin-hourglass:not(.back) .oval span,.card.skin-astrolabe:not(.back) .oval span{font-family:'UNO Legend',serif;font-weight:700;font-size:26px;font-style:normal;letter-spacing:0;line-height:1;margin:0;text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9)}
+
+
+
+/* —— 铭牌避让角标（微调） —— */
+.card.skin-clock:not(.back) .face::before{left:auto!important;right:6px!important;text-align:right!important;letter-spacing:1.8px!important}
+
+.card.skin-clock:not(.back) .face::after{left:11px!important;right:29px!important;letter-spacing:1.5px!important}
+
+.card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{left:auto!important;right:6px!important;text-align:right!important;letter-spacing:2.6px!important}
+
+.card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{left:8px!important;right:29px!important;letter-spacing:2.2px!important}
+
+
+
+/* ================= B6.5 黄铜大本钟 · 花色改色立绘（红/黄/蓝/绿四套）+ 统一金色字 ================= */
+.card.skin-clock.red:not(.back) .face{background-image:url('../assets/skins/clock-card-red.webp')}
+
+.card.skin-clock.yellow:not(.back) .face{background-image:url('../assets/skins/clock-card-yellow.webp')}
+
+.card.skin-clock.blue:not(.back) .face{background-image:url('../assets/skins/clock-card-blue.webp')}
+
+.card.skin-clock.green:not(.back) .face,.card.skin-clock.wild:not(.back) .face{background-image:url('../assets/skins/clock-card.webp')}
+
+.card.skin-clock.red:not(.back) .corner{background:linear-gradient(180deg,#a02218 0%,#560c09 56%,#260505 100%)}
+
+.card.skin-clock.yellow:not(.back) .corner{background:linear-gradient(180deg,#b07412 0%,#6a4208 56%,#301c04 100%)}
+
+.card.skin-clock.blue:not(.back) .corner{background:linear-gradient(180deg,#1e48a2 0%,#0e2254 56%,#070f28 100%)}
+
+.card.skin-clock.green:not(.back) .corner{background:linear-gradient(180deg,#1a6a4e 0%,#0c3a2a 56%,#062018 100%)}
+
+
+
+/* ================= B6.6 黄铜大本钟 · 万能牌：四等分花色环立绘（不再贴四色圆贴纸） ================= */
+.card.skin-clock.wild:not(.back) .face{background-image:url('../assets/skins/clock-card-wild.webp')}
+
+.card.skin-clock.wild:not(.back) .oval{background:radial-gradient(circle at 38% 30%,#fffdf4 0%,#f6ead0 55%,#d8b97c 100%);box-shadow:inset 0 2px 6px rgba(96,56,14,.32),0 0 0 1.5px rgba(255,232,170,.75),0 2px 8px rgba(0,0,0,.45)}
+
+.card.skin-clock.wild:not(.back) .oval span{font-family:'UNO Mythic',var(--font-dis),sans-serif;font-weight:900;font-size:22px;letter-spacing:0;line-height:1;margin:0;background:linear-gradient(180deg,#8a4410 0%,#2a1206 46%,#6a3208 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 rgba(255,248,224,.95)) drop-shadow(0 0 3px rgba(255,240,200,.5))}
+
+.card.skin-clock.wild:not(.back) .corner{background:linear-gradient(90deg,#a02218 0 25%,#b07412 0 50%,#1a6a4e 0 75%,#1e48a2 0)}
+
+
+/* ================= B7 陪跑传说 · 花色改色立绘（只改底色域，黄铜框保留）+ 四色万能牌 ================= */
+.card.skin-hourglass.red:not(.back) .face{background:url('../assets/skins/hourglass-card-red.webp') center/100% 100% no-repeat}
+
+.card.skin-hourglass.yellow:not(.back) .face{background:url('../assets/skins/hourglass-card-yellow.webp') center/100% 100% no-repeat}
+
+.card.skin-hourglass.green:not(.back) .face{background:url('../assets/skins/hourglass-card-green.webp') center/100% 100% no-repeat}
+
+.card.skin-hourglass.wild:not(.back) .face{background:url('../assets/skins/hourglass-card-wild.webp') center/100% 100% no-repeat}
+
+.card.skin-astrolabe.red:not(.back) .face{background:url('../assets/skins/astrolabe-card-red.webp') center/100% 100% no-repeat}
+
+.card.skin-astrolabe.yellow:not(.back) .face{background:url('../assets/skins/astrolabe-card-yellow.webp') center/100% 100% no-repeat}
+
+.card.skin-astrolabe.green:not(.back) .face{background:url('../assets/skins/astrolabe-card-green.webp') center/100% 100% no-repeat}
+
+.card.skin-astrolabe.wild:not(.back) .face{background:url('../assets/skins/astrolabe-card-wild.webp') center/100% 100% no-repeat}
+
+/* 万能牌：立绘自带四色过渡，去掉旧 conic 贴纸；数字回到象牙盘深色 */
+.card.skin-hourglass.wild:not(.back) .oval,.card.skin-astrolabe.wild:not(.back) .oval{background:none;box-shadow:none}
+
+.card.skin-hourglass.wild:not(.back) .oval span,.card.skin-astrolabe.wild:not(.back) .oval span{color:#2a1206;text-shadow:0 1px 0 #fffdf4,0 0 5px rgba(255,253,244,.9)}
+
+/* 修 B6.4 遗留：铭牌规则里 inset:auto 写在 top/bottom 之后把两者重置成 auto → 被 flex 居中叠在卡面中间；三款皮肤都中招 */
+.card.skin-clock:not(.back) .face::before{top:3.1%!important;bottom:auto!important}
+
+.card.skin-clock:not(.back) .face::after{top:auto!important;bottom:3.4%!important}
+
+.card.skin-hourglass:not(.back) .face::before,.card.skin-astrolabe:not(.back) .face::before{top:3%!important;bottom:auto!important}
+
+.card.skin-hourglass:not(.back) .face::after,.card.skin-astrolabe:not(.back) .face::after{top:auto!important;bottom:3.2%!important}
+
+/* B8.1 修复：黄铜大本钟回归 AI 生图卡面，移除旧版程序化指针与叠层小圆盘 */
+.card.skin-clock:not(.back) .oval::before,
+.card.skin-clock:not(.back) .oval::after{display:none!important}
+
+.card.skin-clock:not(.back) .oval{width:54px!important;height:54px!important;top:49.6%!important;
+  border:0!important;background:none!important;box-shadow:none!important}
+
+.card.skin-clock:not(.back) .oval span{font-size:30px!important}
+
+@keyframes wfCardIn{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}

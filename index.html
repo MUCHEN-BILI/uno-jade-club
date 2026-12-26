@@ -1583,6 +1583,7 @@ button{font-family:inherit}
 .gp-card{position:fixed;left:50%;top:50%;margin:-87px 0 0 -61px;width:122px;height:174px;cursor:pointer;
   opacity:1;display:block;visibility:visible;animation:none!important;z-index:2}
 .gfx-ver{position:absolute;top:16px;left:18px;z-index:9;font-size:11px;font-weight:800;letter-spacing:1px;color:rgba(246,217,138,.65);pointer-events:none}
+.gfx-diag{position:absolute;bottom:66px;left:12px;right:12px;z-index:9;font-size:10px;font-family:ui-monospace,Consolas,monospace;color:rgba(255,230,160,.75);text-align:center;pointer-events:none;white-space:pre-wrap}
 .gp-card:hover:not(.flipped){z-index:4}
 .gp-inner{position:relative;width:100%;height:100%;transition:transform .2s ease}
 .gp-card:hover:not(.flipped) .gp-inner{transform:translateY(-10px)}
@@ -3272,7 +3273,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">CHANGELOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2026-12-26.2723</span>
+          <span class="hc-desc">v2026-12-26.2724</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3306,6 +3307,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal" style="width:620px;max-width:92%">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2026-12-26.2724 · 盲盒卡背全内联与诊断行</div><div class="log-txt">卡背改全内联样式绕过任何 CSS 覆盖，并在画面底部显示实时诊断行，便于定位 Toy 环境卡牌不显示的原因。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2723 · 盲盒视口定位兜底</div><div class="log-txt">盲盒卡牌改用视口坐标固定定位，彻底脱离父容器布局；动画页左上角加版本号水印便于确认上传版本。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2722 · 商城与动画层级冲突根治</div><div class="log-txt">定位到盲盒/抽奖动画消失的真正原因是 B6.1 商城改独立整屏（fixed 132）后盖住了原动画层；改为动画播放期间直接隐藏商城、关闭后恢复，不再争抢层级。</div></div>
       <div class="log-item"><div class="log-ver">v2026-12-26.2721 · 盲盒翻卡兼容重写</div><div class="log-txt">把盲盒翻卡从 3D 翻转（preserve-3d / backface-visibility / CSS 变量位移 / 入场动画）彻底改为 2D 亮牌 + 绝对像素定位 + 显式可见性，兼容 Toy WebView 的渲染差异。</div></div>
@@ -3693,7 +3695,8 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="wish-fx" id="wishFx"></div>
   <div class="gacha-fx" id="gachaFx">
     <button class="gfx-skip" id="gfxSkip">跳过 ✕</button>
-    <div class="gfx-ver" id="gfxVer">v2723</div>
+    <div class="gfx-ver" id="gfxVer">v2724</div>
+    <div class="gfx-diag" id="gfxDiag"></div>
     <div class="gfx-stage" id="gfxStage"></div>
     <div class="gfx-banner" id="gfxBanner"></div>
     <div class="gfx-hint" id="gfxHint"></div>
@@ -4917,15 +4920,30 @@ function showGfxCards(){
     el.style.top=Math.round(cy+y-87)+'px';
     el.style.transform='rotate('+rot.toFixed(1)+'deg)';
     el.style.opacity='1';el.style.display='block';el.style.visibility='visible';
-    el.innerHTML=`<div class="gp-inner">
-      <div class="gp-face gp-f-back"><div class="gp-bk-logo">UNO</div><div class="gp-bk-star">✦ ✦ ✦</div></div>
-      <div class="gp-face gp-f-front">${gfxCardFace(c)}</div>
+    el.innerHTML=`<div class="gp-inner" style="position:relative;width:100%;height:100%;opacity:1;visibility:visible">
+      <div class="gp-face gp-f-back" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(160deg,#3a2a5e,#1a1233 55%,#0c0818);border:2px solid #ffe9a8;border-radius:14px;box-shadow:0 10px 20px rgba(0,0,0,.5);z-index:3;opacity:1;visibility:visible"><div class="gp-bk-logo" style="font-size:38px;font-weight:900;color:#ffe9a8">UNO</div><div class="gp-bk-star" style="font-size:12px;color:#c9b8ff">✦ ✦ ✦</div></div>
+      <div class="gp-face gp-f-front" style="position:absolute;inset:0;background:linear-gradient(170deg,#fff8e8,#efe2c2);border:2px solid #c9963f;border-radius:14px;z-index:4;opacity:1;visibility:visible">${gfxCardFace(c)}</div>
     </div>`;
     el.addEventListener('click',e=>{e.stopPropagation();flipGfxCard(el,c);});
     wrap.appendChild(el);
   });
   $('gfxHint').textContent='点击卡牌翻开';
+  gfxDiagUpdate();
   try{SND.deal();}catch(e){}
+}
+function gfxDiagUpdate(){
+  const el=$('gfxDiag');if(!el)return;
+  try{
+    const c=document.querySelector('.gp-card'),r=c&&c.getBoundingClientRect();
+    const cs=c&&getComputedStyle(c),bk=c&&c.querySelector('.gp-f-back'),bs=bk&&getComputedStyle(bk);
+    const top=r?document.elementFromPoint(r.left+r.width/2,r.top+r.height/2):null;
+    el.textContent='cards:'+document.querySelectorAll('.gp-card').length+
+      ' rect:'+(r?[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join(','):'none')+
+      ' card:'+(cs?cs.opacity+'/'+cs.display+'/'+cs.visibility+'/'+cs.position:'none')+
+      ' back:'+(bs?bs.display+'/'+bs.opacity:'none')+
+      ' win:'+innerWidth+'x'+innerHeight+
+      ' top:'+(top?(top.id||top.className||top.tagName):'none');
+  }catch(e){el.textContent='diag err '+e.message;}
 }
 function flipGfxCard(el,c){
   if(el.classList.contains('flipped')||!gfxState)return;
@@ -4960,6 +4978,7 @@ function closeGachaFx(){
   const fx=$('gachaFx');if(!fx||!fx.classList.contains('show'))return;
   fx.classList.remove('show','done');$('gfxStage').innerHTML='';gfxState=null;gfxDrag=null;
   $('gfxHint').textContent='';$('gfxBanner').className='gfx-banner';
+  const dg=$('gfxDiag');if(dg)dg.textContent='';
   try{const sh=$('shopOverlay');if(sh)sh.style.visibility='';}catch(e){}
   try{renderShop();}catch(e){}
 }
@@ -9584,7 +9603,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{_r
 try{ if(window.ResizeObserver)new ResizeObserver(()=>{_rotLog('RO');refitBurst();}).observe($('wrap')); }catch(e){}
 document.addEventListener('visibilitychange',()=>{ _rotLog('vis:'+document.visibilityState); if(!document.hidden){fit();refitBurst();} });
 try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)'); if(_omq&&_omq.addEventListener)_omq.addEventListener('change',refitBurst); }catch(e){}
-window.__BUILD__='2026-12-26.2723';
+window.__BUILD__='2026-12-26.2724';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{
   const cr=document.createElement('div');

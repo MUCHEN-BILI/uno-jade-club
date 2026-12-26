@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """按 promo-script.json 合成男女双声 AI 配音与对齐时间轴（含 xfade 时间压缩）。"""
-import asyncio, json, os, re, subprocess, sys
+import asyncio, json, os, re, subprocess, sys, wave
 import edge_tts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,17 +81,29 @@ async def main():
 
     total_raw = sum(s['audioDur'] for s in cfg['scenes']) + cfg['gapScene'] * (len(cfg['scenes']) - 1)
     total = round(total_raw - XF * (len(cfg['scenes']) - 1), 3)
-    inputs = []
-    filt = []
-    for i, ln in enumerate(lines):
-        inputs += ['-i', ln['path']]
-        filt.append(f"[{i}:a]adelay={int(round(ln['start']*1000))}|{int(round(ln['start']*1000))}[a{i}]")
-    mix_in = ''.join(f'[a{i}]' for i in range(len(lines)))
-    filt.append(f"{mix_in}amix=inputs={len(lines)}:duration=longest,volume={len(lines)*0.8},atrim=0:{total}[out]")
+    # 逐句解码成 PCM 后按时间轴写入，避免老版 ffmpeg amix 随活跃输入减少而不断放大增益
+    from array import array
+    SR = 48000
+    buf = bytearray(int(round(total * SR)) * 4)
+    for ln in lines:
+        raw = subprocess.run([FFMPEG, '-loglevel', 'error', '-i', ln['path'],
+                              '-f', 's16le', '-ac', '2', '-ar', str(SR), '-'],
+                             capture_output=True, check=True).stdout
+        a = array('h')
+        a.frombytes(raw[:len(raw) - len(raw) % 4])
+        peak = max((abs(x) for x in a), default=0) or 1
+        gain = min(2.0, 0.70 * 32767 / peak)
+        if abs(gain - 1) > 0.02:
+            a = array('h', (max(-32767, min(32767, int(x * gain))) for x in a))
+        off = int(round(ln['start'] * SR)) * 4
+        chunk = a.tobytes()
+        buf[off:off + len(chunk)] = chunk[:max(0, len(buf) - off)]
     wav = os.path.join(OUT, 'voice.wav')
-    subprocess.run([FFMPEG, '-y', '-loglevel', 'error', *inputs,
-                    '-filter_complex', ';'.join(filt), '-map', '[out]', '-t', str(total),
-                    '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', wav], check=True, timeout=120)
+    with wave.open(wav, 'wb') as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(buf)
 
     srt = os.path.join(OUT, 'subs.srt')
     with open(srt, 'w', encoding='utf-8') as f:

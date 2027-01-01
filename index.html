@@ -2794,6 +2794,9 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .mod-io .io-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .mod-io .io-note{font-size:11px;color:#7a6036;line-height:1.75;margin-top:4px}
 .mod-io textarea,.mod-io input{font-family:inherit}
+.io-ai{border:1px solid #e8c887;background:linear-gradient(180deg,#fff3d2,#fbe8b8);border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(201,150,63,.18)}
+.io-ai .btn{font-size:13.5px;padding:9px 18px;box-shadow:0 3px 0 #8a5a1c,0 6px 14px rgba(138,90,28,.3)}
+.io-ai .io-ai-sub{font-size:11px;color:#7a5a20;margin-top:7px;line-height:1.75;text-align:left}
 .mf-rules{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 8px;padding:8px 10px;border:1px solid #e2cfa4;border-radius:10px;background:#fbf3e0}
 .mf-rules label{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#5a4320;white-space:nowrap}
 .mf-rules select{padding:4px 6px;font-size:11px}
@@ -3018,7 +3021,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2756</span>
+          <span class="hc-desc">v2027-01-01.2757</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3595,21 +3598,21 @@ api.reverse();</pre>
     </div>
     <div class="mod-pane" id="modPaneIo">
       <div class="mod-io">
+        <div class="io-ai">
+          <button type="button" class="btn primary" id="modAiPromptBtn">🤖 不会写代码？让 AI 帮你做模组</button>
+          <div class="io-ai-sub">点一下复制提示词，发给豆包 / DeepSeek / ChatGPT 任意一个 AI，并在后面补一句你想要的玩法；把 AI 输出的 JSON 整段贴到下面，或存成 .json 文件导入</div>
+        </div>
         <div class="io-row">
-          <button type="button" class="btn primary" id="modSampleBtn" style="padding:7px 14px;font-size:12px">一键加载示例模组</button>
+          <button type="button" class="btn" id="modSampleBtn" style="padding:7px 14px;font-size:12px">一键加载示例模组</button>
           <button type="button" class="btn" id="modExportBtn" style="padding:7px 14px;font-size:12px">导出全部模组</button>
           <button type="button" class="btn" id="modImportFileBtn" style="padding:7px 14px;font-size:12px">导入模组包（选文件）</button>
         </div>
-        <div class="io-note">也可以直接把模组包 JSON 贴在下面导入（贴 AI 输出的原话也行，会自动提取 JSON）：</div>
+        <div class="io-note">也可以直接把模组包 JSON 或 AI 输出的原话贴在下面导入（自动提取 JSON）：</div>
         <textarea id="modPaste" placeholder="把模组包 JSON 或 AI 输出的整段内容贴这里…" spellcheck="false"></textarea>
         <div class="io-row" style="margin-top:6px">
           <button type="button" class="btn" id="modPasteBtn" style="padding:7px 14px;font-size:12px">导入粘贴内容</button>
         </div>
-        <div class="io-row" style="margin-top:12px">
-          <button type="button" class="btn primary" id="modAiPromptBtn" style="padding:7px 14px;font-size:12px">📋 复制「AI 帮你写模组」提示词</button>
-        </div>
-        <div class="io-note">不会写代码也能做模组：点上面复制提示词 → 发给任意 AI（豆包 / DeepSeek / ChatGPT 均可），并在消息末尾补一句你想要的玩法 → AI 会输出一个模组包 JSON → 整段复制回来贴到上面文本框点「导入粘贴内容」，或存成 .json 文件用「导入模组包」读进去。提示词里写清了全部格式和脚本 API，AI 照着写就能跑。</div>
-        <div class="io-note">导入 / 导出只在你自己的设备上读写文件，不上传任何服务器。导出的 <code>uno-local-mods.json</code> 可以发给朋友，让对方点「导入模组包」读进去。</div>
+        <div class="io-note">导入 / 导出只在你自己的设备上读写文件，不上传任何服务器。导出的 <code>uno-local-mods.json</code> 可以发给朋友，让对方点「导入模组包」读进去。提示词里写清了全部格式和脚本 API，AI 照着写就能跑。</div>
       </div>
     </div>
     <div class="mod-foot">
@@ -10999,7 +11002,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2756';
+window.__BUILD__='2027-01-01.2757';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>鎏金翡翠牌馆 · 卡套图鉴</title>
 <link rel="stylesheet" href="./skin-cards.css">
+<link rel="stylesheet" href="../assets/skins/edition.css">
 <style>
 :root{--jade:#0b1712;--jade2:#12241b;--cream:#f6e8c8;--gold:#f6d98a;--gold2:#c9963f;--line:rgba(246,217,138,.22)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -122,7 +123,7 @@ kbd{display:inline-block;padding:3px 10px;border-radius:6px;font-family:inherit;
 <script>
 const RAR={mythic:'神话',legend:'传说',epic:'史诗',rare:'稀有',common:'普通'};
 const DATA=[
-  {id:'rankapex',name:'巅峰牌佬',en:'APEX CHAMPION',rar:'mythic',price:'排位最高档 · 达到「巅峰牌佬」解锁',free:1,desc:'王冠双翼 · 八芒星核 · APEX 缎带，中央四色宝石盾按牌色变色，排位最高荣誉限定'},
+  {id:'rankapex',name:'巅峰牌佬',en:'APEX CHAMPION',rar:'mythic',price:'排位最高档 · 达到「巅峰牌佬」解锁',free:1,desc:'四色珐琅盾、金翼王冠与祖母绿星芒牌背，排位最高荣誉限定'},
   {id:'clock',name:'黄铜大本钟',en:'BRASS BIG BEN',rar:'mythic',price:'神话池限定 · 全服限量 200',free:1,desc:'数字牌是钟面，时针指向当前数字；全服唯一编号，第 1 期绝版称号「钟楼首抽」'},
   {id:'meteor',name:'陨星熔核',en:'METEOR CORE',rar:'legend',price:'5000 UO',desc:'天外陨石切片，四色熔流，星火不熄；进场播报与出牌全屏晶爆'},
   {id:'sanlian',name:'一键三连',en:'TRIPLE FAV',rar:'legend',price:'B站三连礼遇 · 限时常驻',free:1,desc:'粉白屏幕卡套，关注与三连解锁的应援纪念'},
@@ -132,8 +133,8 @@ const DATA=[
   {id:'arcade',name:'像素街机',en:'ARCADE',rar:'epic',price:'2400 UO',desc:'8-bit 霓虹，像素电玩，INSERT COIN'},
   {id:'glacier',name:'冰川纪元',en:'GLACIER',rar:'epic',price:'2400 UO',desc:'万年冰川，极光流转，霜雪不化'},
   {id:'frost',name:'霜银镜面',en:'FROST MIRROR',rar:'rare',price:'600 UO',desc:'银框冷光，一线流光'},
-  {id:'sakura',name:'樱瓣和纸',en:'SAKURA WASHI',rar:'rare',price:'700 UO',desc:'花瓣飘落，粉彩和纸'},
-  {id:'neon',name:'霓虹脉冲',en:'NEON PULSE',rar:'rare',price:'800 UO',desc:'暗框霓虹，牌色鲜亮'},
+  {id:'sakura',name:'樱瓣和纸',en:'SAKURA WASHI',rar:'rare',price:'700 UO',desc:'金边和纸，枝头春樱'},
+  {id:'neon',name:'霓虹脉冲',en:'NEON PULSE',rar:'rare',price:'800 UO',desc:'折线灯管，电光八角窗'},
   {id:'classic',name:'经典原版',en:'CLASSIC',rar:'common',price:'初始拥有',free:1,desc:'永不过时的经典牌面'},
   {id:'paper',name:'象牙纸艺',en:'IVORY PAPER',rar:'common',price:'200 UO',desc:'温润纸纹，素雅耐看'},
   {id:'ink',name:'墨线波普',en:'INK POP',rar:'common',price:'300 UO',desc:'粗黑描边，漫画网点'}
@@ -141,8 +142,8 @@ const DATA=[
 function cardHTML(color,label,skin,wild){
   const sk=skin&&skin!=='classic'?' skin-'+skin:'';
   const v=wild?'':' style="--v:'+label+'"';
-  return '<div class="card '+color+(wild?' wild':'')+sk+'"'+v+'><div class="face">'+
-    '<span class="corner tl">'+label+'</span><div class="oval"><span class="'+(wild?'sym long':'')+'">'+label+'</span></div>'+
+  return '<div class="card '+color+sk+'" data-t="'+(wild?'wd4':'num')+'"'+v+'><div class="face">'+
+    '<span class="corner tl">'+label+'</span><div class="oval"><span class="'+(wild&&String(label).length>=3?'long':'')+'">'+label+'</span></div>'+
     '<span class="corner br">'+label+'</span></div></div>';
 }
 const grid=document.getElementById('grid');

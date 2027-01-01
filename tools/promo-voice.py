@@ -4,8 +4,8 @@ import asyncio, json, os, re, subprocess, sys, wave
 import edge_tts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(ROOT, 'tools', 'promo-script.json')
-OUT = os.path.join(ROOT, 'promo', '.voice')
+SCRIPT = os.environ.get('PROMO_SCRIPT', os.path.join(ROOT, 'tools', 'promo-script.json'))
+OUT = os.environ.get('PROMO_VOICE_OUT', os.path.join(ROOT, 'promo', '.voice'))
 FFMPEG = 'D:/doooo/2026-12-14-18-26-42/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
 REUSE = '--reuse' in sys.argv
 

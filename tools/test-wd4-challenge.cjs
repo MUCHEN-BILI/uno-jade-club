@@ -129,6 +129,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     await page.waitForFunction(() => typeof current !== 'undefined' && current === 2, null, { timeout: 4000 });
     console.log('AI 质疑失败后已跳过该 AI 回合');
     await page.evaluate(() => { gameOver = true; });
+    await page.waitForTimeout(1900);   // 等这轮 AI 的延时调用在 gameOver=true 下自然结束，避免干扰后续场景
 
     // —— 场景 D：已叠加（drawStack>4）时绝不显示质疑按钮 ——————————————
     await page.waitForTimeout(200);

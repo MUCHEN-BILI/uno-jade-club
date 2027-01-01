@@ -3012,7 +3012,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2753</span>
+          <span class="hc-desc">v2027-01-01.2754</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3094,6 +3094,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2754 · 创意工坊 3.0：更多花活 + 模板扩充</div><div class="log-txt">模组卡种上限从 5 种放到 16 种、每种可放 1~6 张；新增 7 种效果：喂牌（下家摸牌不跳过）、补给（自己摸 N 张）、全场补给（全场各摸 N 张）、大劫掠（每个对手各偷 1 张）、大洗牌（所有人手牌合起来重洗再分）、时空回溯（弃牌堆洗回牌堆）、连击（自己再来一回合）；偷牌支持一次偷 N 张。官方模板新增疯狂八 / 打劫现场 / 天降横财 / 时空乱流，共 12 个。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2753 · 创意工坊 2.0：规则模板 + 官方模板库</div><div class="log-txt">创意工坊支持对局规则自定义：牌堆（标准 108 / 全万能 84）、叠加规则（可叠 / 禁止）、+4 质疑、喊 UNO 与逮人、0 传牌、7 与下家换手、每回合 10~45 秒，逐项开关；新增 8 个官方模板（官方原版规则 / 传送实验场 / 欢乐叠加 / 0-7 大乱斗 / 全万能派对 / 闪电战 / 无压力休闲 / MAU-MAU），点「用这个模板」整套载入后仍可逐项修改；编辑页下拉还可只套规则不动卡牌，纯规则模板也能不加自定义卡。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2752 · +4 质疑</div><div class="log-txt">经典玩法（含本地模组局）加入「+4 质疑」：上家打出 +4 后，你可以点左侧「🔍 质疑」；他手里真有变色前那种颜色的牌 → 他罚摸 4 张、你免罚继续出牌；没有 → 你罚摸 6 张并跳过。不质疑照常点抽牌堆吃 4 张；已经叠成多张 +4 时不再给质疑机会。电脑在你出 +4 后也会按概率质疑你。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2751 · 创意工坊（本地模组）</div><div class="log-txt">「更多玩法」新增创意工坊：自己拼自定义卡牌（摸牌 / 跳过 / 反转 / 偷牌 / 换手 / 万能六种效果）和起手牌数，混进牌堆开一局；支持导入 / 导出模组包文件、粘贴 JSON、一键加载示例模组。模组只存在本机，不上传任何服务器、不执行玩家脚本；模组局不计战绩、不给 UO、不进每日任务和排行榜，结束后存档原样还原。</div></div>
@@ -3559,10 +3560,10 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
             <select id="mfTurn"><option value="10">10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="25" selected>25 秒</option><option value="35">35 秒</option><option value="45">45 秒</option></select>
           </label>
         </div>
-        <div class="mf-label">自定义卡牌（最多 5 种，每种 1~4 张，可以一张都不加）</div>
+        <div class="mf-label">自定义卡牌（最多 16 种，每种 1~6 张，可以一张都不加）</div>
         <div id="mfCards"></div>
         <button type="button" class="btn" id="mfAddCard" style="padding:6px 14px;font-size:11px">+ 加一种卡牌</button>
-        <div class="mf-tip">牌堆 = 基础牌 + 你的模组卡。模组卡看左上色条跟当前颜色，标着「万能」随时能出；摸牌 / 跳过 / 反转 / 偷牌 / 换手 / 万能六种效果任选。模组局纯本地跑，不计战绩、不给奖励、不上传服务器。</div>
+        <div class="mf-tip">牌堆 = 基础牌 + 你的模组卡。模组卡看左上色条跟当前颜色，标着「万能」随时能出。效果：摸牌（下家摸 N 张并跳过）、喂牌（下家摸 N 张不跳过）、补给（自己摸 N）、全场补给（全场各摸 N）、跳过、反转、偷牌（下家偷 N 张）、大劫掠（每个对手各偷 1 张）、换手（与下家换手牌）、大洗牌（所有人手牌重洗再分）、时空回溯（弃牌堆洗回牌堆）、连击（自己再来一回合）、万能。模组局纯本地跑，不计战绩、不给奖励、不上传服务器。</div>
         <div class="gift-actions">
           <button type="button" class="btn primary" id="mfSave">保存模组</button>
           <button type="button" class="btn" id="mfCancel">取消</button>
@@ -5109,7 +5110,7 @@ function makeModDeck(){
   const d=(mod&&mod.deck==='allwild')?makeAllWildDeck():makeDeck();
   if(mod&&Array.isArray(mod.cards)){
     mod.cards.forEach(def=>{
-      const count=Math.max(1,Math.min(4,def.count|0||1));
+      const count=Math.max(1,Math.min(6,def.count|0||1));
       for(let k=0;k<count;k++){
         d.push({id:cardSeq++,color:def.color,type:'mod',value:0,modId:def.id,modName:def.name,modIcon:def.icon,modEffect:def.effect,modN:(def.n|0)||1});
       }
@@ -6307,7 +6308,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
   const isSkillCard=card.type==='skill';
   if(isWild||isSkillCard){card.chosenColor=chosenColor||COLORS[0];currentColor=card.chosenColor;}
   else currentColor=card.color;
-  const stackBefore=drawStack;let skipNext=false;
+  const stackBefore=drawStack;let skipNext=false;let _extraTurn=false;
 
   // 不隐藏源牌：让真实手牌节点自己飞向弃牌堆（FLIP 单节点）
   // 对手出牌：先让 mini-hand 少一张，视觉同步
@@ -6344,19 +6345,47 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
         const eff=card.modEffect;
         const who=playerIdx===0?'你':p.name;
         const tgt=players[nx]?(nx===0?'你':players[nx].name):'下家';
-        if(eff==='skip'){skipNext=true;toast('🧩 '+who+'打出【'+(card.modName||'模组')+'】跳过'+tgt,1500);}
-        else if(eff==='reverse'){dir*=-1;toast('🧩 '+who+'打出【'+(card.modName||'模组')+'】方向反转',1500);}
+        const nm=card.modName||'模组';
+        const dn=Math.max(1,Math.min(4,card.modN|0||1));
+        const gain=(whoP,cnt)=>{for(let i=0;i<cnt;i++){const dc=drawCard();if(dc)whoP.hand.push(dc);}};
+        if(eff==='skip'){skipNext=true;toast('🧩 '+who+'打出【'+nm+'】跳过'+tgt,1500);}
+        else if(eff==='reverse'){dir*=-1;toast('🧩 '+who+'打出【'+nm+'】方向反转',1500);}
         else if(eff==='draw'){
-          const dn=Math.max(1,Math.min(4,card.modN|0||1));
-          for(let i=0;i<dn;i++){const dc=drawCard();if(dc&&players[nx])players[nx].hand.push(dc);}
-          skipNext=true;toast('🧩 '+who+'打出【'+(card.modName||'模组')+'】'+tgt+'摸 '+dn+' 张并跳过',1600);
+          if(players[nx])gain(players[nx],dn);
+          skipNext=true;toast('🧩 '+who+'打出【'+nm+'】'+tgt+'摸 '+dn+' 张并跳过',1600);
+        }else if(eff==='feed'){
+          if(players[nx])gain(players[nx],dn);
+          toast('🧩 '+who+'打出【'+nm+'】'+tgt+'摸 '+dn+' 张（不跳过）',1600);
+        }else if(eff==='selfDraw'){
+          gain(p,dn);toast('🧩 '+who+'打出【'+nm+'】自己摸了 '+dn+' 张',1600);
+        }else if(eff==='allDraw'){
+          players.forEach(pl=>gain(pl,dn));toast('🧩 '+who+'打出【'+nm+'】全场每人摸 '+dn+' 张',1600);
         }else if(eff==='steal'){
-          const src=players[nx]&&players[nx].hand;
-          if(src&&src.length){const k=(Math.random()*src.length)|0;p.hand.push(src.splice(k,1)[0]);}
-          toast('🧩 '+who+'打出【'+(card.modName||'模组')+'】从'+tgt+'手里偷走 1 张',1600);
+          const src=players[nx]&&players[nx].hand;let got=0;
+          if(src){for(let i=0;i<dn&&src.length;i++){const k=(Math.random()*src.length)|0;p.hand.push(src.splice(k,1)[0]);got++;}}
+          toast('🧩 '+who+'打出【'+nm+'】从'+tgt+'手里偷走 '+got+' 张',1600);
+        }else if(eff==='stealAll'){
+          let got=0;
+          players.forEach((pl,i)=>{if(i===playerIdx||!pl.hand.length)return;const k=(Math.random()*pl.hand.length)|0;p.hand.push(pl.hand.splice(k,1)[0]);got++;});
+          toast('🧩 '+who+'打出【'+nm+'】从每个对手手里各偷 1 张（共 '+got+' 张）',1600);
         }else if(eff==='swap'){
           if(players[nx]){const th=players[nx].hand;players[nx].hand=p.hand;p.hand=th;}
-          toast('🧩 '+who+'打出【'+(card.modName||'模组')+'】和'+tgt+'交换手牌',1600);
+          toast('🧩 '+who+'打出【'+nm+'】和'+tgt+'交换手牌',1600);
+        }else if(eff==='shuffleHands'){
+          const all=[],lens=players.map(pl=>pl.hand.length);
+          players.forEach(pl=>{for(let i=0;i<pl.hand.length;i++)all.push(pl.hand[i]);pl.hand=[];});
+          for(let i=all.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=all[i];all[i]=all[j];all[j]=t;}
+          players.forEach((pl,i2)=>{pl.hand=all.splice(0,lens[i2]);});
+          toast('🧩 '+who+'打出【'+nm+'】大洗牌！所有人手牌打乱重分',1600);
+        }else if(eff==='recycle'){
+          if(discard.length>1){
+            const topc=discard.pop();const rest=discard.slice();discard=[topc];
+            deck=deck.concat(rest);
+            for(let i=deck.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=deck[i];deck[i]=deck[j];deck[j]=t;}
+            toast('🧩 '+who+'打出【'+nm+'】弃牌堆 '+rest.length+' 张洗回牌堆',1600);
+          }
+        }else if(eff==='extra'){
+          _extraTurn=true;toast('🧩 '+who+'打出【'+nm+'】连击！再来一回合',1500);
         }
         // wild：只做万能换色，chosenColor 已在 doPlay 顶部处理
       }
@@ -6435,7 +6464,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
       const dcs=[...document.querySelectorAll('#discardSlot .card')];if(dcs.length)dcs[dcs.length-1].classList.add('impact');
     }
     if(isSkillCard){try{applySkillCardEffect(card,playerIdx);}catch(e){}}
-    if(skipNext)nextTurn(2);else nextTurn(1);
+    if(!_extraTurn){if(skipNext)nextTurn(2);else nextTurn(1);}
     // 注意：busy 保持 true，等 beginTurn 再放开，防止这 750ms 内玩家抢出第二张牌
     const g=gen;setTimeout(()=>beginTurn(g),750);
   };
@@ -10361,15 +10390,22 @@ try{ const _omq=window.matchMedia&&window.matchMedia('(orientation: landscape)')
 const LM_KEY='uno_local_mods_v1';
 const LM_EFFECTS={
   draw:{name:'摸牌',hint:'下家摸 N 张并跳过'},
+  feed:{name:'喂牌',hint:'下家摸 N 张但不跳过'},
+  selfDraw:{name:'补给',hint:'自己摸 N 张'},
+  allDraw:{name:'全场补给',hint:'所有人各摸 N 张（含自己）'},
   skip:{name:'跳过',hint:'跳过下家回合'},
   reverse:{name:'反转',hint:'方向反转'},
-  steal:{name:'偷牌',hint:'从下家随机偷 1 张'},
+  steal:{name:'偷牌',hint:'从下家随机偷 N 张'},
+  stealAll:{name:'大劫掠',hint:'每个对手各偷 1 张'},
   swap:{name:'换手',hint:'与下家交换手牌'},
+  shuffleHands:{name:'大洗牌',hint:'所有人手牌合起来重洗再分'},
+  recycle:{name:'时空回溯',hint:'弃牌堆（除顶牌）洗回牌堆'},
+  extra:{name:'连击',hint:'出完这张自己再来一回合'},
   wild:{name:'万能',hint:'随时可出，出牌时选颜色'}
 };
 const LM_COLORS={red:'红',yellow:'黄',blue:'蓝',green:'绿',wild:'万能'};
 const LM_MAX_MODS=20;
-const LM_EFFECT_COUNT=5;   // 每个模组最多几种自定义卡
+const LM_EFFECT_COUNT=16;   // 每个模组最多几种自定义卡（放开限制，16 种足够花样）
 const LM_MAX_FILE=200*1024;
 /* —— 对局规则（模组可配）：默认值 = 现有经典玩法行为 —— */
 const MOD_DEFAULT_RULES={stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25};
@@ -10442,6 +10478,35 @@ const MOD_TEMPLATES=[
      {icon:'7',name:'罚两只',color:'yellow',effect:'draw',n:2,count:3},
      {icon:'8',name:'歇一轮',color:'green',effect:'skip',n:1,count:3},
      {icon:'J',name:'变色',color:'wild',effect:'wild',n:1,count:3}
+   ]},
+  {id:'crazy8',icon:'8',name:'疯狂八',tag:'UNO 的老祖宗',
+   desc:'8 当万能牌，2 罚两张、Q 跳过、A 反转；不喊 UNO 也不叠加，向 1930 年代的 Crazy Eights 致敬。',
+   hand:7,deck:'classic',rules:{stack:'none',challenge:false,uno:false,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'8',name:'万能八',color:'wild',effect:'wild',n:1,count:4},
+     {icon:'2',name:'罚两张',color:'red',effect:'draw',n:2,count:2},
+     {icon:'Q',name:'跳过',color:'green',effect:'skip',n:1,count:2},
+     {icon:'A',name:'反转',color:'blue',effect:'reverse',n:1,count:2}
+   ]},
+  {id:'heist',icon:'🪝',name:'打劫现场',tag:'手牌不保',
+   desc:'大劫掠一次从每个对手手里各抢 1 张，再配偷牌和换手，谁的手牌都可能被端走。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'🪝',name:'大劫掠',color:'red',effect:'stealAll',n:1,count:2},
+     {icon:'✋',name:'顺一张',color:'blue',effect:'steal',n:1,count:2},
+     {icon:'🌀',name:'换手',color:'wild',effect:'swap',n:1,count:2}
+   ]},
+  {id:'jackpot',icon:'🎁',name:'天降横财',tag:'全场狂摸',
+   desc:'全场补给让每个人（包括自己）一起摸牌，再配自己摸和对下家喂牌，手牌多到爆。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'🎁',name:'全场红包',color:'yellow',effect:'allDraw',n:2,count:2},
+     {icon:'🍀',name:'补给',color:'green',effect:'selfDraw',n:2,count:2},
+     {icon:'🍬',name:'喂牌',color:'blue',effect:'feed',n:2,count:2}
+   ]},
+  {id:'vortex',icon:'⌛',name:'时空乱流',tag:'牌序全乱',
+   desc:'时空回溯把弃牌堆洗回牌堆，大洗牌让所有人手牌重分，连击还能让你再来一回合。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'⌛',name:'回溯',color:'blue',effect:'recycle',n:1,count:2},
+     {icon:'🌪',name:'大洗牌',color:'green',effect:'shuffleHands',n:1,count:2},
+     {icon:'⚡',name:'连击',color:'wild',effect:'extra',n:1,count:2}
    ]}
 ];
 var LOCAL_MODS={v:1,mods:[]};
@@ -10459,7 +10524,7 @@ function modNormCard(c,fresh){
     color:LM_COLORS[c.color]?c.color:'red',
     effect:LM_EFFECTS[c.effect]?c.effect:'draw',
     n:Math.max(1,Math.min(4,parseInt(c.n,10)||1)),
-    count:Math.max(1,Math.min(4,parseInt(c.count,10)||2))
+    count:Math.max(1,Math.min(6,parseInt(c.count,10)||2))
   };
 }
 function modNormMod(m,fresh){
@@ -10547,8 +10612,8 @@ function modCardRowHtml(c){
     +'<input type="text" class="mf-c-name" maxlength="6" placeholder="卡名" value="'+modEsc(c.name||'')+'">'
     +'<select class="mf-c-color" title="跟牌颜色">'+modColorOpts(c.color)+'</select>'
     +'<select class="mf-c-effect" title="效果">'+modEffectOpts(c.effect)+'</select>'
-    +'<input type="number" class="mf-c-n" min="1" max="4" value="'+(c.n|0||1)+'" title="摸牌张数（仅摸牌效果）">'
-    +'<input type="number" class="mf-c-count" min="1" max="4" value="'+(c.count|0||2)+'" title="混入牌堆几张">'
+    +'<input type="number" class="mf-c-n" min="1" max="4" value="'+(c.n|0||1)+'" title="数量 N（用于摸牌/喂牌/补给/偷牌等效果）">'
+    +'<input type="number" class="mf-c-count" min="1" max="6" value="'+(c.count|0||2)+'" title="混入牌堆几张（1~6）">'
     +'<button type="button" class="mf-del">删</button>'
     +'</div>';
 }
@@ -10591,7 +10656,7 @@ function modCollectEditor(){
       color:row.querySelector('.mf-c-color').value,
       effect:row.querySelector('.mf-c-effect').value,
       n:Math.max(1,Math.min(4,parseInt(row.querySelector('.mf-c-n').value,10)||1)),
-      count:Math.max(1,Math.min(4,parseInt(row.querySelector('.mf-c-count').value,10)||2))
+      count:Math.max(1,Math.min(6,parseInt(row.querySelector('.mf-c-count').value,10)||2))
     });
   }
   const deck=($('mfDeck')&&$('mfDeck').value==='allwild')?'allwild':'classic';
@@ -10785,7 +10850,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2753';
+window.__BUILD__='2027-01-01.2754';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

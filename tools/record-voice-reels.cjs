@@ -109,15 +109,14 @@ function voteMock() {
     await client.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
 
-  const MPBASE = BASE;
   const boot = async (withMods) => {
     await p.goto(BASE + '/', { waitUntil: 'load' });
     await pause(300);
-    await p.evaluate(([s, m]) => {
+    await p.evaluate(([s, m, mp]) => {
       localStorage.setItem('uno_save_v1', JSON.stringify(s));
-      localStorage.setItem('uno_mp_base', MPBASE);
+      localStorage.setItem('uno_mp_base', mp);
       if (m) localStorage.setItem('uno_local_mods_v1', JSON.stringify(m)); else localStorage.removeItem('uno_local_mods_v1');
-    }, [SAVE_RAW, withMods ? MOD_PACK : null]);
+    }, [SAVE_RAW, withMods ? MOD_PACK : null, BASE]);
     await p.reload({ waitUntil: 'load' });
     await pause(400);
     await p.locator('#onboardOld').click({ force: true }).catch(() => {});

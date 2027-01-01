@@ -22,7 +22,7 @@
 | 项目根目录 | `D:/doooo/uno-jade-club/` |
 | 主游戏文件 | `D:/doooo/uno-jade-club/index.html`（单文件，当前 **v2026-12-27.2737**，约 736KB） |
 | 线上 Toy 链接 | `https://www.bilibili.com/toy/FCPGUNO111/index.html` |
-| 宣传视频 BV | `BV1ZySEzZEeZ`（已绑定 Toy、已写进 `TOY_CFG.bvid`） |
+| 宣传视频 BV | `BV1Jc2azREA7`（当前三连绑定，已写进 `TOY_CFG.bvid`；旧视频 `BV1ZySEzZEeZ` 为美术重构那条） |
 | 宣传片成片 | `D:/doooo/uno-jade-club/promo/uno-jade-promo.mp4`（109.85s / 1080p60） |
 | 皮肤图鉴页 | `D:/doooo/uno-jade-club/promo/skin-showcase.html` + `skin-cards.css` |
 | 联机后端 | `D:/doooo/uno-jade-club/multiplayer/worker.js`（**Worker 0.8.1**，Cloudflare Worker + Durable Object） |
@@ -41,7 +41,7 @@
 - **联机对战**：创建娱乐房间（2–4 人 + AI 补齐）与快速对决（至少 2 真人 + 10 秒凑人缓冲 + 5 分钟等待、ELO/RP 段位、AI 托管、退出冷却、联机按官方规则不叠牌）；Worker 0.7.0 起 `/serial/clear` 删名册并把编号连续前移。
 - **段位系统**：7 档（青铜→巅峰牌佬），RP 分制、定级赛 5 局、保段盾、段位奖励与「巅峰牌佬」限定卡套 `rankapex`。
 - **皮肤与收集**：15 款卡套（经典 / 象牙纸艺 / 墨线波普 / 霜银镜面 / 樱瓣和纸 / 霓虹脉冲 / 锈蚀纪元 / 像素街机 / 冰川纪元 / 陨星熔核 / 一键三连 / 流沙时计 / 星轨怀表 / 黄铜大本钟 / 巅峰牌佬）、头像框、称号；神话盲盒十连（撕卡包翻牌攒碎片）、全服限量 200 个「黄铜大本钟」编号名册（我抽到 045）。
-- **活动与联动**：三连之友（检测 `BV1ZySEzZEeZ` 点赞+投币+收藏，给 1500 UO + 粉色卡套 + 头像框 + 称号）、每日任务、UO 成就称号、牌友礼遇。
+- **活动与联动**：三连之友（检测 `BV1Jc2azREA7` 点赞+投币+收藏，给 1500 UO + 粉色卡套 + 头像框 + 称号；每次发新视频后需同步更新 `TOY_CFG.bvid`，否则三连会继续算在旧视频上）、每日任务、UO 成就称号、牌友礼遇。
 - **排行榜**：主菜单名片右上角「🏆 排行榜」独立小按钮，接 Toy 官方 1 号榜；牌馆积分 = 段位总积分 + 累计胜场 ×10，只升不降；本周/总榜手动刷新（10s 冷却、2 分钟缓存）；结算页可主动提交成绩。
 - **在线人数**：联机页顶部「在线 X · 更新于 N 秒前 · ↻ 刷新」小徽章（手动刷新 20s 冷却，匿名 pid 免授权也计入）；设置页开发者面板可拉今日活跃。
 - **性能适配**：`body.touch / lite / perf` 轻载档、iQOO Z8 真机横屏适配、虚拟时钟 `window.__clock.step`。

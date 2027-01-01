@@ -2788,6 +2788,13 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .mod-io .io-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .mod-io .io-note{font-size:11px;color:#7a6036;line-height:1.75;margin-top:4px}
 .mod-io textarea,.mod-io input{font-family:inherit}
+.mf-rules{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 8px;padding:8px 10px;border:1px solid #e2cfa4;border-radius:10px;background:#fbf3e0}
+.mf-rules label{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#5a4320;white-space:nowrap}
+.mf-rules select{padding:4px 6px;font-size:11px}
+.mf-rules input[type=checkbox]{accent-color:#1f8a5e;width:14px;height:14px;margin:0}
+.mf-deck{flex:1;min-width:170px}
+.mf-tpl{flex:1;min-width:150px}
+.tpl-tag{display:inline-block;font-size:10px;font-weight:800;color:#1f7a52;background:#e3f4ea;border:1px solid #b9dcc8;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 @media (max-width:760px){.mf-card input.mf-c-name{width:70px}.mf-card select.mf-c-effect{min-width:84px}}
 </style>
 <link rel="stylesheet" href="./assets/salon/rooms.css">
@@ -3005,7 +3012,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2752</span>
+          <span class="hc-desc">v2027-01-01.2753</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3087,6 +3094,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2753 · 创意工坊 2.0：规则模板 + 官方模板库</div><div class="log-txt">创意工坊支持对局规则自定义：牌堆（标准 108 / 全万能 84）、叠加规则（可叠 / 禁止）、+4 质疑、喊 UNO 与逮人、0 传牌、7 与下家换手、每回合 10~45 秒，逐项开关；新增 8 个官方模板（官方原版规则 / 传送实验场 / 欢乐叠加 / 0-7 大乱斗 / 全万能派对 / 闪电战 / 无压力休闲 / MAU-MAU），点「用这个模板」整套载入后仍可逐项修改；编辑页下拉还可只套规则不动卡牌，纯规则模板也能不加自定义卡。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2752 · +4 质疑</div><div class="log-txt">经典玩法（含本地模组局）加入「+4 质疑」：上家打出 +4 后，你可以点左侧「🔍 质疑」；他手里真有变色前那种颜色的牌 → 他罚摸 4 张、你免罚继续出牌；没有 → 你罚摸 6 张并跳过。不质疑照常点抽牌堆吃 4 张；已经叠成多张 +4 时不再给质疑机会。电脑在你出 +4 后也会按概率质疑你。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2751 · 创意工坊（本地模组）</div><div class="log-txt">「更多玩法」新增创意工坊：自己拼自定义卡牌（摸牌 / 跳过 / 反转 / 偷牌 / 换手 / 万能六种效果）和起手牌数，混进牌堆开一局；支持导入 / 导出模组包文件、粘贴 JSON、一键加载示例模组。模组只存在本机，不上传任何服务器、不执行玩家脚本；模组局不计战绩、不给 UO、不进每日任务和排行榜，结束后存档原样还原。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2750 · 首页活动展示轮播</div><div class="log-txt">首页「活动展示」改为三张活动主视觉轮换，投票公投放首位并停留更久，点进去直达投票；可点左下小圆点切换神话池与三连之友。投票服务未部署时的提示也改得更准确。</div></div>
@@ -3508,10 +3516,15 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
     <div class="mod-tabs">
       <button class="mod-tab on" data-modtab="list">我的模组</button>
       <button class="mod-tab" data-modtab="edit">新建模组</button>
+      <button class="mod-tab" data-modtab="tpl">模板库</button>
       <button class="mod-tab" data-modtab="io">导入 / 导出</button>
     </div>
     <div class="mod-pane on" id="modPaneList">
       <div id="modList"></div>
+    </div>
+    <div class="mod-pane" id="modPaneTpl">
+      <div class="mf-tip" style="margin:0 0 8px">选一个官方模板点「用这个模板」，名字、规则、卡牌都会填进编辑页，<b>每一项都还能改</b>，改完保存就是你的模组</div>
+      <div id="modTplList"></div>
     </div>
     <div class="mod-pane" id="modPaneEdit">
       <div class="mod-form">
@@ -3524,10 +3537,32 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
             <option value="8">起手 8 张</option>
           </select>
         </div>
-        <div class="mf-label">自定义卡牌（最多 5 种，每种 1~4 张）</div>
+        <div class="mf-row">
+          <select class="mf-deck" id="mfDeck" title="牌堆模板">
+            <option value="classic">牌堆：标准 108 张</option>
+            <option value="allwild">牌堆：全万能 84 张（每张都要选色）</option>
+          </select>
+          <select class="mf-tpl" id="mfTpl" title="规则模板：选择后只自动填规则开关，名字和卡牌不动">
+            <option value="">规则模板：选一个自动填下面开关…</option>
+          </select>
+        </div>
+        <div class="mf-label">对局规则（每一项都能单独改）</div>
+        <div class="mf-rules" id="mfRules">
+          <label title="被 +2/+4 罚牌时还能不能继续叠">叠加
+            <select id="mfStack"><option value="classic">经典 · 可叠</option><option value="none">禁止叠加</option></select>
+          </label>
+          <label class="mf-chk" title="上家出 +4 时下家可以选择质疑"><input type="checkbox" id="mfChallenge" checked> +4 质疑</label>
+          <label class="mf-chk" title="关掉后不用喊 UNO，也没有锤子逮人"><input type="checkbox" id="mfUno" checked> 喊 UNO / 逮人</label>
+          <label class="mf-chk" title="打出 0 时所有玩家把整手牌按方向传给下一位"><input type="checkbox" id="mfZero"> 0 传牌</label>
+          <label class="mf-chk" title="打出 7 时与该方向下家交换整手牌"><input type="checkbox" id="mfSeven"> 7 与下家换手</label>
+          <label title="每回合倒计时">回合
+            <select id="mfTurn"><option value="10">10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="25" selected>25 秒</option><option value="35">35 秒</option><option value="45">45 秒</option></select>
+          </label>
+        </div>
+        <div class="mf-label">自定义卡牌（最多 5 种，每种 1~4 张，可以一张都不加）</div>
         <div id="mfCards"></div>
         <button type="button" class="btn" id="mfAddCard" style="padding:6px 14px;font-size:11px">+ 加一种卡牌</button>
-        <div class="mf-tip">牌堆 = 标准 108 张 + 你的模组卡。模组卡只看左上色条跟当前颜色，「万能」随时能出；摸牌 / 跳过 / 反转 / 偷牌 / 换手五种效果里选。模组局纯本地跑，不计战绩、不给奖励、不上传服务器。</div>
+        <div class="mf-tip">牌堆 = 基础牌 + 你的模组卡。模组卡看左上色条跟当前颜色，标着「万能」随时能出；摸牌 / 跳过 / 反转 / 偷牌 / 换手 / 万能六种效果任选。模组局纯本地跑，不计战绩、不给奖励、不上传服务器。</div>
         <div class="gift-actions">
           <button type="button" class="btn primary" id="mfSave">保存模组</button>
           <button type="button" class="btn" id="mfCancel">取消</button>
@@ -4957,6 +4992,16 @@ let gen=0;                        // 对局代号：防止上一局残留的定�
 let pendingWild=null,hinted=null,drawnCardId=null;   // drawnCardId：本回合摸到的那张牌（只有它能出）
 /* ============ 回合倒计时 / 超时自动摸牌 / AI 托管 ============ */
 const TURN_TIME=25000;
+/* 本地模组规则读取：非模组局一律返回经典默认值 */
+function curModRule(k,dft){
+  try{if(gameMode==='mod'&&MOD_GAME&&MOD_GAME.rules&&MOD_GAME.rules[k]!==undefined)return MOD_GAME.rules[k];}catch(e){}
+  return dft;
+}
+function curTurnTimeMs(){
+  if(gameMode==='mod'){const s=curModRule('turnTime',25)|0;if(s>=8&&s<=60)return s*1000;}
+  return TURN_TIME;
+}
+function isModWildCard(c){return !!(c&&c.type==='mod'&&(c.modEffect==='wild'||c.color==='wild'));}
 let turnTimer=null,turnDeadline=0,turnRemainMs=0,turnTimerPaused=false,turnTimeoutCount=0,autoPlay=false;
 function updateAutoBadge(){const b=$('autoBadge');if(b)b.style.display=autoPlay?'block':'none';}
 function stopTurnTimer(){if(turnTimer){clearInterval(turnTimer);turnTimer=null;}const el=$('turnTimer');if(el)el.classList.remove('show','warn');}
@@ -4964,7 +5009,7 @@ function startTurnTimer(ms){
   stopTurnTimer();
   if(phase!=='human'||gameOver||busy||dealing||gamePaused)return;
   if(typeof ONLINE!=='undefined'&&ONLINE.on&&ONLINE.inGame)return;
-  const total=(ms&&ms>0)?ms:TURN_TIME;
+  const total=(ms&&ms>0)?ms:curTurnTimeMs();
   turnDeadline=Date.now()+total;
   const el=$('turnTimer'),num=$('turnTimerNum');if(!el||!num)return;
   el.classList.add('show');el.classList.remove('warn');
@@ -5046,10 +5091,22 @@ function makeDeck(){
   for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}
   return d;
 }
-/* 本地模组牌堆：标准 108 张 + 模组自定义卡（纯数据，不执行任何脚本） */
+/* 本地模组牌堆：基础牌堆（标准 108 / 全万能 84）+ 模组自定义卡（纯数据，不执行任何脚本） */
+function makeAllWildDeck(){
+  const d=[];
+  const put=(n,effect,name,icon)=>{for(let k=0;k<n;k++)d.push({id:cardSeq++,color:'wild',type:'mod',value:0,modId:'aw_'+effect,modName:name,modIcon:icon,modEffect:effect,modN:1});};
+  put(24,'wild','变色','🌈');
+  put(16,'draw','加一','➕');
+  put(16,'skip','跳过','⏭');
+  put(12,'reverse','反转','🔄');
+  put(8,'steal','掠夺','⚡');
+  put(8,'swap','换手','🌀');
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
 function makeModDeck(){
-  const d=makeDeck();
   const mod=MOD_GAME;
+  const d=(mod&&mod.deck==='allwild')?makeAllWildDeck():makeDeck();
   if(mod&&Array.isArray(mod.cards)){
     mod.cards.forEach(def=>{
       const count=Math.max(1,Math.min(4,def.count|0||1));
@@ -5170,7 +5227,7 @@ function startGame(){
   dealOpening(()=>{
     render();
     if(['meteor','clock','hourglass','astrolabe'].includes(SAVE.equipped.skin||'classic'))setTimeout(()=>showLegendIntro(SAVE.equipped.skin),200);
-    busy=false;render();hint('轮到你了 · 点击亮起的卡牌出牌');SND.turn();startTurnTimer();try{clockStartSweep(typeof TURN_TIME==='number'?TURN_TIME:25000);}catch(e){}
+    busy=false;render();hint('轮到你了 · 点击亮起的卡牌出牌');SND.turn();startTurnTimer();try{clockStartSweep(curTurnTimeMs());}catch(e){}
     try{if(typeof tutGameBegin==='function')tutGameBegin();}catch(e){}
     [1,2,3].forEach((i,k)=>setTimeout(()=>say(i,pick(LINES.start)),k*320+200));
   });
@@ -5187,12 +5244,13 @@ function canPlay(card,p){
     // 山芋锁定回合：任务牌也必须遵守原本的 UNO 跟牌规则，不能凭空跳色跳数字
     if(potato&&potato.holder===who.id&&!who.out&&!stackTaskMatch(potato.task,card))return false;
   }else if(drawStack>0){
+    if(gameMode==='mod'&&curModRule('stack','classic')==='none')return false;
     return card.type==='wd4'||(card.type==='draw2'&&stackType==='draw2');
   }
   if(card.type==='mod'){
-    // 本地模组卡：按色条跟当前颜色，「万能」随时可出；罚牌堆积时不可接
+    // 本地模组卡：按色条跟当前颜色，「万能」或本身是万能色的牌随时可出且需选色；罚牌堆积时不可接
     if(drawStack>0)return false;
-    if(card.modEffect==='wild')return true;
+    if(card.modEffect==='wild'||card.color==='wild')return true;
     return card.color===currentColor;
   }
   if(card.type==='skill')return !card.excl||!!(who&&who.char===card.excl);
@@ -5872,6 +5930,7 @@ function dealOpening(done){
 function colorLabel(c){return ({red:'红',yellow:'黄',blue:'蓝',green:'绿'})[c]||'同色';}
 function wd4ChallengeAllowed(){
   if(typeof ONLINE!=='undefined'&&ONLINE.on&&ONLINE.inGame)return false;
+  if(gameMode==='mod'&&curModRule('challenge',true)===false)return false;
   return gameMode==='classic'||gameMode==='mod';
 }
 function challengeWd4(){
@@ -5913,7 +5972,7 @@ function onCardClick(idx,el){
   clearHandSel();
   hinted=null;
   if(c.type==='skill'){pendingWild={idx,el};$('colorOverlay').classList.add('show');return;}
-  if(c.type==='wild'||c.type==='wd4'||c.type==='wd6'||c.type==='wd8'||c.type==='wd12'||(c.type==='mod'&&c.modEffect==='wild')){pendingWild={idx,el};$('colorOverlay').classList.add('show');}
+  if(c.type==='wild'||c.type==='wd4'||c.type==='wd6'||c.type==='wd8'||c.type==='wd12'||isModWildCard(c)){pendingWild={idx,el};$('colorOverlay').classList.add('show');}
   else doPlay(0,idx,null,el);
 }
 $('drawPile').addEventListener('click',()=>{
@@ -6244,7 +6303,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
   const prevColorBefore=currentColor;   // 记录出 +4 前的桌面颜色，供质疑判定（看的是变色前颜色）
   const p=players[playerIdx],card=p.hand[cardIdx];
   card._skin=p.skin||'classic';   // ★ 先标记出牌者皮肤：飞行中的牌与落进弃牌堆的牌都保持同一套皮肤
-  const isWild=card.type==='wild'||card.type==='wd4'||card.type==='wd6'||card.type==='wd8'||card.type==='wd12'||(card.type==='mod'&&card.modEffect==='wild');
+  const isWild=card.type==='wild'||card.type==='wd4'||card.type==='wd6'||card.type==='wd8'||card.type==='wd12'||isModWildCard(card);
   const isSkillCard=card.type==='skill';
   if(isWild||isSkillCard){card.chosenColor=chosenColor||COLORS[0];currentColor=card.chosenColor;}
   else currentColor=card.color;
@@ -6304,6 +6363,17 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
     }
     // +4 质疑：只在首张 +4（未叠加）时开启窗口，判定看的是出 +4 前的桌面颜色
     if(card.type==='wd4'&&stackBefore===0&&wd4ChallengeAllowed()){wd4Ctx={by:playerIdx,prevColor:prevColorBefore};}
+    // 模组规则：0 传牌 / 7 换手（先确认没人出完手牌，避免抢走胜利判定）
+    if(gameMode==='mod'&&card.type==='num'&&players.every(x=>x.hand&&x.hand.length>0)){
+      if(card.value===0&&curModRule('zeroPass',false)){
+        const hands=players.map(x=>x.hand);
+        players.forEach((x,i)=>{x.hand=hands[(((i-dir)%4)+4)%4];});
+        toast('0 传牌！所有人的手牌按方向传给下一位',1600);
+      }else if(card.value===7&&curModRule('sevenSwap',false)){
+        const sw=(((playerIdx+dir)%4)+4)%4;
+        if(players[sw]&&sw!==playerIdx){const th=p.hand;p.hand=players[sw].hand;players[sw].hand=th;toast('7 换手！'+(playerIdx===0?'你':p.name)+'和'+(sw===0?'你':players[sw].name)+'交换了手牌',1600);}
+      }
+    }
     // 叠叠叠：烫手山芋任务完成 → 传给下家
     if(gameMode==='stack'&&potato&&potato.holder===playerIdx&&!p.out&&stackTaskMatch(potato.task,card)){
       stackPassPotato(playerIdx,null,{_newTask:1});
@@ -6316,7 +6386,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
       if(playerIdx===0)say(pick([1,2,3]),pick(['老铁666','你这波可以啊','好牌啊','学到了']));
       else say(playerIdx,pick(pool));
     }
-    if(p.hand.length===1){
+    if(p.hand.length===1&&curModRule('uno',true)){
       const f=$('unoFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');SND.unoPing();if(playerIdx===0){try{mythicFx('uno');}catch(e){}}
       if(playerIdx===0){
         // 玩家：右下角出现「喊 UNO!」按钮 + 倒计时，窗口内不点就会被逮
@@ -6385,7 +6455,7 @@ function deckRefill(){
   const top=discard.length?discard.pop():null;deck=discard.slice();discard=top?[top]:[];
   for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]];}
   // 弃牌堆只剩顶牌时洗不出牌：兜底补一副新牌堆，保证 deck.pop() 永远有牌（避免 undefined 进手牌导致 AI 回合崩溃卡死）
-  if(!deck.length){deck=(gameMode==='stack'&&typeof stackDeck==='function')?stackDeck():makeDeck();}
+  if(!deck.length){deck=(gameMode==='mod'&&MOD_GAME)?makeModDeck():((gameMode==='stack'&&typeof stackDeck==='function')?stackDeck():makeDeck());}
   toast('牌堆已重洗');
 }
 // 单张安全抽牌：每次抽之前都检查补牌，罚牌跨洗牌边界时也能抽满，绝不把 undefined 塞进手牌
@@ -6433,7 +6503,7 @@ function beginTurn(g){
     const pLock=gameMode==='stack'&&drawStack===0&&potato&&potato.holder===0;
     const _hCh=!!(wd4Ctx&&drawStack===4&&current===0&&wd4Ctx.by!==0&&wd4ChallengeAllowed());
     hint(pLock?('🔥 山芋任务：'+potato.task.text+' · 只能打出任务牌'):(_hCh?'被 +4！可点左侧「质疑」、叠 +4，或点抽牌堆吃罚':(drawStack>0?'可叠 +2/+4，或抽牌':'轮到你了 · 点击亮起的卡牌出牌')));
-    startTurnTimer();try{clockStartSweep(typeof TURN_TIME==='number'?TURN_TIME:25000);}catch(e){}if(autoPlay)setTimeout(()=>autoPlayTurn(g),700);return;
+    startTurnTimer();try{clockStartSweep(curTurnTimeMs());}catch(e){}if(autoPlay)setTimeout(()=>autoPlayTurn(g),700);return;
   }
   const waitingUno=unoCall.active&&unoCall.who===0&&!unoCall.called;
   hint(waitingUno?'⚠️ 快点「喊 UNO!」！':'电脑出牌中…');
@@ -6501,7 +6571,7 @@ function aiTurn(g){
       if(p.hand.length<=2&&c.type==='num')s+=25;return s+Math.random()*8;};
     /*__UX__ai-score__END*/
     playable.sort((a,b)=>score(b)-score(a));const pick=playable[0];
-    const color=(isStackWild(pick.c.type)||pick.c.type==='skill'||(pick.c.type==='mod'&&pick.c.modEffect==='wild'))?aiChooseColor(p):null;
+    const color=(isStackWild(pick.c.type)||pick.c.type==='skill'||isModWildCard(pick.c))?aiChooseColor(p):null;
     doPlay(current,pick.i,color,null);
   }else{
     deckRefill();
@@ -6526,7 +6596,7 @@ function aiTurn(g){
       maybeBonusSkillCard(p);render();
       setTimeout(()=>{if(g!==undefined&&g!==gen)return;
         const idx=p.hand.findIndex(x=>(x.id===drawnId||x.type==='skill')&&canPlay(x,p));
-        if(idx>=0){const card=p.hand[idx];const color=(isStackWild(card.type)||card.type==='skill'||(card.type==='mod'&&card.modEffect==='wild'))?aiChooseColor(p):null;doPlay(current,idx,color,null);}
+        if(idx>=0){const card=p.hand[idx];const color=(isStackWild(card.type)||card.type==='skill'||isModWildCard(card))?aiChooseColor(p):null;doPlay(current,idx,color,null);}
         else{nextTurn();beginTurn(g);}},950);
     }
   }
@@ -10301,6 +10371,79 @@ const LM_COLORS={red:'红',yellow:'黄',blue:'蓝',green:'绿',wild:'万能'};
 const LM_MAX_MODS=20;
 const LM_EFFECT_COUNT=5;   // 每个模组最多几种自定义卡
 const LM_MAX_FILE=200*1024;
+/* —— 对局规则（模组可配）：默认值 = 现有经典玩法行为 —— */
+const MOD_DEFAULT_RULES={stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25};
+const MOD_TURN_CHOICES=[10,15,20,25,35,45];
+function modNormRules(r){
+  r=(r&&typeof r==='object')?r:{};
+  const t=parseInt(r.turnTime,10);
+  return {
+    stack:r.stack==='none'?'none':'classic',
+    challenge:r.challenge!==false,
+    uno:r.uno!==false,
+    zeroPass:r.zeroPass===true,
+    sevenSwap:r.sevenSwap===true,
+    turnTime:MOD_TURN_CHOICES.indexOf(t)>=0?t:25
+  };
+}
+function modRuleSummary(m){
+  const r=modNormRules(m&&m.rules),out=[];
+  out.push(r.stack==='none'?'禁止叠加':'可叠罚牌');
+  out.push(r.challenge?'可质疑':'无质疑');
+  out.push(r.uno?'要喊 UNO':'免喊 UNO');
+  if(r.zeroPass)out.push('0 传牌');
+  if(r.sevenSwap)out.push('7 换手');
+  if(m&&m.deck==='allwild')out.push('全万能牌堆');
+  if(r.turnTime!==25)out.push(r.turnTime+' 秒/回合');
+  return out.join(' · ');
+}
+/* —— 官方模板库：整套模组（名字 + 规则 + 卡牌），载入后每一项都还能改 —— */
+const MOD_TEMPLATES=[
+  {id:'official',icon:'🎯',name:'官方原版规则',tag:'纯净对局',
+   desc:'标准 108 张，不加自定义卡；+2/+4 不可叠加，被 +4 可以质疑，照常喊 UNO。',
+   hand:7,deck:'classic',rules:{stack:'none',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[]},
+  {id:'party',icon:'🌀',name:'传送实验场',tag:'示例模组',
+   desc:'把传送、黑洞、掠夺、封锁混进牌堆，先感受一下模组卡是怎么回事。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'🌀',name:'传送',color:'wild',effect:'swap',n:1,count:2},
+     {icon:'💥',name:'黑洞',color:'blue',effect:'draw',n:3,count:2},
+     {icon:'⚡',name:'掠夺',color:'red',effect:'steal',n:1,count:2},
+     {icon:'🚧',name:'封锁',color:'green',effect:'skip',n:1,count:2}
+   ]},
+  {id:'stack',icon:'🔥',name:'欢乐叠加',tag:'叠得很爽',
+   desc:'照常叠 +2/+4，再塞几张「加三」「加四」进牌堆，谁接不住谁吃。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'➕',name:'加三',color:'blue',effect:'draw',n:3,count:2},
+     {icon:'➕',name:'加四',color:'yellow',effect:'draw',n:4,count:2}
+   ]},
+  {id:'zeroseven',icon:'🔄',name:'0-7 大乱斗',tag:'手牌乱飞',
+   desc:'打出 0 全部人顺着方向传手牌，打出 7 和下家换手，手牌一直在换主人。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:true,sevenSwap:true,turnTime:25},cards:[
+     {icon:'🪝',name:'顺手牵羊',color:'green',effect:'steal',n:1,count:2},
+     {icon:'🌀',name:'大挪移',color:'wild',effect:'swap',n:1,count:2}
+   ]},
+  {id:'allwild',icon:'🌈',name:'全万能派对',tag:'全牌堆万能',
+   desc:'整副牌都是万能牌，每张都要选颜色；再塞 4 张自定义卡，节奏飞快。',
+   hand:7,deck:'allwild',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:20},cards:[
+     {icon:'🛡',name:'挡一下',color:'wild',effect:'skip',n:1,count:2},
+     {icon:'💥',name:'黑洞',color:'wild',effect:'draw',n:2,count:2}
+   ]},
+  {id:'blitz',icon:'⚡',name:'闪电战',tag:'10 秒一手',
+   desc:'起手 5 张、每回合只有 10 秒，牌少节奏快，稍微想久一点就超时。',
+   hand:5,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:10},cards:[
+     {icon:'💥',name:'黑洞',color:'blue',effect:'draw',n:2,count:2}
+   ]},
+  {id:'chill',icon:'🍵',name:'无压力休闲',tag:'不叠不质疑不喊',
+   desc:'禁止叠加、关掉 +4 质疑和喊 UNO，每回合 45 秒，随便打，新手友好。',
+   hand:7,deck:'classic',rules:{stack:'none',challenge:false,uno:false,zeroPass:false,sevenSwap:false,turnTime:45},cards:[]},
+  {id:'mau',icon:'🎴',name:'MAU-MAU',tag:'致敬老祖宗',
+   desc:'7 罚两张、8 跳过、J 万能换色，不喊 UNO 也不叠加，还原一点德国毛-毛的味道。',
+   hand:7,deck:'classic',rules:{stack:'none',challenge:false,uno:false,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'7',name:'罚两只',color:'yellow',effect:'draw',n:2,count:3},
+     {icon:'8',name:'歇一轮',color:'green',effect:'skip',n:1,count:3},
+     {icon:'J',name:'变色',color:'wild',effect:'wild',n:1,count:3}
+   ]}
+];
 var LOCAL_MODS={v:1,mods:[]};
 var modEditingId=null,modBusy=false;
 function modEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -10330,6 +10473,8 @@ function modNormMod(m,fresh){
     id:(fresh||!m.id)?modUid('m_'):String(m.id).slice(0,40),
     name,
     hand:Math.max(3,Math.min(10,parseInt(m.hand,10)||7)),
+    deck:m.deck==='allwild'?'allwild':'classic',
+    rules:modNormRules(m.rules),
     cards
   };
 }
@@ -10340,7 +10485,7 @@ function modLoadLocal(){
     const o=JSON.parse(raw);
     const list=Array.isArray(o)?o:(o&&Array.isArray(o.mods)?o.mods:[]);
     const mods=[];
-    for(const it of list){if(mods.length>=LM_MAX_MODS)break;const m=modNormMod(it,false);if(m&&m.cards.length)mods.push(m);}
+    for(const it of list){if(mods.length>=LM_MAX_MODS)break;const m=modNormMod(it,false);if(m)mods.push(m);}
     return {v:1,mods};
   }catch(e){return {v:1,mods:[]};}
 }
@@ -10367,7 +10512,7 @@ function modSandboxExit(){
 /* —— 工坊界面 —— */
 function modSwitchTab(name){
   document.querySelectorAll('.mod-tab').forEach(b=>b.classList.toggle('on',b.dataset.modtab===name));
-  const map={list:'modPaneList',edit:'modPaneEdit',io:'modPaneIo'};
+  const map={list:'modPaneList',edit:'modPaneEdit',tpl:'modPaneTpl',io:'modPaneIo'};
   Object.keys(map).forEach(k=>{const p=$(map[k]);if(p)p.classList.toggle('on',k===name);});
 }
 function modRenderStat(){
@@ -10378,15 +10523,15 @@ function modRenderStat(){
 function modRenderList(){
   const el=$('modList');if(!el)return;
   if(!LOCAL_MODS.mods.length){
-    el.innerHTML='<div class="mod-empty">还没有模组<br>点上面的「新建模组」自己拼一个，或者去「导入 / 导出」一键加载示例模组<br><span style="color:#1f7a52;font-weight:800">模组只存在本机，不上传、不记战绩、不给奖励</span></div>';
+    el.innerHTML='<div class="mod-empty">还没有模组<br>点上面的「新建模组」自己拼一个，或者去「模板库」挑个官方模板改，也可以去「导入 / 导出」一键加载示例模组<br><span style="color:#1f7a52;font-weight:800">模组只存在本机，不上传、不记战绩、不给奖励</span></div>';
     return;
   }
   el.innerHTML=LOCAL_MODS.mods.map(m=>{
-    const desc=m.cards.map(c=>c.icon+c.name+'×'+c.count).join('  ');
-    const ico=m.cards[0]?m.cards[0].icon:'🧩';
+    const ico=m.cards[0]?m.cards[0].icon:(m.deck==='allwild'?'🌈':'🧩');
+    const left=(m.cards.length?m.cards.length+' 种卡 · ':'')+'起手 '+m.hand+' 张';
     return '<div class="mod-item"><div class="mi-ico">'+modEsc(ico)+'</div>'
       +'<div class="mi-main"><div class="mi-name">'+modEsc(m.name)+'</div>'
-      +'<div class="mi-desc">'+m.cards.length+' 种卡 · 起手 '+m.hand+' 张 · '+modEsc(desc)+'</div></div>'
+      +'<div class="mi-desc">'+left+' · '+modEsc(modRuleSummary(m))+'</div></div>'
       +'<button class="mi-btn go" data-mod-go="'+modEsc(m.id)+'">开一局</button>'
       +'<button class="mi-btn" data-mod-edit="'+modEsc(m.id)+'">编辑</button>'
       +'<button class="mi-btn del" data-mod-del="'+modEsc(m.id)+'">删除</button></div>';
@@ -10407,13 +10552,25 @@ function modCardRowHtml(c){
     +'<button type="button" class="mf-del">删</button>'
     +'</div>';
 }
+function modFillRules(r,deck){
+  r=modNormRules(r);
+  if($('mfDeck'))$('mfDeck').value=deck==='allwild'?'allwild':'classic';
+  if($('mfStack'))$('mfStack').value=r.stack;
+  if($('mfChallenge'))$('mfChallenge').checked=r.challenge;
+  if($('mfUno'))$('mfUno').checked=r.uno;
+  if($('mfZero'))$('mfZero').checked=r.zeroPass;
+  if($('mfSeven'))$('mfSeven').checked=r.sevenSwap;
+  if($('mfTurn'))$('mfTurn').value=String(r.turnTime);
+  if($('mfTpl'))$('mfTpl').value='';
+}
 function modOpenEditor(id){
   modEditingId=id||null;
   const m=id?LOCAL_MODS.mods.filter(x=>x.id===id)[0]:null;
   if(id&&!m){toast('模组不存在');return;}
   $('mfName').value=m?m.name:'';
   $('mfHand').value=String(m?m.hand:7);
-  const cards=(m&&m.cards.length)?m.cards:[{icon:'🌀',name:'',color:'red',effect:'draw',n:1,count:2}];
+  modFillRules(m?m.rules:MOD_DEFAULT_RULES, m?m.deck:'classic');
+  const cards=m?(m.cards||[]):[{icon:'🌀',name:'',color:'red',effect:'draw',n:1,count:2}];
   $('mfCards').innerHTML=cards.map(modCardRowHtml).join('');
   modSwitchTab('edit');
 }
@@ -10422,7 +10579,6 @@ function modCollectEditor(){
   if(name.length<2)return {ok:false,msg:'模组名至少 2 个字'};
   const hand=parseInt($('mfHand').value,10)||7;
   const rows=[].slice.call($('mfCards').querySelectorAll('.mf-card'));
-  if(!rows.length)return {ok:false,msg:'至少加一张卡'};
   if(rows.length>LM_EFFECT_COUNT)return {ok:false,msg:'最多 '+LM_EFFECT_COUNT+' 种自定义卡'};
   const cards=[];
   for(let i=0;i<rows.length;i++){
@@ -10438,7 +10594,16 @@ function modCollectEditor(){
       count:Math.max(1,Math.min(4,parseInt(row.querySelector('.mf-c-count').value,10)||2))
     });
   }
-  return {ok:true,mod:{id:modEditingId||'',name,hand,cards}};
+  const deck=($('mfDeck')&&$('mfDeck').value==='allwild')?'allwild':'classic';
+  const rules=modNormRules({
+    stack:$('mfStack')?$('mfStack').value:'classic',
+    challenge:!!($('mfChallenge')&&$('mfChallenge').checked),
+    uno:!!($('mfUno')&&$('mfUno').checked),
+    zeroPass:!!($('mfZero')&&$('mfZero').checked),
+    sevenSwap:!!($('mfSeven')&&$('mfSeven').checked),
+    turnTime:$('mfTurn')?$('mfTurn').value:25
+  });
+  return {ok:true,mod:{id:modEditingId||'',name,hand,deck,rules,cards}};
 }
 async function modSaveEditor(){
   if(modBusy)return;
@@ -10452,7 +10617,7 @@ async function modSaveEditor(){
     const fresh=!modEditingId;
     if(fresh&&LOCAL_MODS.mods.length>=LM_MAX_MODS){toast('本地最多存 '+LM_MAX_MODS+' 个模组，先删几个');return;}
     const m=modNormMod(col.mod,fresh);
-    if(!m||!m.cards.length){toast('模组信息不完整');return;}
+    if(!m){toast('模组信息不完整');return;}
     if(fresh){LOCAL_MODS.mods.unshift(m);}
     else{
       const i=LOCAL_MODS.mods.findIndex(x=>x.id===modEditingId);
@@ -10483,15 +10648,12 @@ function startModMatch(id){
   startMatch('mod');
 }
 function modLoadSample(){
-  const name='传送实验场';
+  const t=MOD_TEMPLATES.filter(x=>x.id==='party')[0];
+  if(!t)return;
+  const name=t.name;
   if(LOCAL_MODS.mods.some(m=>m.name===name)){toast('示例模组「'+name+'」已经在库里了');return;}
   if(LOCAL_MODS.mods.length>=LM_MAX_MODS){toast('本地模组已满 '+LM_MAX_MODS+' 个，先删几个');return;}
-  const m=modNormMod({name,hand:7,cards:[
-    {icon:'🌀',name:'传送',color:'wild',effect:'swap',n:1,count:2},
-    {icon:'💥',name:'黑洞',color:'blue',effect:'draw',n:3,count:2},
-    {icon:'⚡',name:'掠夺',color:'red',effect:'steal',n:1,count:2},
-    {icon:'🚧',name:'封锁',color:'green',effect:'skip',n:1,count:2}
-  ]},true);
+  const m=modNormMod({name,hand:t.hand,deck:t.deck,rules:t.rules,cards:t.cards},true);
   if(!m)return;
   LOCAL_MODS.mods.unshift(m);modSaveLocal();modRenderAll();
   toast('已加入示例模组「'+name+'」· 去「我的模组」开一局',2000);
@@ -10513,11 +10675,38 @@ function modImportPack(obj){
   for(const raw of list.slice(0,LM_MAX_MODS*2)){
     if(LOCAL_MODS.mods.length>=LM_MAX_MODS){skipped++;continue;}
     const m=modNormMod(raw,true);
-    if(!m||!m.cards.length){skipped++;continue;}
+    if(!m){skipped++;continue;}
     LOCAL_MODS.mods.unshift(m);added++;
   }
   if(added){modSaveLocal();modRenderAll();}
-  return {ok:added>0,added,skipped,msg:added?('已导入 '+added+' 个模组'+(skipped?'，跳过 '+skipped+' 个无效条目':'')):'没有可导入的有效模组（名字至少 2 字、至少 1 张填了名字的卡）'};
+  return {ok:added>0,added,skipped,msg:added?('已导入 '+added+' 个模组'+(skipped?'，跳过 '+skipped+' 个无效条目':'')):'没有可导入的有效模组（模组名至少 2 个字）'};
+}
+function modRenderTemplates(){
+  const el=$('modTplList');if(!el)return;
+  el.innerHTML=MOD_TEMPLATES.map(t=>{
+    const ico=t.icon||'🧩';
+    return '<div class="mod-item"><div class="mi-ico">'+modEsc(ico)+'</div>'
+      +'<div class="mi-main"><div class="mi-name">'+modEsc(t.name)+'<span class="tpl-tag">'+modEsc(t.tag||'模板')+'</span></div>'
+      +'<div class="mi-desc">'+modEsc(t.desc)+(t.cards&&t.cards.length?'（'+t.cards.length+' 种自定义卡）':'')+'</div></div>'
+      +'<button class="mi-btn go" data-tpl-use="'+modEsc(t.id)+'">用这个模板</button></div>';
+  }).join('');
+}
+function modApplyTemplate(id){
+  const t=MOD_TEMPLATES.filter(x=>x.id===id)[0];if(!t)return;
+  modEditingId=null;
+  $('mfName').value=String(t.name||'').slice(0,10);
+  $('mfHand').value=String(t.hand||7);
+  modFillRules(t.rules||MOD_DEFAULT_RULES, t.deck||'classic');
+  const cards=(t.cards&&t.cards.length)?t.cards:[];
+  $('mfCards').innerHTML=cards.map(modCardRowHtml).join('');
+  modSwitchTab('edit');
+  toast('已载入模板「'+t.name+'」· 每项都能改，改完点保存',2200);
+}
+function modApplyRuleTemplate(id){
+  const t=MOD_TEMPLATES.filter(x=>x.id===id)[0];
+  if(!t){if($('mfTpl'))$('mfTpl').value='';return;}
+  modFillRules(t.rules||MOD_DEFAULT_RULES, t.deck||'classic');
+  toast('已套用规则模板「'+t.name+'」· 还能继续单独改每一项',1800);
 }
 function openWorkshop(){
   if(phase!=='menu')return;
@@ -10526,6 +10715,7 @@ function openWorkshop(){
   o.classList.add('show');
   modEditingId=null;
   modRenderAll();
+  modRenderTemplates();
   modSwitchTab('list');
 }
 function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show');}
@@ -10535,9 +10725,19 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
     b.onclick=()=>{
       const t=b.dataset.modtab;
       if(t==='edit'){modOpenEditor(null);}
-      else{modSwitchTab(t);modRenderAll();}
+      else{if(t==='tpl')modRenderTemplates();modSwitchTab(t);modRenderAll();}
     };
   });
+  const tplList=$('modTplList');
+  if(tplList)tplList.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest?e.target.closest('[data-tpl-use]'):null;
+    if(b)modApplyTemplate(b.dataset.tplUse);
+  });
+  const tplSel=$('mfTpl');
+  if(tplSel){
+    MOD_TEMPLATES.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name+'（'+(t.tag||'模板')+'）';tplSel.appendChild(o);});
+    tplSel.onchange=()=>{if(tplSel.value)modApplyRuleTemplate(tplSel.value);};
+  }
   const list=$('modList');
   if(list)list.addEventListener('click',e=>{
     const t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;
@@ -10552,8 +10752,6 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   };
   if($('mfCards'))$('mfCards').addEventListener('click',e=>{
     const b=e.target&&e.target.closest?e.target.closest('.mf-del'):null;if(!b)return;
-    const rows=$('mfCards').querySelectorAll('.mf-card');
-    if(rows.length<=1){toast('至少留一张卡');return;}
     const row=b.closest('.mf-card');if(row)row.remove();
   });
   if($('mfSave'))$('mfSave').onclick=modSaveEditor;
@@ -10585,8 +10783,9 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   };
   LOCAL_MODS=modLoadLocal();
   modRenderAll();
+  modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2752';
+window.__BUILD__='2027-01-01.2753';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

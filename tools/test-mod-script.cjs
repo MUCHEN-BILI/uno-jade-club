@@ -126,6 +126,25 @@ const SCRIPT_CODE = "api.draw(api.next, 2);\napi.skip();\napi.toast('脚本跑�
     await page.evaluate(() => { onCardClick(0, document.querySelector('#hand .card')); });
     await page.waitForFunction(() => dir !== window.__dir0 && players[0].hand.length === 2, null, { timeout: 3000 });
     console.log('reverse 脚本 ok：方向已翻转');
+
+    // —— chosenColor：wild 脚本卡可读到玩家刚选的颜色
+    await page.evaluate(() => {
+      try { stopTurnTimer(); } catch (e) {}
+      gameOver = false; current = 0; phase = 'human'; busy = false; drawStack = 0; stackType = null; wd4Ctx = null; drewThisTurn = false; currentColor = 'red'; pendingWild = null; dir = 1;
+      players[0].hand = [{ id: cardSeq++, color: 'wild', type: 'mod', value: 0, modName: '变色', modIcon: '🌈', modEffect: 'script', modN: 1, modCode: 'api.toast(api.chosenColor);' },
+        { id: cardSeq++, color: 'red', type: 'num', value: 2 }, { id: cardSeq++, color: 'red', type: 'num', value: 3 }];
+      render();
+    });
+    await page.evaluate(() => { onCardClick(0, document.querySelector('#hand .card')); });
+    await page.waitForFunction(() => document.getElementById('colorOverlay').classList.contains('show'), null, { timeout: 3000 });
+    await page.click('.color-btn[data-c="green"]');
+    await page.waitForFunction(() => players[0].hand.length === 2, null, { timeout: 3000 });
+    await page.waitForTimeout(150);
+    const cc = await page.evaluate(() => (document.getElementById('toast').textContent || '').trim());
+    console.log('chosenColor 脚本', JSON.stringify(cc));
+    if (cc !== 'green') throw new Error('api.chosenColor 未返回玩家选的颜色: ' + cc);
+    await page.evaluate(() => { gameOver = true; });
+    await page.waitForTimeout(1900);
     await page.evaluate(() => { gameOver = true; });
     await page.waitForTimeout(1900);   // 让上一步排下的 AI 延时调用在 gameOver=true 下自然结束
 

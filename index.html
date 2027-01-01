@@ -3021,7 +3021,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2757</span>
+          <span class="hc-desc">v2027-01-01.2758</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -6427,6 +6427,7 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
               prev:(((playerIdx-dir)%4)+4)%4,
               dir:dir,
               currentColor:currentColor,
+              chosenColor:(card.chosenColor||card.color||currentColor),
               players:players.map((pl,i)=>({seat:i,name:pl.name,handCount:pl.hand.length,isHuman:i===0})),
               draw:(s,n)=>{const t=mkSeat(s);const cnt=Math.max(0,Math.min(20,n|0));let got=0;for(let i=0;i<cnt;i++){const dc=drawCard();if(dc&&players[t]){players[t].hand.push(dc);got++;}}return got;},
               discardRandom:(s,n)=>{const t=mkSeat(s);const src=players[t]&&players[t].hand;const cnt=Math.max(0,Math.min(20,n|0));let got=0;if(src){for(let i=0;i<cnt&&src.length;i++){const k=(Math.random()*src.length)|0;discard.push(src.splice(k,1)[0]);got++;}}return got;},
@@ -10506,7 +10507,7 @@ draw=下家摸n张并跳过；feed=下家摸n张不跳过；selfDraw=自己摸n�
 【自定义脚本】effect 也可填 "script"，把 JavaScript 写在 code 字段（4000 字符内）。脚本在打出这张卡时执行一次，通过 api 对象操作牌局：
 - 座位：api.me=出牌者(0=人类玩家，1~3=电脑)；api.next=按当前方向的下家座位；api.prev=上家；座位都是 0~3 数字
 - 动作：api.draw(座位,张数) 让该座位摸牌；api.steal(座位,张数) 从该座位随机偷牌到出牌者手里；api.discardRandom(座位,张数) 该座位随机弃牌；api.discardCard(座位,牌id) 弃掉指定那张牌；api.skip() 跳过下家；api.reverse() 反转方向；api.extraTurn() 出牌者再行动一回合；api.setColor('red' 或 'yellow' 或 'blue' 或 'green') 改当前颜色；api.setDir(1或-1) 设方向；api.swapHands(a,b) 交换两人手牌；api.rotateHands() 全员按方向传手牌；api.shuffleHands() 全员手牌重洗重分；api.recycleDiscard() 弃牌堆(除顶牌)洗回牌堆；api.shuffleDeck() 洗牌堆
-- 信息：api.players=[{seat,name,handCount,isHuman}]；api.handCount(座位)；api.handOf(座位) 手牌只读拷贝(每张牌含 id/color/type/value)；api.selfHand() 自己手牌；api.topCard() 弃牌堆顶牌拷贝；api.discardPile() 弃牌堆拷贝；api.deckCount() 牌堆剩余张数；api.discardCount() 弃牌堆张数；api.dir 当前方向；api.currentColor 当前颜色；api.rand() 0~1 随机数
+- 信息：api.players=[{seat,name,handCount,isHuman}]；api.handCount(座位)；api.handOf(座位) 手牌只读拷贝(每张牌含 id/color/type/value)；api.selfHand() 自己手牌；api.topCard() 弃牌堆顶牌拷贝；api.discardPile() 弃牌堆拷贝；api.deckCount() 牌堆剩余张数；api.discardCount() 弃牌堆张数；api.dir 当前方向；api.chosenColor 这张卡生效的颜色(wild 卡是玩家刚选的颜色)；api.currentColor 当前颜色(只会是红黄蓝绿之一，不会是 'wild')；api.rand() 0~1 随机数
 - 反馈：api.toast('文字') 弹提示
 - 脚本约束：只写同步代码，不要 async/await/setTimeout/Promise；禁止死循环；不要调用 fetch、localStorage、alert 等浏览器能力；只通过 api 操作牌局；牌 id 可用 api.handOf 获取
 - code 示例：
@@ -11002,7 +11003,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2757';
+window.__BUILD__='2027-01-01.2758';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

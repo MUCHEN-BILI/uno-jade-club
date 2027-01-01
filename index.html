@@ -2815,10 +2815,12 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .mf-tpl{flex:1;min-width:150px}
 .tpl-tag{display:inline-block;font-size:10px;font-weight:800;color:#1f7a52;background:#e3f4ea;border:1px solid #b9dcc8;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 @media (max-width:760px){.mf-card input.mf-c-name{width:70px}.mf-card select.mf-c-effect{min-width:84px}}
+
 </style>
 <link rel="stylesheet" href="./assets/salon/rooms.css">
 <link rel="stylesheet" href="./assets/salon/arena.css">
 <link rel="stylesheet" href="./assets/skins/edition.css">
+<link rel="stylesheet" href="./assets/skins/rewards.css">
 </head>
 <body>
 <div id="rotateHint"><div class="ph"></div><b>请横屏游玩</b><span>把手机横过来，体验更舒服～</span></div>
@@ -3031,7 +3033,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2761</span>
+          <span class="hc-desc">v2027-01-01.2763</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3113,6 +3115,8 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2763 · 外观本地预览开关</div><div class="log-txt">开发者选项新增「预览全部外观」：临时开放全部非神话皮肤/头像框/称号，方便逐套查看卡面动效；跳过神话池与神话品质，纯内存生效，不写存档、云存档与服务器</div></div>
+      <div class="log-item"><div class="log-ver">v2027-01-01.2762 · 二/三期限定外观</div><div class="log-txt">三连福利二期「星夜重画」星月夜笔触卡套、头像框、称号，三期「自由拼装」紫金积木卡套、头像框、称号，全部为三连非卖品</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2761 · 三连福利分三期</div><div class="log-txt">三连福利拆成三期独立领取，各绑各的视频（首发宣传 / 美术重构 / 创意工坊），任选投、每期整套、互不干扰；一期沿用粉白三连套，二期三期先开放 UO 奖励、限定外观筹备中</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2760 · 活动横幅渐变修正</div><div class="log-txt">模式公投与三连之友的活动横幅改为从插画取色的横向渐变并羽化衔接，去掉原来的纯色块和硬切线</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2759 · 三连绑定切换</div><div class="log-txt">三连之友活动绑定的视频切到最新更新速递，点赞投币收藏现在算新视频上的了</div></div>
@@ -3440,9 +3444,10 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <button class="dev-btn" id="devWin">🏆 直接获胜<small>游戏中点此立即判定你赢</small></button>
           <button class="dev-btn" id="devClrPity">🎁 重置保底<small>盲盒抽数归零</small></button>
           <button class="dev-btn dev-danger" id="devResetMyth">清服所有神话<small>服务端编号归零 + 本地神话失效</small></button>
-          <button class="dev-btn dev-danger" id="devUnlockAll">🔓 解锁全部<small>获得所有皮肤/头像框/称号</small></button>
+          <button class="dev-btn dev-danger" id="devUnlockAll">🔓 预览全部外观<small>临时开放非神话皮肤 · 仅本地</small></button>
           <button class="dev-btn dev-danger" id="devReset">♻️ 清空存档<small>恢复初始状态（不可撤销）</small></button>
         </div>
+        <div id="devPreviewNote" style="display:none;margin-top:9px;padding:8px 10px;border:1px solid rgba(127,214,160,.45);border-radius:10px;background:rgba(20,80,50,.25);font-size:10.5px;line-height:1.5;color:#b9f5d4">🎬 外观预览中：全部非神话皮肤/头像框/称号已临时解锁，可到商城装备看动效。<b>不写本地存档、不写 B 站云存档、不动服务器</b>，再点一次按钮即还原。</div>
       </div>
 
       </section>
@@ -4230,7 +4235,9 @@ try{
   }else SAVE.quality=raw.quality|0;
 }catch(e){SAVE.quality=IS_TOUCH?0:2;}
 /*__Q__save-default__END*/
-function saveGame(){if(MOD_SANDBOX.active)return;try{if(devInfinite)SAVE.beans=999999;}catch(e){}SAVE.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}try{if(TOY.on)queueCloudSave();}catch(e){}}
+/* 开发者外观预览：仅内存态，绝不写 localStorage / 云存档 / 服务器 */
+let devPreviewAll=false,devPreviewBackup=null;
+function saveGame(){if(MOD_SANDBOX.active||devPreviewAll)return;try{if(devInfinite)SAVE.beans=999999;}catch(e){}SAVE.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}try{if(TOY.on)queueCloudSave();}catch(e){}}
 
 // 商品定义（皮肤 = 卡套：只改边框/纹理/小特效，红黄蓝绿四色牌面始终清晰可辨）
 const SKINS={
@@ -4245,6 +4252,8 @@ const SKINS={
   glacier:{name:'冰川纪元',rar:'epic',price:2400,desc:'万年冰川，极光流转，霜雪不化'},
   meteor:{name:'陨星熔核',rar:'legend',price:5000,desc:'天外陨石切片，四色熔流，星火不熄'},
   sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 粉白屏幕卡套'},
+  starry:{name:'星夜重画',rar:'legend',price:0,toy:1,desc:'星月夜重画 · 群青与铬黄笔触卡套'},
+  workshop:{name:'自由拼装',rar:'legend',price:0,toy:1,desc:'创意工坊 · 紫金积木拼装卡套'},
   hourglass:{name:'流沙时计',rar:'legend',price:0,pool:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢（神话池传说皮肤）'},
   astrolabe:{name:'星轨怀表',rar:'legend',price:0,pool:1,desc:'深蓝表盘星轨交错，指针指向银河（神话池传说皮肤）'},
   clock:{name:'黄铜大本钟',rar:'mythic',price:0,pool:1,desc:'神话限定 · 数字牌是钟面，时针指向当前数字；全服唯一编号'},
@@ -4261,6 +4270,8 @@ const FRAMES={
   gear:{name:'鎏金齿轮',rar:'epic',price:1600,color:'#e8c06a',desc:'黄铜齿轮缓缓转动，机械之美'},
   star:{name:'星辉之环',rar:'legend',price:4000,color:'#ffd76a',desc:'星河环绕，四芒星辉'},
   sanlian:{name:'三连应援',rar:'legend',price:0,color:'#fb7299',toy:1,desc:'一键三连 · 粉白应援框'},
+  starry:{name:'星夜画框',rar:'legend',price:0,color:'#f9c94a',toy:1,desc:'星月夜重画 · 钴蓝鎏金星环画框'},
+  workshop:{name:'造物工坊',rar:'legend',price:0,color:'#b79cff',toy:1,desc:'创意工坊 · 八凸点紫金工坊框'},
   clockwork:{name:'钟楼齿轮',rar:'legend',price:0,pool:1,color:'#e8c06a',desc:'黄铜齿轮绕环转动（神话池限定头像框）'}
 };
 const TITLES={
@@ -4292,7 +4303,9 @@ const TITLES={
   a_skins:{name:'卡套收藏家',rar:'legend',price:0,uo:1500,text:'卡套收藏家',color:'#ff9dbb',color2:'#5b3aa0',desc:'集齐全部常驻直购卡牌皮肤（不含活动/神话池限定）',cond:{k:'allSkins'}},
   /* —— 活动限定（B站礼遇） —— */
   patron:{name:'牌馆贵宾',rar:'legend',price:0,text:'牌馆贵宾',color:'#ffd76a',toy:1,desc:'关注牌馆作者即可获得'},
-  triple:{name:'三连之友',rar:'legend',price:0,text:'三连之友',color:'#ff7a9e',toy:1,desc:'给作者视频一键三连即可获得'}
+  triple:{name:'三连之友',rar:'legend',price:0,text:'三连之友',color:'#ff7a9e',toy:1,desc:'给作者视频一键三连即可获得'},
+  starry:{name:'星夜画友',rar:'legend',price:0,text:'星夜画友',color:'#f9c94a',color2:'#1b3a7a',toy:1,desc:'美术重构 · 星月夜重画限定称号（三连福利第二期）'},
+  workshop:{name:'工坊造物师',rar:'legend',price:0,text:'工坊造物师',color:'#ffe9a8',color2:'#5a43c4',toy:1,desc:'创意工坊 · 三连福利第三期应援限定称号'}
 };
 /* —— 成就称号判定 / 进度 / 自动解锁（首次达成发 UO，按称号稀有度/条件价值定档；老存档已解锁的不补发） —— */
 SAVE.achUo=SAVE.achUo||{};
@@ -4502,6 +4515,7 @@ function poolRollOne(st,rnd){
 }
 /* 抽到神话后向服务端取全服唯一编号 */
 async function poolAssignSerial(){
+  if(devPreviewAll)return false;   // 外观预览期间不碰全服编号
   const st=poolState();
   if(!st.myth||st.myth.serial)return true;
   if(!(SAVE.toySynced&&SAVE.toyOpenId)){
@@ -7734,7 +7748,7 @@ async function clearAllGameData(){
   try{if(TOY.on&&TOY.sdk&&typeof TOY.sdk.removeCloudStorage==='function'){await TOY.sdk.removeCloudStorage(['uno_save','uno_save2','uno_avatar']);}}catch(e){}
   cloudClearing=false;
   try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(DEV_KEY);}catch(e){}
-  try{devUnlocked=false;devInfinite=false;}catch(e){}
+  try{devUnlocked=false;devInfinite=false;devPreviewAll=false;devPreviewBackup=null;}catch(e){}
   ['settingsOverlay','pwModal','shopOverlay','rulesOverlay','modeOverlay','charOverlay','endOverlay','confirmOverlay','toyGiftOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
   if(phase!=='menu'){try{doExitGame();}catch(e){}}
   gen++;
@@ -8167,7 +8181,7 @@ function applySkin(){
   // 皮肤小特效（只做点缀，不干扰看牌）
   const fx=$('skinFx');fx.innerHTML='';fx.className='skin-fx';
   const skin=SAVE.equipped.skin;
-  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-clock',skin==='clock');$('stage').classList.toggle('fx-hourglass',skin==='hourglass');$('stage').classList.toggle('fx-astrolabe',skin==='astrolabe');
+  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-starry',skin==='starry');$('stage').classList.toggle('fx-workshop',skin==='workshop');$('stage').classList.toggle('fx-clock',skin==='clock');$('stage').classList.toggle('fx-hourglass',skin==='hourglass');$('stage').classList.toggle('fx-astrolabe',skin==='astrolabe');
   if(SAVE.perfMode)return;   // 性能模式：不生成屏幕粒子
   const add=(n,ch,color,minS,maxS,minD,maxD)=>{
     for(let i=0;i<n;i++){
@@ -8268,6 +8282,35 @@ function applySkin(){
       fx.appendChild(e);
     }
   }
+  else if(skin==='starry'){                              // 铬黄星芒 + 钴蓝旋涡笔触上飘
+    fx.classList.add('starry');
+    const cols=['#F9C94A','#FCE89B','#5C86DC','#8FB6EE','#FFF6D8'];
+    for(let i=0;i<18;i++){
+      const e=document.createElement('i');
+      e.textContent=i%3===0?'✦':(i%3===1?'≈':'·');
+      e.style.left=Math.random()*100+'%';
+      e.style.animationDuration=(5.5+Math.random()*5)+'s';
+      e.style.animationDelay=(-Math.random()*10)+'s';
+      e.style.fontSize=(i%3===0?9+Math.random()*7:4+Math.random()*5)+'px';
+      e.style.color=cols[i%cols.length];
+      fx.appendChild(e);
+    }
+  }
+  else if(skin==='workshop'){                            // 紫金积木方块 + 凸点碎片上浮
+    fx.classList.add('workshop');
+    const cols=['#B79CFF','#FFE9A8','#7C5CE6','#E6DCFF','#7FD6A0'];
+    for(let i=0;i<18;i++){
+      const e=document.createElement('i');
+      if(i%5===0)e.className='b';
+      e.style.left=Math.random()*100+'%';
+      e.style.animationDuration=(5.5+Math.random()*5)+'s';
+      e.style.animationDelay=(-Math.random()*10)+'s';
+      const sz=6+Math.random()*6;e.style.width=sz+'px';e.style.height=sz+'px';
+      e.style.color=cols[i%cols.length];
+      fx.appendChild(e);
+    }
+  }
+
   else if(skin==='clock'){fx.classList.add('rise');const cols=['#ffd166','#ffe9a8','#c9963f','#ffb347'];for(let i=0;i<18;i++){const e=document.createElement('i');e.textContent=i%3===0?'✦':'●';e.style.left=Math.random()*100+'%';e.style.animationDuration=(5+Math.random()*5)+'s';e.style.animationDelay=(-Math.random()*10)+'s';e.style.fontSize=(i%3===0?9+Math.random()*7:4+Math.random()*4)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
   else if(skin==='hourglass'){const cols=['#ffe9a8','#ffd98a','#f6b93c','#fff3cf'];for(let i=0;i<16;i++){const e=document.createElement('i');e.textContent='•';e.style.left=Math.random()*100+'%';e.style.top='-16px';e.style.animationDuration=(5+Math.random()*5)+'s';e.style.animationDelay=(-Math.random()*10)+'s';e.style.fontSize=(4+Math.random()*5)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
   else if(skin==='astrolabe'){fx.classList.add('ice');const cols=['#ffe9a8','#cfe0ff','#9db8ff','#ffffff'];for(let i=0;i<18;i++){const e=document.createElement('i');e.textContent=i%3===0?'✦':'·';e.style.left=Math.random()*100+'%';e.style.top='-18px';e.style.animationDuration=(6+Math.random()*6)+'s';e.style.animationDelay=(-Math.random()*12)+'s';e.style.fontSize=(i%3===0?8+Math.random()*7:4+Math.random()*4)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
@@ -9079,11 +9122,38 @@ $('devResetMyth').onclick=async()=>{
     toast('已清服：全服神话编号归零（epoch '+j.epoch+'），本地神话已移除',2600);
   }catch(e){toast('清服失败：网络错误');}
 };
+/* 一键解锁全部非神话外观：纯内存预览，神话池与神话品质全部跳过，零存档/云端/服务器写入 */
+function devPreviewAllowed(cat,id){
+  const defs=cat==='skins'?SKINS:cat==='frames'?FRAMES:TITLES;
+  const d=defs[id];
+  return !!d&&!d.pool&&d.rar!=='mythic';
+}
 $('devUnlockAll').onclick=()=>{
-  SAVE.owned.skins=Object.keys(SKINS).filter(k=>!SKINS[k].toy);
-  SAVE.owned.frames=Object.keys(FRAMES).filter(k=>!FRAMES[k].toy);
-  SAVE.owned.titles=Object.keys(TITLES).filter(k=>!TITLES[k].toy);
-  saveGame();renderShop();toast('🔓 全部物品已解锁');
+  const btn=$('devUnlockAll'),note=$('devPreviewNote');
+  if(devPreviewAll){
+    if(devPreviewBackup){
+      SAVE.owned=devPreviewBackup.owned;
+      SAVE.equipped=devPreviewBackup.equipped;
+      devPreviewBackup=null;
+    }
+    devPreviewAll=false;
+    btn.innerHTML='🔓 预览全部外观<small>临时开放非神话皮肤 · 仅本地</small>';
+    btn.style.borderColor='';
+    if(note)note.style.display='none';
+    applySkin();applyEquipped();renderShop();syncSettingsUI();
+    toast('🔒 已退出外观预览，存档与云端均未改动');
+    return;
+  }
+  devPreviewBackup={owned:JSON.parse(JSON.stringify(SAVE.owned)),equipped:JSON.parse(JSON.stringify(SAVE.equipped))};
+  devPreviewAll=true;
+  SAVE.owned.skins=Object.keys(SKINS).filter(k=>devPreviewAllowed('skins',k));
+  SAVE.owned.frames=Object.keys(FRAMES).filter(k=>devPreviewAllowed('frames',k));
+  SAVE.owned.titles=Object.keys(TITLES).filter(k=>devPreviewAllowed('titles',k));
+  btn.innerHTML='🎬 退出外观预览<small>当前仅本地生效 · 不写云端</small>';
+  btn.style.borderColor='var(--green)';
+  if(note)note.style.display='block';
+  applySkin();applyEquipped();renderShop();syncSettingsUI();
+  toast('🎬 已临时开放全部非神话外观 · 不写存档/云端',2600);
 };
 $('devReset').onclick=()=>{
   uiConfirm('确定清空存档？所有 UO、皮肤、头像框、称号、战绩和云存档都会消失！',()=>{clearAllGameData();},'清空存档','危险操作');
@@ -9322,10 +9392,10 @@ const TOY_CFG={authorMid:'3537106894850630',bvid:'BV1Jc2azREA7'};
 const TOY_TRIPLE_PHASES=[
   {id:1,bvid:'BV1ZySEzZEeZ',label:'首发宣传',uo:1500,skin:'sanlian',frame:'sanlian',chip:'triple',
    reward:'+1500 UO · 卡套「一键三连」· 头像框「三连应援」· 称号「三连之友」'},
-  {id:2,bvid:'BV1th2wzXEgi',label:'美术重构',uo:2000,skin:'',frame:'',chip:'',
-   reward:'+2000 UO · 限定外观筹备中'},
-  {id:3,bvid:'BV1Jc2azREA7',label:'创意工坊',uo:2000,skin:'',frame:'',chip:'',
-   reward:'+2000 UO · 限定外观筹备中'}
+  {id:2,bvid:'BV1th2wzXEgi',label:'美术重构',uo:2000,skin:'starry',frame:'starry',chip:'starry',
+   reward:'+2000 UO · 卡套「星夜重画」· 头像框「星夜画框」· 称号「星夜画友」'},
+  {id:3,bvid:'BV1Jc2azREA7',label:'创意工坊',uo:2000,skin:'workshop',frame:'workshop',chip:'workshop',
+   reward:'+2000 UO · 卡套「自由拼装」· 头像框「造物工坊」· 称号「工坊造物师」'}
 ];
 try{
   SAVE.toyGifts=SAVE.toyGifts||{follow:false,triple:false,phases:{}};
@@ -9467,7 +9537,7 @@ function updateToyNameUI(){
 /* ── 云存档：本地 localStorage 当缓存，关键节点节流写云端（≤1024字节/key，避免限流） ── */
 let cloudTimer=null,cloudDirty=false,cloudBusy=false;
 function queueCloudSave(){
-  if(MOD_SANDBOX.active)return;
+  if(MOD_SANDBOX.active||devPreviewAll)return;
   if(!TOY.on||!TOY.cloud||cloudClearing||!(SAVE.toySynced&&SAVE.toyOpenId))return;
   cloudDirty=true;
   if(cloudTimer)return;
@@ -9486,7 +9556,7 @@ function cloudPack(){
   return payload;
 }
 async function flushCloud(){
-  if(MOD_SANDBOX.active)return;   // 本地模组局期间绝不向云端写任何数据（保留 dirty，退出后再同步）
+  if(MOD_SANDBOX.active||devPreviewAll)return;   // 本地模组局 / 外观预览期间绝不向云端写任何数据
   if(!TOY.on||!TOY.cloud||!cloudDirty||cloudBusy||cloudClearing||!(SAVE.toySynced&&SAVE.toyOpenId))return;
   cloudBusy=true;cloudDirty=false;
   try{
@@ -11037,7 +11107,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2761';
+window.__BUILD__='2027-01-01.2763';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

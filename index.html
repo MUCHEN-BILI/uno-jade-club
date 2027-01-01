@@ -3031,7 +3031,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2760</span>
+          <span class="hc-desc">v2027-01-01.2761</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3113,6 +3113,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2761 · 三连福利分三期</div><div class="log-txt">三连福利拆成三期独立领取，各绑各的视频（首发宣传 / 美术重构 / 创意工坊），任选投、每期整套、互不干扰；一期沿用粉白三连套，二期三期先开放 UO 奖励、限定外观筹备中</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2760 · 活动横幅渐变修正</div><div class="log-txt">模式公投与三连之友的活动横幅改为从插画取色的横向渐变并羽化衔接，去掉原来的纯色块和硬切线</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2759 · 三连绑定切换</div><div class="log-txt">三连之友活动绑定的视频切到最新更新速递，点赞投币收藏现在算新视频上的了</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2756 · AI 帮你写模组</div><div class="log-txt">导入导出页新增「复制 AI 提示词」：一键复制一份完整规范（含全部格式限制、13 种预设效果与脚本 API 文档），发给任意 AI 并补一句想要的玩法，AI 就能产出模组包 JSON；粘贴导入支持直接贴 AI 原话，自动提取 JSON、越界数值自动钳制。脚本 api 新增 setDir / shuffleDeck / deckCount / discardCount / discardPile / selfHand / discardCard。</div></div>
@@ -9319,10 +9320,10 @@ const TOY={sdk:null,on:false,app:false,cloud:false,cloudOk:false,relation:null,a
    加新一期只需在下面追加一条并填 bvid 与奖励；bvid 留空 = 筹备中（不参与检测与跳转） */
 const TOY_CFG={authorMid:'3537106894850630',bvid:'BV1Jc2azREA7'};
 const TOY_TRIPLE_PHASES=[
-  {id:1,bvid:'BV1ZySEzZEeZ',label:'美术重构',uo:1500,skin:'sanlian',frame:'sanlian',chip:'triple',
+  {id:1,bvid:'BV1ZySEzZEeZ',label:'首发宣传',uo:1500,skin:'sanlian',frame:'sanlian',chip:'triple',
    reward:'+1500 UO · 卡套「一键三连」· 头像框「三连应援」· 称号「三连之友」'},
-  {id:2,bvid:'',label:'第二期',uo:2000,skin:'',frame:'',chip:'',
-   reward:'BV 待填 · 限定外观筹备中'},
+  {id:2,bvid:'BV1th2wzXEgi',label:'美术重构',uo:2000,skin:'',frame:'',chip:'',
+   reward:'+2000 UO · 限定外观筹备中'},
   {id:3,bvid:'BV1Jc2azREA7',label:'创意工坊',uo:2000,skin:'',frame:'',chip:'',
    reward:'+2000 UO · 限定外观筹备中'}
 ];
@@ -11036,7 +11037,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2760';
+window.__BUILD__='2027-01-01.2761';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

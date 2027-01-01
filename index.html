@@ -983,69 +983,99 @@ button{font-family:inherit}
 .toy-sync-btn{align-self:flex-start;margin-top:1px}
 .toy-gift-btn{border-color:#ffe9a8 !important;color:#2a1a08 !important;background:linear-gradient(180deg,#ffe9a8,#e0b25a) !important;font-weight:900 !important}
 #toyGiftOverlay{z-index:110}
-.gift-modal{width:900px;max-width:94%;text-align:left;padding:20px 24px 18px}
-.gift-head{text-align:center;margin-bottom:10px}
-.gift-modal h2{text-align:center;margin-bottom:3px;font-size:23px}
-.gift-sub{text-align:center;font-size:11.5px;color:#7a5f3a;margin-bottom:0;line-height:1.5}
-.gift-cols{display:flex;gap:16px;align-items:stretch;margin-top:10px}
-.gift-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
-.gift-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border-radius:13px;background:rgba(122,77,20,.07);border:1px dashed rgba(122,77,20,.35);margin-bottom:0}
-.gift-row .g-info{flex:1;min-width:0}
-.gift-row .g-title{font-size:14px;font-weight:900;color:#2a1c0e}
-.gift-row .g-desc{font-size:10.5px;color:#7a5f3a;margin-top:2px;line-height:1.45}
-.gift-row .g-reward{font-size:10.5px;color:#a3202f;font-weight:800;margin-top:4px;line-height:1.45}
-.gift-note{font-size:10px;color:#8a6a3a;line-height:1.5;padding:2px 2px 0}
-.gift-state{font-size:11px;font-weight:900;padding:4px 10px;border-radius:20px;white-space:nowrap;flex:none;border:1px solid rgba(122,77,20,.35);color:#7a5f3a;background:rgba(255,255,255,.4)}
+/* ── 牌友礼遇：商城式分期页 ── */
+.gift-modal.tf-scene{width:min(1060px,96%);height:min(624px,94%);padding:0;display:flex;flex-direction:column;text-align:left;
+  background:radial-gradient(ellipse at 14% 0%,rgba(26,96,72,.42),transparent 52%),radial-gradient(ellipse at 92% 100%,rgba(120,78,24,.28),transparent 50%),linear-gradient(160deg,#07130f 0%,#0a1b18 55%,#060d0e 100%);
+  border:2px solid rgba(246,217,138,.55);border-radius:18px;color:#f4ead2;
+  box-shadow:0 8px 0 #3d260e,0 30px 70px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.12)}
+.gift-modal.tf-scene::before{display:none}
+.tf-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(246,217,138,.18);background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.06))}
+.tf-brand{display:flex;align-items:center;gap:11px}
+.tf-logo{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#2a1608;background:linear-gradient(160deg,#ffe9a8,#c9963f 60%,#8a5a1c);box-shadow:0 3px 0 #5a3a12;transform:rotate(-4deg)}
+.tf-title{font-size:19px;font-weight:900;letter-spacing:4px;color:#f6d98a;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.tf-sub{font-size:9px;letter-spacing:2px;color:#9db3a4;margin-top:2px}
+.tf-top-right{display:flex;align-items:center;gap:8px}
+.tf-count{font-size:11px;font-weight:800;color:#d9c48e;padding:6px 11px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(246,217,138,.24)}
+.tf-btn{padding:7px 13px;border-radius:8px;border:1px solid rgba(246,217,138,.4);background:rgba(246,217,138,.08);color:#f6d98a;font-weight:900;font-size:11.5px;cursor:pointer;transition:.18s;font-family:inherit}
+.tf-btn:hover{background:rgba(246,217,138,.2);border-color:rgba(246,217,138,.75)}
+.tf-btn.primary{background:linear-gradient(180deg,#ffe9a8,#d8a34a);color:#2a1608;border-color:#ffe9a8}
+.tf-body{position:relative;z-index:2;flex:1;display:flex;min-height:0}
+.tf-rail{flex:none;width:214px;padding:14px 10px;display:flex;flex-direction:column;gap:7px;border-right:1px solid rgba(246,217,138,.14);background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.08))}
+.tf-rail-h{font-size:12px;font-weight:900;letter-spacing:2px;color:#f6d98a;padding:0 8px 4px}
+.tf-rail-h small{display:block;font-size:8px;letter-spacing:2px;color:#7e9488;margin-top:2px}
+.tf-navs{display:flex;flex-direction:column;gap:7px}
+.gift-phase{position:relative;display:flex;align-items:center;gap:5px;padding:9px 8px;border-radius:11px;cursor:pointer;border:1px solid rgba(246,217,138,.15);background:rgba(255,255,255,.035);transition:.18s;color:#cfe0d3}
+.gift-phase:hover{background:rgba(246,217,138,.09);border-color:rgba(246,217,138,.35)}
+.gift-phase.active{background:linear-gradient(90deg,var(--pf-a,rgba(246,217,138,.24)),rgba(246,217,138,.04));border-color:var(--pf-b,rgba(246,217,138,.5));color:#fff6d8}
+.gift-phase.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--pf-c,#ffe9a8);box-shadow:0 0 10px var(--pf-c,#ffe9a8)}
+.gift-phase .gp-no{font:italic 900 18px/1 Georgia,serif;color:var(--pf-c,#f6d98a);flex:none;width:24px;text-align:center}
+.gift-phase .gp-info{flex:1;min-width:0}
+.gift-phase .gp-title{font-size:12px;font-weight:900;color:inherit;letter-spacing:.4px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.gift-phase .gp-reward{font-size:9px;color:#9db3a4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift-phase .gp-dot{width:7px;height:7px;border-radius:50%;background:#6e7f74;flex:none}
+.gift-phase .gp-dot.done{background:#4ee3a0;box-shadow:0 0 8px #4ee3a0}
+.gift-phase .gp-go{font-size:9px;font-weight:900;padding:3px 5px;border-radius:6px;border:1px solid rgba(246,217,138,.42);background:rgba(246,217,138,.12);color:#ffe9a8;cursor:pointer;white-space:nowrap;flex:none;font-family:inherit}
+.gift-phase .gp-go:hover{background:rgba(246,217,138,.28)}
+.gift-phase.pending{opacity:.62}
+.tf-follow{margin-top:auto;border-top:1px solid rgba(246,217,138,.14);padding-top:10px}
+.tf-follow-card{width:100%;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(246,217,138,.2);background:rgba(255,255,255,.03);color:#cfe0d3;cursor:pointer;font-family:inherit}
+.tf-follow-card.active,.tf-follow-card:hover{background:rgba(246,217,138,.12);border-color:rgba(246,217,138,.45)}
+.tf-follow-card b{font-size:11.5px;display:block;color:#ffe9a8}
+.tf-follow-card small{font-size:9.5px;color:#9db3a4;display:block;margin-top:2px}
+.tf-main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 22px 22px;scrollbar-width:thin;scrollbar-color:rgba(246,217,138,.35) transparent}
+.tf-hero{position:relative;overflow:hidden;border-radius:15px;padding:16px 20px;border:1px solid var(--pf-b,rgba(246,217,138,.5));
+  background:radial-gradient(ellipse at 84% 24%,var(--pf-glow,rgba(246,217,138,.2)),transparent 55%),linear-gradient(135deg,var(--pf-bg,#1b2a24),rgba(8,14,16,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;gap:16px}
+.tf-hero::after{content:attr(data-no);position:absolute;right:18px;top:-16px;font:italic 900 108px/1 Georgia,serif;color:rgba(255,255,255,.055);pointer-events:none}
+.tf-hero-num{font:italic 900 44px/1 Georgia,serif;color:var(--pf-c,#f6d98a);text-shadow:0 3px 0 rgba(0,0,0,.4);flex:none}
+.tf-hero-txt{position:relative;z-index:1;flex:1;min-width:0}
+.tf-hero-txt h3{margin:0;font-size:21px;letter-spacing:3px;color:#fff6d8;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.tf-hero-txt p{margin:5px 0 0;font-size:11px;color:#c8d6c9;line-height:1.5}
+.tf-hero-txt .tf-bv{display:inline-block;margin-top:7px;font-size:10px;letter-spacing:.5px;color:#d9c48e;background:rgba(0,0,0,.35);border:1px solid rgba(246,217,138,.25);padding:2px 8px;border-radius:6px}
+.tf-stage{position:relative;margin-top:13px;border-radius:15px;padding:16px 18px;overflow:hidden;border:1px solid var(--pf-b,rgba(246,217,138,.35));
+  background:radial-gradient(ellipse at 30% 10%,var(--pf-glow,rgba(246,217,138,.18)),transparent 55%),linear-gradient(160deg,rgba(4,9,14,.9),rgba(9,16,16,.96));
+  display:flex;align-items:center;gap:18px;min-height:232px}
+.tf-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 48px)}
+.tf-cards{position:relative;z-index:1;display:flex;align-items:center;flex:none;padding-left:6px}
+.tf-cards .card{transform-origin:50% 90%;flex:none}
+.tf-cards .c1{transform:rotate(-11deg) translateY(6px) scale(.94);z-index:2}
+.tf-cards .c2{transform:rotate(-2deg) translateY(-6px) scale(1.04);z-index:3}
+.tf-cards .c3{transform:rotate(10deg) translateY(6px) scale(.94);z-index:1;margin-left:-12px}
+.tf-side{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;gap:11px}
+.tf-side-row{display:flex;align-items:center;gap:13px}
+.tf-ava{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:98px}
+.tf-ava .avatar-wrap{width:58px;height:58px;position:relative}
+.tf-ava .avatar{width:58px;height:58px;border-radius:50%;background-size:cover}
+.tf-ava small{font-size:9.5px;color:#c8d6c9;white-space:nowrap}
+.tf-side-meta{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.tf-side-meta .title-chip{font-size:14px;font-weight:900;padding:7px 15px;border-radius:9px;background:var(--pf-bg,#1a2a44)!important;border:1.5px solid var(--pf-c,#ffe9a8)!important;box-shadow:0 4px 12px rgba(0,0,0,.45)!important;animation:none!important;color:#fff6d8!important;text-shadow:0 1px 3px rgba(0,0,0,.7)!important}
+.tf-uo{font-size:14px;font-weight:900;color:#ffe9a8;background:rgba(255,233,168,.12);border:1px solid rgba(255,233,168,.42);padding:6px 13px;border-radius:9px}
+.tf-items{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:11px}
+.tf-item{padding:9px 11px;border-radius:11px;border:1px solid rgba(246,217,138,.16);background:rgba(255,255,255,.035)}
+.tf-item b{display:block;font-size:11.5px;color:#ffe9a8}
+.tf-item small{display:block;font-size:9.5px;color:#9db3a4;margin-top:3px;line-height:1.4}
+.tf-progress{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:13px;border:1px solid rgba(246,217,138,.22);background:rgba(0,0,0,.28)}
+.tf-lamps{display:flex;align-items:center;gap:18px}
+.tf-lamp{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#9db3a4}
+.tf-lamp .gift-ic{width:30px;height:30px;background-size:58%}
+.tf-lamp.on{color:#ffe9a8}
+.tf-progress-btns{display:flex;gap:8px;flex:none}
+.tf-go{padding:9px 18px;border-radius:9px;border:1px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#d8a34a);color:#2a1608;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #6b4212;font-family:inherit}
+.tf-go:hover{filter:brightness(1.08)}
+.tf-note{font-size:10px;color:#9db3a4;margin-top:9px;line-height:1.5}
+.gift-state{font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:20px;white-space:nowrap;border:1px solid rgba(246,217,138,.3);color:#d9c48e;background:rgba(0,0,0,.3)}
 .gift-state.done{background:linear-gradient(180deg,#2fae7a,#177a52);color:#fff;border-color:#0f5a3c}
 .gift-state.mid{background:linear-gradient(180deg,#ffe9a8,#e0b25a);color:#3a2610}
-.gift-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
-.gift-dots i{width:8px;height:8px;border-radius:50%;background:rgba(122,77,20,.25);display:inline-block}
-.gift-dots i.on{background:#2fae7a}
-.gift-phases{display:flex;flex-direction:column;gap:8px}
-.gift-phase{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(122,77,20,.07);border:1px dashed rgba(122,77,20,.35)}
-.gift-phase.pending{opacity:.62}
-.gift-phase .gp-info{flex:1;min-width:0}
-.gift-phase .gp-title{font-size:13px;font-weight:900;color:#2a1c0e;display:flex;align-items:center;gap:6px}
-.gift-phase .gp-no{font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;background:linear-gradient(180deg,#ffe6a8,#dfad58);color:#3a2610}
-.gift-phase .gp-reward{font-size:10px;color:#a3202f;font-weight:800;margin-top:3px;line-height:1.4}
-.gift-phase .gp-go{font-size:10.5px;font-weight:900;padding:5px 10px;border-radius:8px;border:1px solid #b88d45;background:linear-gradient(180deg,#fff4d4,#f0d088);color:#3a2610;cursor:pointer;white-space:nowrap}
-.gift-phase .gp-go:hover{border-color:#e8b85e}
-.gift-phase-ct{font-size:10.5px;font-weight:800;color:#6e512c;margin:2px 0 0;text-align:center}
-/* 右侧：限定奖励展示（卡套双卡 + 头像框 + 称号 + UO） */
-.gift-right{flex:0 0 420px;min-width:0}
-.gift-show{position:relative;height:100%;border-radius:16px;padding:12px 12px 10px;overflow:hidden;
-  background:linear-gradient(165deg,#2c1a34 0%,#1b1228 55%,#120c1c 100%);
-  border:1px solid rgba(251,114,153,.55);
-  box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 34px rgba(251,114,153,.14)}
-.gift-show::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 20% 0%,rgba(251,114,153,.28),transparent 46%),radial-gradient(circle at 100% 100%,rgba(255,180,210,.16),transparent 50%)}
-.gs-ribbon{position:relative;display:inline-block;font-size:10px;font-weight:900;letter-spacing:2px;color:#ffe0ea;background:rgba(251,114,153,.22);border:1px solid rgba(251,114,153,.6);padding:3px 11px;border-radius:20px}
-.gs-cards{position:relative;height:176px;margin-top:6px}
-.gs-card{position:absolute;left:50%;top:50%;margin:-78px 0 0 -53px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5))}
-.gs-c1{transform:rotate(-9deg) translate(-52px,-4px) scale(.92)}
-.gs-c2{transform:rotate(8deg) translate(52px,2px) scale(.92)}
-.gs-cap{font-size:10.5px;color:#ffd3e1;text-align:center;letter-spacing:1px;margin-top:4px}
-.gs-bottom{position:relative;display:flex;align-items:center;gap:14px;margin-top:8px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.18)}
-.gs-ava{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
-.gs-ava .avatar{background:radial-gradient(circle at 35% 30%,#2a3a30,#0d1712)}
-.gs-ava .gs-cap{margin-top:0}
-.gs-meta{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.gs-meta .title-chip{padding:8px 15px;border-radius:10px;font-size:14px;font-weight:900;color:#fff;border:1.5px solid rgba(255,255,255,.35);
-  text-shadow:0 2px 4px rgba(0,0,0,.45);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
-.gs-uo{font-size:13px;font-weight:900;color:#ffe9a8;background:rgba(255,233,168,.12);border:1px solid rgba(255,233,168,.4);padding:5px 12px;border-radius:10px;letter-spacing:.5px}
-.gs-uo small{font-size:10px;font-weight:700;color:#ffd9a0;opacity:.85;margin-left:2px}
-.gs-ava .gs-cap{white-space:nowrap}
-/* 左侧底部：三连进度徽章（灰=未点亮，粉=已点亮） */
-.gift-progress{margin-top:auto;padding:11px 13px 10px;border-radius:13px;background:linear-gradient(180deg,rgba(251,114,153,.1),rgba(251,114,153,.03));border:1px solid rgba(251,114,153,.32)}
-.gp-title{font-size:10.5px;font-weight:900;color:#a3202f;letter-spacing:2px;margin-bottom:7px;text-align:center}
-.gp-icons{display:flex;gap:26px;justify-content:center}
-.gp-item{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#7a5f3a;font-weight:800}
-.gift-ic{width:38px;height:38px;border-radius:50%;background-color:#d9cfbd;background-position:center;background-size:62%;background-repeat:no-repeat;opacity:.62;transition:.25s;box-shadow:inset 0 2px 4px rgba(0,0,0,.12)}
-.gift-ic.on{background-color:#fb7299;opacity:1;box-shadow:0 0 12px rgba(251,114,153,.6),inset 0 -2px 4px rgba(160,30,70,.3)}
+.gift-dots{display:inline-flex;gap:4px;margin-left:5px;vertical-align:middle}
+.gift-dots i{width:7px;height:7px;border-radius:50%;background:rgba(246,217,138,.25);display:inline-block}
+.gift-dots i.on{background:#4ee3a0}
+/* 三连三盏灯（灰=未点亮，粉=已点亮） */
+.gift-ic{width:38px;height:38px;border-radius:50%;background-color:#3a4640;background-position:center;background-size:62%;background-repeat:no-repeat;opacity:.6;transition:.25s;box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
+.gift-ic.on{background-color:#fb7299;opacity:1;box-shadow:0 0 12px rgba(251,114,153,.7),inset 0 -2px 4px rgba(160,30,70,.3)}
 .gift-ic#giftIcLike{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M3%2010h3.4v10H3zM7.6%2010l3.8-6.4c.5-.8%201.8-.8%202.3.1.4.7.3%201.6-.1%202.4l-1.4%203.4h6.3c1.4%200%202.4%201.2%202.2%202.5l-1%206c-.2%201.2-1.2%202-2.4%202H7.6z%22%2F%3E%3C%2Fsvg%3E")}
 .gift-ic#giftIcCoin{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.1%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208.3h8%22%2F%3E%3Cpath%20d%3D%22M12%208.3v10.4%22%2F%3E%3Cpath%20d%3D%22M8.9%2011.4h6.2v4.1H8.9z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .gift-ic#giftIcFav{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M12%202.4l2.9%206%206.6.9-4.8%204.6%201.2%206.5L12%2017.2%206.1%2020.4l1.2-6.5L2.5%209.3l6.6-.9z%22%2F%3E%3C%2Fsvg%3E")}
-.gift-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.gift-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 
 
 /* ── 称号外观：按稀有度分档（普通平色 / 稀有渐变 / 史诗渐变+紫光 / 传说流光金边） ── */
@@ -2371,6 +2401,19 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .legend-intro.li-myth .li-badge{color:#ffd6f2;letter-spacing:5px}
 .legend-intro.li-myth .li-name{font-size:38px;letter-spacing:8px;background:linear-gradient(180deg,#fff8e0 8%,#ffd166 50%,#c97a14 94%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,200,90,.5))}
 .legend-intro.li-myth .li-sub{color:#f0d9a8}
+/* 三连限定传说：一期玫瑰金 / 二期星月夜 / 三期紫金积木 */
+.legend-intro.li-rose{background:linear-gradient(90deg,rgba(48,14,30,.97) 0%,rgba(88,30,56,.92) 62%,rgba(88,30,56,0) 100%);border-color:rgba(255,176,204,.6);box-shadow:0 0 34px rgba(251,114,153,.45),inset 0 0 0 1px rgba(255,236,242,.12)}
+.legend-intro.li-rose::before{background:linear-gradient(180deg,#fff6e0,#fb7299,#b83a67)}
+.legend-intro.li-rose .li-ico,.legend-intro.li-rose .li-name{color:#ffe0ea;text-shadow:0 0 14px rgba(251,114,153,.95),0 0 30px rgba(255,220,160,.6),0 2px 0 rgba(0,0,0,.5)}
+.legend-intro.li-rose .li-badge{color:#ffb3cd}
+.legend-intro.li-night{background:linear-gradient(90deg,rgba(6,14,38,.97) 0%,rgba(18,38,86,.92) 62%,rgba(18,38,86,0) 100%);border-color:rgba(249,201,74,.6);box-shadow:0 0 34px rgba(79,131,224,.45),inset 0 0 0 1px rgba(255,236,180,.12)}
+.legend-intro.li-night::before{background:linear-gradient(180deg,#fff3cf,#f9c94a,#2f55b8)}
+.legend-intro.li-night .li-ico,.legend-intro.li-night .li-name{color:#f9c94a;text-shadow:0 0 14px rgba(249,201,74,.95),0 0 30px rgba(47,85,184,.8),0 2px 0 rgba(0,0,0,.5)}
+.legend-intro.li-night .li-badge{color:#fce89b}
+.legend-intro.li-brick{background:linear-gradient(90deg,rgba(20,10,44,.97) 0%,rgba(52,30,104,.92) 62%,rgba(52,30,104,0) 100%);border-color:rgba(246,217,138,.6);box-shadow:0 0 34px rgba(124,92,230,.45),inset 0 0 0 1px rgba(255,233,168,.12)}
+.legend-intro.li-brick::before{background:linear-gradient(180deg,#fff4cf,#f6d98a,#5a43c4)}
+.legend-intro.li-brick .li-ico,.legend-intro.li-brick .li-name{color:#ffe9a8;text-shadow:0 0 14px rgba(246,217,138,.95),0 0 30px rgba(124,92,230,.8),0 2px 0 rgba(0,0,0,.5)}
+.legend-intro.li-brick .li-badge{color:#cbb6ff}
 /* 神话演出：UNO 钟声警报 / 受击 / 结算 */
 .myth-big{position:fixed;inset:0;z-index:190;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
 .myth-big .mb-ring{position:absolute;width:64vmin;height:64vmin;border-radius:50%;border:4px solid rgba(255,220,140,.8);box-shadow:0 0 30px rgba(255,200,90,.6),inset 0 0 30px rgba(255,200,90,.35);animation:mbRing 1.3s ease-out forwards}
@@ -2966,7 +3009,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2764</span>
+          <span class="hc-desc">v2027-01-01.2765</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3048,6 +3091,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2765 · 牌友礼遇改版</div><div class="log-txt">「牌友礼遇」改成商城式分期大页：左侧选第一/二/三期或关注礼，右侧整页展示当期会动的卡套、头像框、称号、UO 与三连三盏灯；补齐三连三套传说皮肤的开局入场播报</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2764 · 首发三连纪念款</div><div class="log-txt">「一键三连」换上玫瑰金小电视，点赞、投币、收藏三枚徽章依次闪亮。「三连应援」头像框同步焕新，已领取的牌友直接换装</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2763 · 外观本地预览开关</div><div class="log-txt">开发者选项新增「预览全部外观」：临时开放全部非神话皮肤/头像框/称号，方便逐套查看卡面动效；跳过神话池与神话品质，纯内存生效，不写存档、云存档与服务器</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2762 · 二/三期限定外观</div><div class="log-txt">三连福利二期「星夜重画」星月夜笔触卡套、头像框、称号，三期「自由拼装」紫金积木卡套、头像框、称号，全部为三连非卖品</div></div>
@@ -3411,42 +3455,19 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   </div></div>
 
   <!-- Toy 礼遇（关注 / 三连） -->
-  <!-- Toy 礼遇（关注 / 三连）：左任务 · 右限定奖励展示 -->
-  <div class="overlay" id="toyGiftOverlay"><div class="modal gift-modal">
-    <div class="gift-head">
-      <h2>🎁 牌友礼遇</h2>
-      <div class="gift-sub">关注作者、或给作者视频一键三连，限定奖励带回家（额外心意，不影响正常游玩）</div>
+  <!-- Toy 礼遇（关注 / 三连）：商城式左侧分期 · 右侧当期独立大页 -->
+  <div class="overlay" id="toyGiftOverlay"><div class="modal gift-modal tf-scene">
+    <div class="tf-top">
+      <div class="tf-brand"><div class="tf-logo">三连</div><div><div class="tf-title">牌友礼遇</div><div class="tf-sub">TRIPLE REWARDS · 每期独立任选投</div></div></div>
+      <div class="tf-top-right"><span class="tf-count" id="giftPhaseCt">已解锁 0/3 期</span><button class="tf-btn" id="giftGoFollow" type="button">去关注</button><button class="tf-btn" id="giftRefresh" type="button">刷新状态</button><button class="tf-btn primary" id="giftClose" type="button">关闭</button></div>
     </div>
-    <div class="gift-cols">
-      <div class="gift-left">
-        <div class="gift-row"><div class="g-info"><div class="g-title">关注作者</div><div class="g-desc">在 B 站关注本 Toy 的作者</div><div class="g-reward">奖励：+800 UO · 称号「牌馆贵宾」</div></div><div class="gift-state" id="giftFollowState">未检测</div></div>
-        <div class="gift-phase-ct" id="giftPhaseCt">三连福利 · 每期独立，任选投</div>
-        <div class="gift-phases" id="giftPhaseList"></div>
-        <div class="gift-note">💡 每期各绑一条视频，点赞 + 投币 + 收藏后点「刷新状态」领当期整套；各期互不干扰，跳着投、全投都随你，限定奖励领取后可在商城对应页面装备</div>
+    <div class="tf-body">
+      <div class="tf-rail">
+        <div class="tf-rail-h">三连福利 <small>SELECT PHASE</small></div>
+        <div class="tf-navs" id="giftPhaseList"></div>
+        <div class="tf-follow" id="tfFollowBox"></div>
       </div>
-      <div class="gift-right">
-        <div class="gift-show">
-          <div class="gs-ribbon">三连礼 · 限定奖励</div>
-          <div class="gs-cards">
-            <div class="gs-card gs-c1"><div class="card red skin-sanlian"><div class="face"><span class="corner tl">7</span><div class="oval"><span>7</span></div><span class="corner br">7</span></div></div></div>
-            <div class="gs-card gs-c2"><div class="card wild skin-sanlian"><div class="face"><span class="corner tl">+4</span><div class="oval"><span>+4</span></div><span class="corner br">+4</span></div></div></div>
-          </div>
-          <div class="gs-cap">限定卡套「一键三连」· 红黄蓝绿四色牌面</div>
-          <div class="gs-bottom">
-            <div class="gs-ava"><div class="avatar-wrap"><div class="avatar" id="giftAvaDemo"></div><div class="frame-ring has fr-sanlian"></div></div><div class="gs-cap">头像框「三连应援」</div></div>
-            <div class="gs-meta">
-              <div class="title-chip tt-legend tt-ach" style="--tc:#ff7a9e;--tc2:#1a2a44">三连之友</div>
-              <div class="gs-uo">🪙 +1500 UO <small>关注礼另 +800 UO</small></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="gift-actions">
-      <button class="btn" id="giftGoFollow">去关注</button>
-      <button class="btn" id="giftGoVideo">去视频页</button>
-      <button class="btn primary" id="giftRefresh">刷新状态</button>
-      <button class="btn" id="giftClose">关闭</button>
+      <div class="tf-main" id="giftMain"></div>
     </div>
   </div></div>
 
@@ -5211,7 +5232,7 @@ function startGame(){
   // ★ 斗地主式开局发牌：先播完 28 张飞牌动画，停顿后再正式开始
   dealOpening(()=>{
     render();
-    if(['meteor','clock','hourglass','astrolabe'].includes(SAVE.equipped.skin||'classic'))setTimeout(()=>showLegendIntro(SAVE.equipped.skin),200);
+    if(['meteor','clock','hourglass','astrolabe','sanlian','starry','workshop'].includes(SAVE.equipped.skin||'classic'))setTimeout(()=>showLegendIntro(SAVE.equipped.skin),200);
     busy=false;render();hint('轮到你了 · 点击亮起的卡牌出牌');SND.turn();startTurnTimer();try{clockStartSweep(curTurnTimeMs());}catch(e){}
     try{if(typeof tutGameBegin==='function')tutGameBegin();}catch(e){}
     [1,2,3].forEach((i,k)=>setTimeout(()=>say(i,pick(LINES.start)),k*320+200));
@@ -9600,44 +9621,94 @@ function grantToyTitle(id){
 }
 function grantToySkin(id){if(!SKINS[id])return;if(SAVE.owned.skins.indexOf(id)<0)SAVE.owned.skins.push(id);}
 function grantToyFrame(id){if(!FRAMES[id])return;if(SAVE.owned.frames.indexOf(id)<0)SAVE.owned.frames.push(id);}
+const TF_THEMES={
+  1:{c:'#ff9dbb',bg:'#3b172a',glow:'rgba(251,114,153,.34)',b:'rgba(251,114,153,.58)',a:'rgba(251,114,153,.22)',en:'FIRST RELEASE',sub:'首发宣传 · 玫瑰金应援纪念'},
+  2:{c:'#f9c94a',bg:'#112346',glow:'rgba(79,131,224,.34)',b:'rgba(249,201,74,.55)',a:'rgba(47,85,184,.26)',en:'STARRY REPAINT',sub:'美术重构 · 星月夜重画'},
+  3:{c:'#b79cff',bg:'#241542',glow:'rgba(124,92,230,.34)',b:'rgba(183,156,255,.55)',a:'rgba(90,67,196,.26)',en:'FREE BUILD',sub:'创意工坊 · 紫金积木拼装'}
+};
+let giftActivePhase=1;
+function tfGoVideo(id){
+  const p=TOY_TRIPLE_PHASES.filter(x=>x.id===id)[0];
+  if(!p||!p.bvid)return;
+  if(TOY.on&&TOY.sdk)TOY.sdk.navigate({type:'video',id:p.bvid}).catch(()=>toast('跳转失败，请到作者视频页手动三连'));
+  else toast('请在 B站 Toy 环境打开后前往视频页三连');
+}
+function tfPhaseState(p){
+  if(!p.bvid)return '<span class="gift-state">筹备中</span>';
+  if(SAVE.toyGifts.phases[p.id])return '<span class="gift-state done">已领取 ✓</span>';
+  if(TOY.tripleByPhase[p.id])return '<span class="gift-state mid">三连达成</span>';
+  const a=TOY.actionsByPhase[p.id]||{};
+  return (a.liked||a.coinCount>0||a.favorited)?'<span class="gift-state mid">差一点</span>':'<span class="gift-state">未检测</span>';
+}
 function renderToyGifts(){
-  const fs=$('giftFollowState');
-  const gv=$('giftGoVideo');if(gv)gv.textContent=TOY.bvid?'去最新一期视频':'去看最新视频';
-  if(fs){
-    if(SAVE.toyGifts.follow){fs.textContent='已领取 ✓';fs.className='gift-state done';}
-    else if(TOY.relation&&TOY.relation.following){fs.textContent='已关注';fs.className='gift-state mid';}
-    else{fs.textContent='未关注';fs.className='gift-state';}
-  }
+  const ct=$('giftPhaseCt');
+  if(ct)ct.textContent='已解锁 '+Object.keys(SAVE.toyGifts.phases).length+'/'+TOY_TRIPLE_PHASES.length+' 期';
+  const followDone=!!SAVE.toyGifts.follow,following=!!(TOY.relation&&TOY.relation.following);
+  const fState=followDone?'<span class="gift-state done">已领取 ✓</span>':following?'<span class="gift-state mid">已关注</span>':'<span class="gift-state">未关注</span>';
   const box=$('giftPhaseList');
   if(box){
     box.innerHTML=TOY_TRIPLE_PHASES.map(p=>{
-      const a=TOY.actionsByPhase[p.id]||{};
+      const t=TF_THEMES[p.id]||TF_THEMES[1],a=TOY.actionsByPhase[p.id]||{};
       const got=!!SAVE.toyGifts.phases[p.id];
-      const triple=!!TOY.tripleByPhase[p.id];
       const dots=p.bvid&&!got?`<span class="gift-dots"><i class="${a.liked?'on':''}"></i><i class="${a.coinCount>0?'on':''}"></i><i class="${a.favorited?'on':''}"></i></span>`:'';
-      const st=!p.bvid?'<span class="gift-state">筹备中</span>'
-        :got?'<span class="gift-state done">已领取 ✓</span>'
-        :triple?'<span class="gift-state mid">三连达成</span>'
-        :(a.liked||a.coinCount>0||a.favorited)?'<span class="gift-state mid">差一点</span>'
-        :'<span class="gift-state">未检测</span>';
-      const go=p.bvid?`<button class="gp-go" data-gpgo="${p.id}" type="button">去三连</button>`:'';
-      return `<div class="gift-phase${p.bvid?'':' pending'}"><div class="gp-info">`
-        +`<div class="gp-title"><span class="gp-no">第 ${p.id} 期</span>${p.label}${dots}</div>`
-        +`<div class="gp-reward">${p.reward}</div></div>${st}${go}</div>`;
+      const skin=SKINS[p.skin]?SKINS[p.skin].name:'限定卡套';
+      return `<div class="gift-phase${p.bvid?'':' pending'}${giftActivePhase===p.id?' active':''}" data-tfp="${p.id}" style="--pf-c:${t.c};--pf-b:${t.b};--pf-a:${t.a}">`
+        +`<span class="gp-no">0${p.id}</span><div class="gp-info"><div class="gp-title">${p.label}${dots}</div><div class="gp-reward">${skin} · +${p.uo} UO</div></div>`
+        +`<i class="gp-dot${got?' done':''}"></i>${p.bvid?`<button class="gp-go" data-gpgo="${p.id}" type="button">去</button>`:''}</div>`;
     }).join('');
-    box.querySelectorAll('[data-gpgo]').forEach(btn=>btn.onclick=()=>{
-      const p=TOY_TRIPLE_PHASES.filter(x=>x.id===+btn.dataset.gpgo)[0];
-      if(!p||!p.bvid)return;
-      if(TOY.on&&TOY.sdk)TOY.sdk.navigate({type:'video',id:p.bvid}).catch(()=>toast('跳转失败，请到作者视频页手动三连'));
-      else toast('请在 B站 Toy 环境打开后前往视频页三连');
-    });
+    box.querySelectorAll('.gift-phase').forEach(el=>el.onclick=()=>{giftActivePhase=+el.dataset.tfp;renderToyGifts();});
+    box.querySelectorAll('[data-gpgo]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();tfGoVideo(+btn.dataset.gpgo);});
   }
-  const ct=$('giftPhaseCt');
-  if(ct){const n=Object.keys(SAVE.toyGifts.phases).length;ct.textContent=`三连福利 · 已解锁 ${n}/${TOY_TRIPLE_PHASES.length} 期，每期独立任选投`;}
+  const fbox=$('tfFollowBox');
+  if(fbox){
+    fbox.innerHTML=`<button class="tf-follow-card${giftActivePhase==='follow'?' active':''}" data-tfp="follow" type="button"><b>🎁 关注礼</b><small>+800 UO · 称号「牌馆贵宾」</small><span id="giftFollowState" class="${followDone?'gift-state done':following?'gift-state mid':'gift-state'}">${followDone?'已领取 ✓':following?'已关注':'未关注'}</span></button>`;
+    const fc=fbox.querySelector('.tf-follow-card');
+    if(fc)fc.onclick=()=>{giftActivePhase='follow';renderToyGifts();};
+  }
+  const main=$('giftMain');if(!main)return;
+  const avaUrl=AVATARS[3]||'';
+  if(giftActivePhase==='follow'){
+    main.innerHTML=`<div class="tf-hero" data-no="★" style="--pf-c:#ffe9a8;--pf-bg:#2c1a0c;--pf-glow:rgba(255,220,140,.28);--pf-b:rgba(246,217,138,.5)">
+      <div class="tf-hero-num">★</div><div class="tf-hero-txt"><h3>关注礼</h3><p>在 B 站关注本 Toy 的作者，即赠一份常驻心意（额外奖励，不影响正常游玩）</p></div>${fState}</div>
+      <div class="tf-stage" style="--pf-b:rgba(246,217,138,.38);--pf-glow:rgba(255,220,140,.18)">
+        <div class="tf-side"><div class="tf-side-row"><div class="tf-ava"><div class="avatar-wrap"><div class="avatar" id="giftAvaDemo" style="background-image:url(&quot;${avaUrl}&quot;)"></div><div class="frame-ring has fr-ivory"></div></div><small>牌馆贵宾</small></div>
+        <div class="tf-side-meta"><div class="title-chip tt-legend" style="--tc:#ffd76a;--tc2:#6b4212">牌馆贵宾</div><div class="tf-uo">🪙 +800 UO</div></div></div>
+        <div class="tf-note">领取后在商城「称号」页装备；关注礼与三期三连福利互不冲突，可分别领取</div></div>
+      <div class="tf-progress"><div class="tf-lamps"><span class="tf-lamp${followDone?' on':''}">${fState} · 关注作者即得</span></div><div class="tf-progress-btns"><button class="tf-go" id="giftGoFollowMain" type="button">去关注</button></div></div>`;
+    const gfm=$('giftGoFollowMain');if(gfm)gfm.onclick=()=>$('giftGoFollow').click();
+    return;
+  }
+  const p=TOY_TRIPLE_PHASES.filter(x=>x.id===giftActivePhase)[0]||TOY_TRIPLE_PHASES[0];
+  const t=TF_THEMES[p.id]||TF_THEMES[1],a=TOY.actionsByPhase[p.id]||{};
+  const skin=SKINS[p.skin],frame=FRAMES[p.frame],chip=TITLES[p.chip]||TITLES.triple;
+  const vars=`--pf-c:${t.c};--pf-bg:${t.bg};--pf-glow:${t.glow};--pf-b:${t.b};--pf-a:${t.a}`;
+  const cards=`<div class="tf-cards"><div class="c1">${cardHTML({type:'num',value:7,color:'red'},true,p.skin)}</div><div class="c2">${cardHTML({type:'wd4',color:'wild'},true,p.skin)}</div><div class="c3">${cardHTML(null,false,p.skin)}</div></div>`;
+  main.innerHTML=`<div class="tf-hero" data-no="0${p.id}" style="${vars}">
+      <div class="tf-hero-num">0${p.id}</div><div class="tf-hero-txt"><h3>第 ${p.id} 期 · ${p.label}</h3><p>${t.sub}${p.bvid?' · 点赞 + 投币 + 收藏即领当期整套':''}</p>${p.bvid?`<span class="tf-bv">${p.bvid}</span>`:''}</div>${tfPhaseState(p)}</div>
+    <div class="tf-stage" style="${vars}">${cards}
+      <div class="tf-side"><div class="tf-side-row"><div class="tf-ava"><div class="avatar-wrap"><div class="avatar" id="giftAvaDemo" style="background-image:url(&quot;${avaUrl}&quot;)"></div><div class="frame-ring has fr-${p.frame}"></div></div><small>${frame?frame.name:'限定头像框'}</small></div>
+        <div class="tf-side-meta"><div class="title-chip tt-legend${chip.toy?' tt-ach':''}" style="--tc:${chip.color||'#ffd76a'};--tc2:${chip.color2||'#1a2a44'}">${chip.text}</div><div class="tf-uo">🪙 +${p.uo} UO</div></div></div>
+        <div class="tf-note">卡面、头像框与称号均为该期三连非卖品，领取后可在典藏阁对应页面装备</div></div></div>
+    <div class="tf-items">
+      <div class="tf-item"><b>卡套「${skin?skin.name:'限定卡套'}」</b><small>${skin?skin.desc:'当期限定卡套'}</small></div>
+      <div class="tf-item"><b>头像框「${frame?frame.name:'限定头像框'}」</b><small>${frame?frame.desc:'当期限定头像框'}</small></div>
+      <div class="tf-item"><b>称号「${chip.text}」</b><small>传说品质 · 当期三连纪念</small></div>
+      <div class="tf-item"><b>🪙 +${p.uo} UO</b><small>三连达成即自动到账</small></div>
+    </div>
+    <div class="tf-progress">
+      <div class="tf-lamps">
+        <span class="tf-lamp${a.liked?' on':''}"><i class="gift-ic${a.liked?' on':''}" id="giftIcLike"></i>点赞</span>
+        <span class="tf-lamp${a.coinCount>0?' on':''}"><i class="gift-ic${a.coinCount>0?' on':''}" id="giftIcCoin"></i>投币</span>
+        <span class="tf-lamp${a.favorited?' on':''}"><i class="gift-ic${a.favorited?' on':''}" id="giftIcFav"></i>收藏</span>
+      </div>
+      <div class="tf-progress-btns"><button class="tf-go" id="giftGoVideo" data-tf-go="${p.id}" type="button"${p.bvid?'':' disabled'}>${p.bvid?'去三连':'筹备中'}</button></div>
+    </div>
+    <div class="tf-note">💡 每期各绑一条视频，点亮点赞 + 投币 + 收藏后点右上角「刷新状态」自动领当期整套；跳着投、全投都随你，各期互不干扰</div>`;
+  const gv=$('giftGoVideo');if(gv)gv.onclick=()=>tfGoVideo(+gv.dataset.tfGo);
 }
 function openToyGifts(){
   if(!TOY.on)return;
-  const ga=$('giftAvaDemo');if(ga)ga.style.backgroundImage='url("'+AVATARS[3]+'")';
+  giftActivePhase=1;
   $('toyGiftOverlay').classList.add('show');
   renderToyGifts();
   checkToyGifts(false);
@@ -9654,14 +9725,6 @@ $('giftGoFollow').onclick=()=>{
   }
   toast('作者主页尚未绑定：请在 B站 App 搜索作者关注，或把主页链接发给作者配置');
 };
-$('giftGoVideo').onclick=()=>{
-  const bv=TOY.bvid||TOY_CFG.bvid||'';
-  if(bv&&TOY.on&&TOY.sdk){
-    TOY.sdk.navigate({type:'video',id:bv}).catch(()=>toast('跳转失败，请到作者视频页手动三连'));
-    return;
-  }
-  toast('暂未取到作者视频，请点「刷新状态」或到作者主页完成三连');
-};
 toyBoot();
 
 
@@ -9675,6 +9738,9 @@ function showLegendIntro(skinId){
     meteor:{badge:'LEGENDARY · 传说卡套',name:'陨星熔核',sub:'星火已点燃 · 本局生效',ico:'◆',cls:''},
     hourglass:{badge:'LEGENDARY · 传说皮肤',name:'流沙时计',sub:'时间为你慢下来 · 本局生效',ico:'◆',cls:' li-gold'},
     astrolabe:{badge:'LEGENDARY · 传说皮肤',name:'星轨怀表',sub:'星轨为你指路 · 本局生效',ico:'✦',cls:' li-star'},
+    sanlian:{badge:'LEGENDARY · 三连首发',name:'一键三连',sub:'点赞投币收藏 · 本局生效',ico:'♥',cls:' li-rose'},
+    starry:{badge:'LEGENDARY · 三连二期',name:'星夜重画',sub:'群青与铬黄 · 本局生效',ico:'✦',cls:' li-night'},
+    workshop:{badge:'LEGENDARY · 三连三期',name:'自由拼装',sub:'紫金积木已就位 · 本局生效',ico:'◆',cls:' li-brick'},
     clock:{badge:'MYTHIC · 神话限定',name:'黄铜大本钟',sub:'全服编号 No.'+pad3(SAVE.pool&&SAVE.pool.myth&&SAVE.pool.myth.serial)+' · 钟声已敲响',ico:'♛',cls:' li-myth'}
   };
   const m=M[skin]||M.meteor;
@@ -11041,7 +11107,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2764';
+window.__BUILD__='2027-01-01.2765';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

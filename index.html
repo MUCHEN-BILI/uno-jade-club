@@ -3021,7 +3021,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2759</span>
+          <span class="hc-desc">v2027-01-01.2760</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3103,6 +3103,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2760 · 活动横幅渐变修正</div><div class="log-txt">模式公投与三连之友的活动横幅改为从插画取色的横向渐变并羽化衔接，去掉原来的纯色块和硬切线</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2759 · 三连绑定切换</div><div class="log-txt">三连之友活动绑定的视频切到最新更新速递，点赞投币收藏现在算新视频上的了</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2756 · AI 帮你写模组</div><div class="log-txt">导入导出页新增「复制 AI 提示词」：一键复制一份完整规范（含全部格式限制、13 种预设效果与脚本 API 文档），发给任意 AI 并补一句想要的玩法，AI 就能产出模组包 JSON；粘贴导入支持直接贴 AI 原话，自动提取 JSON、越界数值自动钳制。脚本 api 新增 setDir / shuffleDeck / deckCount / discardCount / discardPile / selfHand / discardCard。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2755 · 模组卡自定义脚本</div><div class="log-txt">创意工坊卡牌效果新增「自定义脚本」：直接写 JS 代码，运行时通过 api 摸牌、偷牌、弃牌、跳过、反转、连击、改色、换手、传牌、大洗牌、回溯、查手牌与顶牌等，自由组合出预设之外的玩法。脚本只在本地模组局执行，写错只弹提示不毁牌局，别写死循环。编辑页新增「脚本 API 速查」，官方模板新增「炼金工坊」脚本示例。</div></div>
@@ -8121,9 +8122,9 @@ function openChangelog(){const o=$('logOverlay');if(o)o.classList.add('show');}
 function closeChangelog(){const o=$('logOverlay');if(o)o.classList.remove('show');}
 /* 首页活动展示轮播：投票排首位且停留更久，点击投票轮次直达公投页 */
 const HALL_EVENTS=[
-  {art:'assets/salon/event-vote.webp',ground:'#0b3b2b',en:'VOTE NOW',name:'模式公投',desc:'5 天公投 · 下个模式你定',tag:'去投票',vote:true,sec:9},
+  {art:'assets/salon/event-vote.webp',ground:'#06251c',en:'VOTE NOW',name:'模式公投',desc:'5 天公投 · 下个模式你定',tag:'去投票',vote:true,sec:9},
   {art:'assets/salon/events.webp',ground:'#102339',en:'EVENTS',name:'活动展示',desc:'神话池 · 三连之友',tag:'',vote:false,sec:6},
-  {art:'assets/salon/event-sanlian.webp',ground:'#f5a2c7',en:'EVENTS',name:'三连之友',desc:'三连解锁限定卡套与称号',tag:'',vote:false,sec:6}
+  {art:'assets/salon/event-sanlian.webp',ground:'#7c2e52',en:'EVENTS',name:'三连之友',desc:'三连解锁限定卡套与称号',tag:'',vote:false,sec:6}
 ];
 let hallEvIdx=-1,hallEvTimer=null;
 function hallEventSet(i){
@@ -11004,7 +11005,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2759';
+window.__BUILD__='2027-01-01.2760';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

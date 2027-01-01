@@ -42,7 +42,7 @@
 .card.skin-arcade{--motion:pixelScan 1.85s linear}
 .card.skin-glacier{--motion:polarLight 3.6s ease-in-out alternate}
 .card.skin-rankapex{--motion:crownStar 2.9s ease-in-out}
-.card.skin-sanlian{--motion:cheerHeart 2.1s ease-out}
+.card.skin-sanlian{--motion:tripleGlint 2.7s ease-in-out}
 .card.skin-hourglass{--motion:sandFall 1.3s linear}
 .card.skin-astrolabe{--motion:brassRotor 6.8s linear}
 .card.skin-clock{--motion:brassRotor 12s steps(60)}
@@ -65,8 +65,16 @@ body .card.skin-glacier:not(.back)::after{top:0;left:-30%;width:160%;height:47%;
 @keyframes polarLight{0%{transform:translate(-29%,-15%) skewX(-12deg);opacity:.64}50%{opacity:1}100%{transform:translate(28%,2%) skewX(16deg);opacity:.85}}
 body .card.skin-rankapex:not(.back)::after{width:28px;height:28px;left:calc(50% - 14px);top:9%;background:#fffee0;clip-path:polygon(50% 0,57% 38%,82% 18%,63% 43%,100% 50%,63% 57%,82% 82%,56% 63%,50% 100%,44% 63%,18% 82%,37% 57%,0 50%,37% 43%,18% 18%,44% 38%)}
 @keyframes crownStar{0%{opacity:.26;transform:scale(.42)}42%{opacity:1;transform:rotate(90deg) scale(1.3)}75%{opacity:.78;transform:rotate(153deg) scale(.74)}100%{opacity:.26;transform:rotate(180deg) scale(.42)}}
-body .card.skin-sanlian:not(.back)::after{content:'♥';font:900 18px/1 Arial;color:#ff4c90;text-shadow:0 1px 2px white,0 -1px 2px white;left:74%;top:40%}
-@keyframes cheerHeart{0%{transform:scale(.4);opacity:0}24%{opacity:1;transform:translate(-4px,-12px) scale(1.1)}70%{opacity:1}100%{transform:translate(4px,-50px) rotate(16deg);opacity:0}}
+body .card.skin-sanlian:not(.back)::after{left:19px;top:103px;width:28px;height:28px;background:url(sanlian-glint.webp) center/contain no-repeat}
+@keyframes tripleGlint{
+  0%,100%{transform:translateX(0) scale(.65);opacity:0}
+  11%,19%{transform:translateX(0);opacity:1}
+  27%{transform:translateX(10px) scale(.64);opacity:.25}
+  35%,43%{transform:translateX(20px);opacity:1}
+  51%{transform:translateX(30px) scale(.64);opacity:.25}
+  59%,70%{transform:translateX(40px);opacity:1}
+  83%{transform:translateX(40px) scale(1.35);opacity:0}
+}
 body .card.skin-hourglass:not(.back)::after{left:62%;width:4px;top:45%;height:16%;background:repeating-linear-gradient(#fffbc6 0 2px,#ffbc3870 2px 4px,transparent 4px 6px);border-radius:50%;box-shadow:0 0 4px #ffc94c}
 @keyframes sandFall{0%{opacity:.28;transform:translateY(-6px)}38%,80%{opacity:1}100%{opacity:.28;transform:translateY(9px)}}
 body .card.skin-astrolabe:not(.back)::after,body .card.skin-clock:not(.back)::after{top:49%;left:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:radial-gradient(circle at 50% 5%,#fff 1px,#ffde8c 2px,#f5b62f66 4px,transparent 6px),radial-gradient(circle at 50% 95%,#d2ffff 1px,#52caff 2px,transparent 4px)}

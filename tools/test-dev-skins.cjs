@@ -94,8 +94,18 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     for (const k of flags.needTitles) assert.ok(on.owned.titles.includes(k), '缺称号 ' + k);
     assert.ok(flags.btn.includes('退出'));
 
-    // 商城装备两套新皮肤，验证动效在运行且全程零写入
+    // 商城实际装备三期皮肤，验证动效在运行且全程零写入
     await page.evaluate(() => openShop());
+    await page.click('.buy-btn[data-id="sanlian"]');
+    assert.equal(await page.evaluate(() => SAVE.equipped.skin), 'sanlian');
+    assert.equal(await page.locator('#stage.fx-sanlian').count(), 1);
+    const tripleMotion = await page.locator('#shopOverlay .skin-card .card.skin-sanlian:not(.back)').first().evaluate(c => {
+      const s = getComputedStyle(c, '::after');
+      return [s.animationName, s.animationPlayState, s.pointerEvents];
+    });
+    assert.deepEqual(tripleMotion, ['tripleGlint', 'running', 'none']);
+    assert.equal((await snap()).raw, before.raw, '一期试穿不得写 localStorage');
+
     await page.click('.buy-btn[data-id="starry"]');
     await page.waitForTimeout(80);
     assert.equal(await page.evaluate(() => SAVE.equipped.skin), 'starry');
@@ -141,7 +151,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     assert.equal(await page.locator('#devPreviewNote:visible').count(), 0);
 
     assert.deepEqual(errors, []);
-    console.log('PASS 预览全部外观：非神话全解锁 / 神话池与神话品质全跳过 / starry=brassRotor & workshop=rewardLatch 动效运行 / 本地存档·云存档·服务器零写入 / 退出精确还原');
+    console.log('PASS 预览全部外观：非神话全解锁 / 神话池与神话品质全跳过 / sanlian=tripleGlint & starry=brassRotor & workshop=rewardLatch 动效运行 / 本地存档·云存档·服务器零写入 / 退出精确还原');
   } finally {
     await browser.close();
     server.close();

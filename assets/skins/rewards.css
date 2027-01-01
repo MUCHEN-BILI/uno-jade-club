@@ -1,48 +1,48 @@
 /* 三连限定。牌色底材、中心结构、动态饰件与字形分层，游戏及预览共用。 */
 .card.skin-starry{--art:url(starry-ground.webp);--edge:#fbce66;--ink:#09173b}
 .card.skin-workshop{--art:url(workshop-ground.webp);--edge:#eac177;--ink:#170d32}
-.card:is(.skin-starry,.skin-workshop){--slot:0%;--enamel:#a9102c;--light:#ff6969;overflow:hidden;border:0;border-radius:11px;background:var(--ink);box-shadow:0 2px 0 #432613,0 6px 11px #0008}
-.card:is(.skin-starry,.skin-workshop).yellow{--slot:20%;--enamel:#a85a05;--light:#ffe363}
-.card:is(.skin-starry,.skin-workshop).blue{--slot:40%;--enamel:#1145aa;--light:#58b8ff}
-.card:is(.skin-starry,.skin-workshop).green{--slot:60%;--enamel:#006947;--light:#62ffd1}
-.card:is(.skin-starry,.skin-workshop).wild:not(.chosen){--slot:80%;--enamel:#291759;--light:#c5aaff}
-.card:is(.skin-starry,.skin-workshop).back{--slot:100%}
-.card:is(.skin-starry,.skin-workshop)>.face{inset:0;border:0;background:var(--art) var(--slot) 0 / 600% 100% no-repeat}
-.card:is(.skin-starry,.skin-workshop)::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--edge),inset 0 0 0 3px var(--ink),inset 0 0 0 3.8px #ffdc8985,inset 0 -9px 13px #0a051773;background:linear-gradient(117deg,#fffbdd30,transparent 29%)}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop){--slot:0%;--enamel:#a9102c;--light:#ff6969;overflow:hidden;border:0;border-radius:11px;background:var(--ink);box-shadow:0 2px 0 #432613,0 6px 11px #0008}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).yellow{--slot:20%;--enamel:#a85a05;--light:#ffe363}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).blue{--slot:40%;--enamel:#1145aa;--light:#58b8ff}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).green{--slot:60%;--enamel:#006947;--light:#62ffd1}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).wild:not(.chosen){--slot:80%;--enamel:#291759;--light:#c5aaff}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).back{--slot:100%}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face{inset:0;border:0;background:var(--art) var(--slot) 0 / 600% 100% no-repeat}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--edge),inset 0 0 0 3px var(--ink),inset 0 0 0 3.8px #ffdc8985,inset 0 -9px 13px #0a051773;background:linear-gradient(117deg,#fffbdd30,transparent 29%)}
 .card.skin-workshop::before{border-radius:8px;box-shadow:inset 0 0 0 1.3px #ffdf9e,inset 0 0 0 3.3px #251545,inset 0 0 0 4px #bea3ff,inset -3px -6px 16px #100528ba}
 .card.skin-workshop{border-radius:8px}
-.card:is(.skin-starry,.skin-workshop):not(.back)>.face>.oval{transform:none;border:0;box-shadow:none;background:none;z-index:2;width:66px;height:66px}
-.card:is(.skin-starry,.skin-workshop)>.face>.oval::before{content:'';position:absolute;inset:2px;box-shadow:0 2px 5px #03031aab,inset 0 0 0 2px #0a112e,inset 0 0 0 3px #ffda8070,inset -4px -6px 12px #050828a8;background:radial-gradient(ellipse at 35% 12%,var(--enamel),#101737 78%);border:1.5px solid var(--edge)}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop):not(.back)>.face>.oval{transform:none;border:0;box-shadow:none;background:none;z-index:2;width:66px;height:66px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.oval::before{content:'';position:absolute;inset:2px;box-shadow:0 2px 5px #03031aab,inset 0 0 0 2px #0a112e,inset 0 0 0 3px #ffda8070,inset -4px -6px 12px #050828a8;background:radial-gradient(ellipse at 35% 12%,var(--enamel),#101737 78%);border:1.5px solid var(--edge)}
 .card.skin-starry>.face>.oval::after{content:'';position:absolute;inset:6px;border-left:2px solid #fff0a6;border-radius:50%;transform:rotate(-36deg);opacity:.82}
-.card:is(.skin-starry,.skin-workshop)>.face>.oval>span{transform:none;position:relative;z-index:2;color:#fffae2;font:italic 900 42px/1 Georgia,serif;letter-spacing:-1px;text-shadow:0 1px #efbd68,0 3px 2px #07031d;top:-5px;left:-1px}
-.card:is(.skin-starry,.skin-workshop)>.face>.corner{display:grid;place-items:center;width:26px;height:28px;z-index:6;color:#fffefa;background:var(--enamel);font:italic 900 21px/1 Georgia,serif;text-shadow:0 1px 2px #000b;border:1px solid #ffe4a3;border-radius:6px 4px 12px 4px;box-shadow:0 1px 3px #030926cd,inset 0 -6px 7px #12081955}
-.card:is(.skin-starry,.skin-workshop)>.face>.corner.tl{top:4px;left:4px}
-.card:is(.skin-starry,.skin-workshop)>.face>.corner.br{bottom:4px;right:4px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.oval>span{transform:none;position:relative;z-index:2;color:#fffae2;font:italic 900 42px/1 Georgia,serif;letter-spacing:-1px;text-shadow:0 1px #efbd68,0 3px 2px #07031d;top:-5px;left:-1px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.corner{display:grid;place-items:center;width:26px;height:28px;z-index:6;color:#fffefa;background:var(--enamel);font:italic 900 21px/1 Georgia,serif;text-shadow:0 1px 2px #000b;border:1px solid #ffe4a3;border-radius:6px 4px 12px 4px;box-shadow:0 1px 3px #030926cd,inset 0 -6px 7px #12081955}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.corner.tl{top:4px;left:4px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.corner.br{bottom:4px;right:4px}
 .card.skin-workshop>.face>.corner{border-radius:3px;font:900 20px/1 Arial,sans-serif}
 .card.skin-workshop>.face>.oval::before{inset:0;border-radius:9px;background:linear-gradient(155deg,#503c75,#1c1039 44%,#0c081e);box-shadow:0 0 0 2px #120625,inset 0 0 0 3px #281845,inset 0 0 0 4px #8361c8,inset 0 -8px 12px #05041a}
 .card.skin-workshop>.face>.oval::after{content:'';position:absolute;inset:-11px;background:url(workshop-mount.webp) center/contain no-repeat;pointer-events:none}
 .card.skin-workshop>.face>.oval>span{top:0;left:0;font:900 44px/1 Arial,sans-serif;letter-spacing:-1px;text-shadow:0 2px #935428,0 4px #09051d}
-.card:is(.skin-starry,.skin-workshop).wild:not(.chosen)>.face>.oval::before{background:radial-gradient(closest-side,var(--ink) 78%,transparent 81%),conic-gradient(from -45deg,#ec304a 25%,#fcbd19 0 50%,#0fbd7d 0 75%,#2e85ef 0);box-shadow:0 0 0 1px #071023}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).wild:not(.chosen)>.face>.oval::before{background:radial-gradient(closest-side,var(--ink) 78%,transparent 81%),conic-gradient(from -45deg,#ec304a 25%,#fcbd19 0 50%,#0fbd7d 0 75%,#2e85ef 0);box-shadow:0 0 0 1px #071023}
 .card.skin-workshop.wild:not(.chosen)>.face>.oval::before{background:conic-gradient(from 0deg,#ff4462 25%,#ffc135 0 50%,#29dd9f 0 75%,#3395ff 0)}
 .card.skin-workshop.wild:not(.chosen)>.face>.oval>span{width:48px;height:48px;display:grid;place-items:center;background:#18102c;border-radius:4px}
-.card:is(.skin-starry,.skin-workshop):is(.wild,[data-t=draw2])>.face>.oval>span{font:bold 30px/1 Arial,sans-serif;letter-spacing:-1px;top:0;left:0}
-.card:is(.skin-starry,.skin-workshop)>.face>.oval>span.sym{font:900 32px/1 'Segoe UI Symbol',Arial,sans-serif;top:0;left:0}
-.card:is(.skin-starry,.skin-workshop)>.face>.oval>span.long{font-size:25px;letter-spacing:-1.2px}
-.card:is(.skin-starry,.skin-workshop):not([data-t=num])>.face>.corner{font:900 16px/1 Arial,'Segoe UI Symbol',sans-serif;letter-spacing:-1px}
-.card:is(.skin-starry,.skin-workshop)[data-t=wd12]>.face>.corner{font-size:13px}
-.card:is(.skin-starry,.skin-workshop).back::after,.card:is(.skin-starry,.skin-workshop).back>.face::before{display:none}
-.card:is(.skin-starry,.skin-workshop).back>.face::after{content:'UNO';position:relative;inset:auto;font:italic 900 26px/1 Georgia;letter-spacing:-1.5px;color:#ffefab;transform:rotate(-12deg);text-shadow:0 2px #603400,0 0 4px #030722,0 0 8px #050621;z-index:2}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop):is(.wild,[data-t=draw2])>.face>.oval>span{font:bold 30px/1 Arial,sans-serif;letter-spacing:-1px;top:0;left:0}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.oval>span.sym{font:900 32px/1 'Segoe UI Symbol',Arial,sans-serif;top:0;left:0}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)>.face>.oval>span.long{font-size:25px;letter-spacing:-1.2px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop):not([data-t=num])>.face>.corner{font:900 16px/1 Arial,'Segoe UI Symbol',sans-serif;letter-spacing:-1px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop)[data-t=wd12]>.face>.corner{font-size:13px}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).back::after,.card:is(.skin-starry,.skin-workshop).back>.face::before{display:none}
+.card:is(.skin-sanlian,.skin-starry,.skin-workshop).back>.face::after{content:'UNO';position:relative;inset:auto;font:italic 900 26px/1 Georgia;letter-spacing:-1.5px;color:#ffefab;transform:rotate(-12deg);text-shadow:0 2px #603400,0 0 4px #030722,0 0 8px #050621;z-index:2}
 .card.skin-workshop.back>.face::after{top:18px;font:900 19px/1 Arial,sans-serif;letter-spacing:1px;transform:none;background:#20123d;border:1px solid #ecb962;padding:3px 7px;border-radius:4px}
 body .card.skin-starry:not(.back)::after{left:50%;top:50%;width:88px;height:88px;margin:-44px;background:url(starry-comets.webp) center/contain no-repeat}
 body .card.skin-workshop:not(.back)::after{left:50%;top:13px;margin-left:-21px;width:42px;height:29px;background:url(workshop-latch.webp) center/contain no-repeat}
 @keyframes rewardLatch{0%{transform:translateY(-5px);opacity:.92}32%{transform:translateY(2px)}42%{transform:translateY(6px);opacity:1}49%{transform:translateY(4px)}62%{transform:translateY(6px);opacity:1}100%{transform:translateY(-5px);opacity:.92}}
-.hand .card:is(.skin-starry,.skin-workshop).playable{outline:2px solid #fff0a2;outline-offset:1px}
-.discard-slot .card:is(.skin-starry,.skin-workshop){box-shadow:0 2px 0 var(--edge),0 9px 16px #03050ebd}
-.frame-ring.has:is(.fr-starry,.fr-workshop){border:0;box-shadow:none}
-.frame-ring.has:is(.fr-starry,.fr-workshop)::before{content:'';inset:-13%;opacity:1;border:0;border-radius:0;animation:none;background:center/contain no-repeat}
+.hand .card:is(.skin-sanlian,.skin-starry,.skin-workshop).playable{outline:2px solid #fff0a2;outline-offset:1px}
+.discard-slot .card:is(.skin-sanlian,.skin-starry,.skin-workshop){box-shadow:0 2px 0 var(--edge),0 9px 16px #03050ebd}
+.frame-ring.has:is(.fr-sanlian,.fr-starry,.fr-workshop){border:0;box-shadow:none}
+.frame-ring.has:is(.fr-sanlian,.fr-starry,.fr-workshop)::before{content:'';inset:-13%;opacity:1;border:0;border-radius:0;animation:none;background:center/contain no-repeat}
 .frame-ring.has.fr-starry::before{background-image:url(starry-ring.webp)}
 .frame-ring.has.fr-workshop::before{background-image:url(workshop-ring.webp)}
-#stage.fx-starry .table,#stage.fx-workshop .table{box-shadow:0 0 0 8px var(--rim),0 0 0 10px var(--piping),0 0 0 13px #0b0b1d,0 0 0 15px #efc773,0 28px 64px #000a,inset 0 0 82px var(--rim)}
+#stage.fx-sanlian .table,#stage.fx-starry .table,#stage.fx-workshop .table{box-shadow:0 0 0 8px var(--rim),0 0 0 10px var(--piping),0 0 0 13px #0b0b1d,0 0 0 15px #efc773,0 28px 64px #000a,inset 0 0 82px var(--rim)}
 #stage.fx-starry .table{--rim:#0a2045;--piping:#588fc8}
 #stage.fx-workshop .table{--rim:#221443;--piping:#b89bf2}
 .skin-fx:is(.starry,.workshop)::before{content:'';position:absolute;inset:0;pointer-events:none}
@@ -53,3 +53,22 @@ body .card.skin-workshop:not(.back)::after{left:50%;top:13px;margin-left:-21px;w
 .skin-fx.workshop i.b{border:1px solid currentColor;background:none}
 @keyframes starryRise{0%{transform:translate(0,0);opacity:0}18%,70%{opacity:.88}50%{transform:translate(36px,-370px) rotate(88deg)}100%{transform:translate(-15px,-800px) rotate(155deg);opacity:0}}
 @keyframes workshopRise{0%{transform:translate(0,0);opacity:0}14%,70%{opacity:.85}100%{transform:translate(36px,-800px) rotate(180deg);opacity:0}}
+
+/* 首发纪念款。三枚徽章中心与 edition.css 的高光轨迹对齐。 */
+.card.skin-sanlian{--art:url(sanlian-ground.webp);--edge:#ffd3e1;--ink:#4d1234}
+.card.skin-sanlian::before{box-shadow:inset 0 0 0 1px #ffdcb2;background:none}
+.card.skin-sanlian>.face::before{content:'';position:absolute;inset:29px 11px auto;width:84px;height:100px;background:url(sanlian-badge.webp) center/contain no-repeat;border:none;z-index:1;pointer-events:none}
+.card.skin-sanlian:not(.back)>.face>.oval,.card.skin-sanlian.back>.face::after{position:absolute;inset:49px auto auto 21px;transform:none;width:64px;height:50px;border-radius:11px;background:linear-gradient(154deg,#ffeadc,#fffaf7 35%,#fff4f9 70%,#f4c8d4);box-shadow:inset 0 3px 7px #68203166;z-index:0}
+.card.skin-sanlian>.face>.oval::before{display:none}
+.card.skin-sanlian>.face>.oval>span{top:0;left:0;color:var(--enamel);text-shadow:0 1px #fff,0 2px 1px #bf667b70}
+.card.skin-sanlian[data-t=num]>.face>.oval>span{top:-6px;left:-1px;font-size:40px}
+.card.skin-sanlian[data-t=num]>.face>.corner{padding-bottom:5px}
+.card.skin-sanlian.wild:not(.chosen)>.face>.oval{background:radial-gradient(ellipse closest-side,#31132f 82%,transparent 86%),conic-gradient(#ff3459 25%,#ffc32c 0 50%,#00bb80 0 75%,#2682ea 0)}
+.card.skin-sanlian.wild:not(.chosen)>.face>.oval>span{color:#fff8ed;text-shadow:0 1px 2px #27072c}
+.card.skin-sanlian.back>.face::after{content:'UNO';display:grid;place-items:center;font:italic 900 23px/1 Georgia,serif;letter-spacing:-1px;color:#ad2352;text-shadow:0 1px #fff,0 2px #edb58f}
+.card.skin-sanlian>.face>.corner{border-radius:7px 3px 11px 3px;border-color:#fff2bf;box-shadow:0 1px 3px #4c132abc,inset 0 0 0 1px #ffbfa477}
+.frame-ring.has.fr-sanlian::before{background-image:url(sanlian-ring.webp)}
+#stage.fx-sanlian .table{--rim:#45152e;--piping:#ff99b2}
+.skin-fx.bili::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 8% 110%,#fb72993d,transparent 44%),radial-gradient(ellipse at 88% -15%,#ffcf912e,transparent 45%)}
+.skin-fx.bili i{top:auto;bottom:-24px;animation-name:biliRise;opacity:0;text-shadow:0 0 5px currentColor}
+@keyframes biliRise{0%{transform:translate(0,0);opacity:0}15%,70%{opacity:.85}52%{transform:translate(-26px,-405px) rotate(40deg)}100%{transform:translate(17px,-800px) rotate(110deg);opacity:0}}

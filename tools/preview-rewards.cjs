@@ -34,7 +34,7 @@ body{margin:0;width:1600px;height:1080px;overflow:hidden;background:radial-gradi
 .meta{display:flex;gap:60px;align-items:center}
 .av,.tt{display:flex;align-items:center;gap:16px}.lb{font-size:13px;color:#d9c9a6}
 .avatar-wrap{width:66px;height:66px;position:relative}
-</style></head><body><div class="wrap">
+</style><link rel="stylesheet" href="../../assets/skins/edition.css"><link rel="stylesheet" href="../../assets/skins/rewards.css"></head><body><div class="wrap">
 <div class="hd">三连福利 · 三期限定外观实机预览</div>
 <div class="cols">
 ${col('一键三连 / 三连之友', '一期 · 首发宣传 · 粉白应援', 'sanlian', '#fb7299', '#ff7a9e', '#1a2a44')}
@@ -42,6 +42,7 @@ ${col('星夜重画 / 星夜画友', '二期 · 美术重构 · 梵高星月夜'
 ${col('自由拼装 / 工坊造物师', '三期 · 创意工坊 · 紫金积木', 'workshop', '#b79cff', '#ffe9a8', '#5a43c4')}
 </div></div></body></html>`;
 const f = path.join(OUT, 'reward-preview.html');
+fs.mkdirSync(OUT,{recursive:true});
 fs.writeFileSync(f, page);
 (async () => {
   const b = await chromium.launch({ channel: 'msedge', headless: true });

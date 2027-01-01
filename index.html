@@ -1048,73 +1048,6 @@ button{font-family:inherit}
 .gift-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 
 
-/* ══ 限定奖励款：一键三连 · B站应援卡套（Toy 三连礼专属，不进商城/盲盒） ══
-   卡面：四色漆面保留（颜色照旧可辨）+ 粉白「小电视」边框 + 白屏粉环 + 底部三连图标（白 = 未点亮态） */
-.card.skin-sanlian:not(.back){border-radius:14px;border-color:#fb7299;
-  box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 18px rgba(251,114,153,.6),0 10px 24px rgba(0,0,0,.55)}
-.card.skin-sanlian:not(.back) .face{background:
-  linear-gradient(160deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 22%,transparent 45%),
-  linear-gradient(0deg,rgba(251,114,153,.42) 0%,transparent 26%),
-  radial-gradient(rgba(255,255,255,.3) 1.6px,transparent 1.9px) 0 0/16px 16px,
-  radial-gradient(120% 90% at 26% 16%,rgba(255,255,255,.25),transparent 55%)}
-.card.skin-sanlian:not(.back) .face::after{content:"";position:absolute;inset:4px;border-radius:8px;pointer-events:none;
-  border:2px solid rgba(255,255,255,.92);box-shadow:inset 0 0 10px rgba(251,114,153,.35),0 0 6px rgba(255,255,255,.35)}
-.card.skin-sanlian:not(.back) .face::before{content:"";position:absolute;left:0;right:0;bottom:5px;height:14px;pointer-events:none;z-index:4;
-  background:
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M3%2010h3.4v10H3zM7.6%2010l3.8-6.4c.5-.8%201.8-.8%202.3.1.4.7.3%201.6-.1%202.4l-1.4%203.4h6.3c1.4%200%202.4%201.2%202.2%202.5l-1%206c-.2%201.2-1.2%202-2.4%202H7.6z%22%2F%3E%3C%2Fsvg%3E") calc(50% - 18px) center/12px 12px no-repeat,
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.5%22%20fill%3D%22%23fff%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fb7299%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7.6%208h8.8%22%2F%3E%3Cpath%20d%3D%22M12%208v11%22%2F%3E%3Cpath%20d%3D%22M8.8%2011.6h6.4V16H8.8z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 50% center/12px 12px no-repeat,
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M12%202.4l2.9%206%206.6.9-4.8%204.6%201.2%206.5L12%2017.2%206.1%2020.4l1.2-6.5L2.5%209.3l6.6-.9z%22%2F%3E%3C%2Fsvg%3E") calc(50% + 18px) center/12px 12px no-repeat;
-  filter:drop-shadow(0 1px 1px rgba(120,20,50,.55))}
-.card.skin-sanlian:not(.back)::before{background:linear-gradient(118deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,.08) 16%,transparent 30%,transparent 76%,rgba(0,0,0,.14) 100%)}
-.card.skin-sanlian:not(.back) .oval{width:72px;height:102px;
-  background:linear-gradient(180deg,#ffffff 0%,#fff5f8 70%,#ffe3ec 100%);
-  box-shadow:inset 0 0 0 3px #fb7299,inset 0 0 0 5px #ffffff,inset 0 6px 10px rgba(251,114,153,.18),0 4px 10px rgba(0,0,0,.25),0 0 0 1.5px rgba(255,255,255,.95)}
-.card.skin-sanlian:not(.back) .oval span{font-size:48px;text-shadow:0 2px 0 #fff,0 0 8px rgba(255,255,255,.8)}
-.card.skin-sanlian.red .oval span{color:#e0263f}
-.card.skin-sanlian.yellow .oval span{color:#d98a00}
-.card.skin-sanlian.blue .oval span{color:#2f6fd6}
-.card.skin-sanlian.green .oval span{color:#1fae7a}
-.card.skin-sanlian:not(.back) .oval .sym{font-size:27px}
-.card.skin-sanlian:not(.back) .corner{z-index:5;color:#fff;text-shadow:0 1px 0 rgba(200,40,90,.9),0 2px 3px rgba(0,0,0,.45)}
-/* 万能牌：白屏粉环 + 四色轮盘 */
-.card.wild.skin-sanlian .oval{width:72px;height:102px;background:conic-gradient(from 45deg,#ff4260 0 25%,#ffc93c 0 50%,#3390ff 0 75%,#2ed47f 0);
-  box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #fb7299,0 4px 10px rgba(0,0,0,.25),0 0 0 2px #fb7299}
-.card.wild.skin-sanlian .oval::before{inset:14px;background:#fff;border:0;box-shadow:inset 0 0 0 2px #fb7299,inset 0 4px 8px rgba(251,114,153,.2)}
-.card.wild.skin-sanlian .oval span{font-size:36px;color:#fb7299;text-shadow:none}
-.card.wild.skin-sanlian.chosen .oval span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-.card.wild.skin-sanlian.chosen.red .oval{background:radial-gradient(circle at 35% 30%,#ff8a8f,#e0263f 60%,#a30f25)}
-.card.wild.skin-sanlian.chosen.yellow .oval{background:radial-gradient(circle at 35% 30%,#ffe08a,#f0a52e 60%,#b26f0c)}
-.card.wild.skin-sanlian.chosen.blue .oval{background:radial-gradient(circle at 35% 30%,#8cc0ff,#2f6fd6 60%,#173f8f)}
-.card.wild.skin-sanlian.chosen.green .oval{background:radial-gradient(circle at 35% 30%,#8af0c0,#1fae7a 60%,#0d6e4b)}
-/* 手牌可出态 / 弃牌堆 / 牌桌 / 屏幕 */
-.hand .card.skin-sanlian.playable{animation:sanlianGlow 1.6s ease-in-out infinite alternate}
-@keyframes sanlianGlow{from{box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 16px rgba(251,114,153,.55),0 10px 22px rgba(0,0,0,.5)}to{box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 6px #ffd3e1,0 0 30px rgba(251,114,153,.95),0 12px 24px rgba(0,0,0,.5)}}
-.hand .card.skin-sanlian.playable.hov,.hand .card.skin-sanlian.playable.sel{box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 7px #ffd3e1,0 24px 46px rgba(0,0,0,.6),0 0 44px rgba(251,114,153,.85) !important}
-.discard-slot .card.skin-sanlian{box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 22px rgba(251,114,153,.75),0 0 54px rgba(251,114,153,.35),0 14px 30px rgba(0,0,0,.55)}
-#stage.fx-sanlian .table{box-shadow:0 0 0 9px #2a141c,0 0 0 11px #fb7299,0 0 0 13px #2a141c,0 0 0 14px rgba(255,220,230,.8),0 0 0 16px rgba(0,0,0,.45),0 34px 70px rgba(0,0,0,.62),0 0 70px rgba(251,114,153,.22),inset 0 0 140px rgba(0,0,0,.55),inset 0 0 90px rgba(251,114,153,.16)}
-.skin-fx.bili::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 112%,rgba(251,114,153,.2),transparent 55%),radial-gradient(ellipse at 0% 0%,rgba(255,180,210,.14),transparent 45%)}
-.skin-fx.bili::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 170px rgba(30,8,18,.5)}
-.skin-fx.bili i{top:auto;bottom:-24px;animation-name:biliRise;opacity:0;text-shadow:0 0 10px currentColor}
-@keyframes biliRise{0%{transform:translate(0,0) rotate(0);opacity:0}14%{opacity:.95}70%{opacity:.75}100%{transform:translate(18px,-800px) rotate(30deg);opacity:0}}
-/* 传说牌背：粉白小电视 */
-.card.back.skin-sanlian{border-color:#fb7299;border-radius:14px;background:linear-gradient(160deg,#ff9dbb,#fb7299 55%,#e85a86);
-  box-shadow:0 0 0 1px #fff,0 0 0 3px #fb7299,0 0 0 5px #fff,0 0 16px rgba(251,114,153,.5),0 10px 24px rgba(0,0,0,.55)}
-.card.back.skin-sanlian .face{background:radial-gradient(rgba(255,255,255,.22) 1.6px,transparent 1.9px) 0 0/15px 15px,linear-gradient(160deg,#ff9dbb,#fb7299 60%,#ea5f8a)}
-.card.back.skin-sanlian .face::before{inset:24px 15px 16px;border:3px solid #fff;border-radius:10px;box-shadow:0 2px 0 rgba(160,30,70,.35);
-  background:radial-gradient(circle at 32% 44%,#fff 0 5px,transparent 5.5px),radial-gradient(circle at 68% 44%,#fff 0 5px,transparent 5.5px)}
-.card.back.skin-sanlian .face::after{content:"";left:50%;top:8px;width:24px;height:16px;transform:translateX(-50%);color:transparent;
-  background:linear-gradient(60deg,transparent 45%,#fff 46% 54%,transparent 55%) 0 100%/12px 16px no-repeat,linear-gradient(-60deg,transparent 45%,#fff 46% 54%,transparent 55%) 100% 100%/12px 16px no-repeat}
-/* 限定奖励：三连应援头像框（粉环 + 三枚三连徽章） */
-.frame-ring.fr-sanlian{border:4px solid #fb7299;box-shadow:0 0 0 2px #fff,inset 0 0 0 1.5px #fff,0 0 16px rgba(251,114,153,.6)}
-.frame-ring.fr-sanlian::before{content:"";position:absolute;inset:-9px;border:0;border-radius:0;animation:none;opacity:1;
-  background:
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211%22%20fill%3D%22%23fb7299%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.1%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M3%2010h3.4v10H3zM7.6%2010l3.8-6.4c.5-.8%201.8-.8%202.3.1.4.7.3%201.6-.1%202.4l-1.4%203.4h6.3c1.4%200%202.4%201.2%202.2%202.5l-1%206c-.2%201.2-1.2%202-2.4%202H7.6z%22%2F%3E%3C%2Fsvg%3E") 50% 0/18px 18px no-repeat,
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211%22%20fill%3D%22%23fb7299%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.1%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7.6%208h8.8%22%2F%3E%3Cpath%20d%3D%22M12%208v11%22%2F%3E%3Cpath%20d%3D%22M8.8%2011.6h6.4V16H8.8z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") calc(100% - 1px) calc(100% - 7px)/18px 18px no-repeat,
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211%22%20fill%3D%22%23fb7299%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.1%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M12%202.4l2.9%206%206.6.9-4.8%204.6%201.2%206.5L12%2017.2%206.1%2020.4l1.2-6.5L2.5%209.3l6.6-.9z%22%2F%3E%3C%2Fsvg%3E") 1px calc(100% - 7px)/18px 18px no-repeat;
-  filter:drop-shadow(0 1px 2px rgba(120,20,50,.55))}
-.frame-ring.fr-sanlian::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.85);animation:ringSpin 18s linear infinite}
-
 /* ── 称号外观：按稀有度分档（普通平色 / 稀有渐变 / 史诗渐变+紫光 / 传说流光金边） ── */
 .title-chip,.title-chip-game{--tc:#3390ff;--tc2:#1a2a44;position:relative;overflow:hidden;color:#fff}
 .title-chip.tt-common,.title-chip-game.tt-common{background:linear-gradient(135deg,#4b5666,#222a36);border-color:rgba(255,255,255,.28);box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);text-shadow:0 1px 2px rgba(0,0,0,.55)}
@@ -3033,7 +2966,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2763</span>
+          <span class="hc-desc">v2027-01-01.2764</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3115,6 +3048,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2764 · 首发三连纪念款</div><div class="log-txt">「一键三连」换上玫瑰金小电视，点赞、投币、收藏三枚徽章依次闪亮。「三连应援」头像框同步焕新，已领取的牌友直接换装</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2763 · 外观本地预览开关</div><div class="log-txt">开发者选项新增「预览全部外观」：临时开放全部非神话皮肤/头像框/称号，方便逐套查看卡面动效；跳过神话池与神话品质，纯内存生效，不写存档、云存档与服务器</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2762 · 二/三期限定外观</div><div class="log-txt">三连福利二期「星夜重画」星月夜笔触卡套、头像框、称号，三期「自由拼装」紫金积木卡套、头像框、称号，全部为三连非卖品</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2761 · 三连福利分三期</div><div class="log-txt">三连福利拆成三期独立领取，各绑各的视频（首发宣传 / 美术重构 / 创意工坊），任选投、每期整套、互不干扰；一期沿用粉白三连套，二期三期先开放 UO 奖励、限定外观筹备中</div></div>
@@ -4251,7 +4185,7 @@ const SKINS={
   arcade:{name:'像素街机',rar:'epic',price:2400,desc:'8-bit 霓虹，像素电玩，INSERT COIN'},
   glacier:{name:'冰川纪元',rar:'epic',price:2400,desc:'万年冰川，极光流转，霜雪不化'},
   meteor:{name:'陨星熔核',rar:'legend',price:5000,desc:'天外陨石切片，四色熔流，星火不熄'},
-  sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 粉白屏幕卡套'},
+  sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 玫瑰金小电视与三连徽章'},
   starry:{name:'星夜重画',rar:'legend',price:0,toy:1,desc:'星月夜重画 · 群青与铬黄笔触卡套'},
   workshop:{name:'自由拼装',rar:'legend',price:0,toy:1,desc:'创意工坊 · 紫金积木拼装卡套'},
   hourglass:{name:'流沙时计',rar:'legend',price:0,pool:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢（神话池传说皮肤）'},
@@ -4269,7 +4203,7 @@ const FRAMES={
   fire:{name:'烈焰之环',rar:'epic',price:1500,color:'#ff6b35',desc:'熔火流转，焰舌跃动'},
   gear:{name:'鎏金齿轮',rar:'epic',price:1600,color:'#e8c06a',desc:'黄铜齿轮缓缓转动，机械之美'},
   star:{name:'星辉之环',rar:'legend',price:4000,color:'#ffd76a',desc:'星河环绕，四芒星辉'},
-  sanlian:{name:'三连应援',rar:'legend',price:0,color:'#fb7299',toy:1,desc:'一键三连 · 粉白应援框'},
+  sanlian:{name:'三连应援',rar:'legend',price:0,color:'#fb7299',toy:1,desc:'一键三连 · 珠光缎带应援框'},
   starry:{name:'星夜画框',rar:'legend',price:0,color:'#f9c94a',toy:1,desc:'星月夜重画 · 钴蓝鎏金星环画框'},
   workshop:{name:'造物工坊',rar:'legend',price:0,color:'#b79cff',toy:1,desc:'创意工坊 · 八凸点紫金工坊框'},
   clockwork:{name:'钟楼齿轮',rar:'legend',price:0,pool:1,color:'#e8c06a',desc:'黄铜齿轮绕环转动（神话池限定头像框）'}
@@ -8268,12 +8202,12 @@ function applySkin(){
       fx.appendChild(sh);
     }
   }
-  else if(skin==='sanlian'){                              // 粉白爱心 / 星星上飘
+  else if(skin==='sanlian'){                              // 玫瑰金星屑与珠光
     fx.classList.add('bili');
-    const cols=['#ff9dbb','#fb7299','#ffd3e1','#ffffff'];
+    const cols=['#ff9dbb','#ffd798','#ffd3e1','#fff6f8'];
     for(let i=0;i<16;i++){
       const e=document.createElement('i');
-      e.textContent=i%3===0?'★':(i%3===1?'♥':'●');
+      e.textContent=i%3===0?'✦':(i%3===1?'◆':'●');
       e.style.left=Math.random()*100+'%';
       e.style.animationDuration=(5.5+Math.random()*5)+'s';
       e.style.animationDelay=(-Math.random()*10)+'s';
@@ -11107,7 +11041,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2763';
+window.__BUILD__='2027-01-01.2764';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

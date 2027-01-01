@@ -1,0 +1,210 @@
+/* 保留舞台尺寸和飞牌坐标，以一张绒面底图替代实时多层渐变和大阴影。 */
+.table{background:transparent url(felt.webp) center/100% 100% no-repeat;border-radius:50%;box-shadow:none}
+.table::before,.table::after{display:none}
+body.lite.perf #stage .table{box-shadow:none!important}
+/* 牌馆内页。使用 720 高逻辑舞台，短屏的控件不再二次缩小。 */
+:is(#settingsOverlay,#logOverlay,#rulesOverlay,#leaderOverlay,#modeOverlay,#eventsOverlay,#charOverlay){background:#061912ef;backdrop-filter:none;-webkit-backdrop-filter:none}
+:is(#logOverlay,#rulesOverlay,#eventsOverlay,#leaderOverlay,#modeOverlay,#charOverlay,#confirmOverlay) .modal,#settingsOverlay .settings-page{
+  --panel:#10362c;--edge:#997544;--copy:#c5d9ca;position:relative;color:#fff1d3;border:2px solid #c79e60!important;border-radius:19px;
+  background:linear-gradient(150deg,#174535,#0c2c25 44%,#071f1c)!important;box-shadow:0 5px 0 #52391e,0 13px 22px #0006!important;
+  width:min(1040px,93%);max-height:640px;padding:28px 38px;display:flex;flex-direction:column;overflow:hidden}
+:is(#logOverlay,#rulesOverlay,#eventsOverlay,#leaderOverlay,#modeOverlay,#charOverlay,#confirmOverlay) .modal::before{border-color:#e8b45b54;inset:8px}
+:is(#logOverlay,#rulesOverlay,#eventsOverlay,#leaderOverlay,#modeOverlay,#charOverlay) .modal h2,#settingsOverlay .settings-title{
+  color:#ffe7ac;background:none;filter:none;font-size:32px;font-weight:900;letter-spacing:4px;margin:0;line-height:1.3;text-align:left;flex:none}
+:is(#logOverlay,#rulesOverlay,#eventsOverlay,#leaderOverlay,#modeOverlay,#charOverlay) .modal h2:before,#settingsOverlay .settings-title:before{content:'◆';font-size:19px;vertical-align:4px;color:#e6b961;margin-right:14px}
+:is(#logOverlay,#rulesOverlay,#eventsOverlay,#leaderOverlay,#modeOverlay,#charOverlay,#confirmOverlay) .modal .btn,#settingsOverlay .settings-footer .btn{font-size:19px;padding:11px 30px;border-radius:9px;min-width:144px;letter-spacing:1px}
+:is(#logOverlay,#rulesOverlay,#eventsOverlay,#leaderOverlay,#modeOverlay,#charOverlay,#confirmOverlay) .gift-actions{flex:none;gap:12px;margin-top:16px}
+:is(.settings-body,.log-list,.rules,.sc-main,.ev-list,.lb-list){scrollbar-width:thin;scrollbar-color:#c5a065 #061912;overscroll-behavior:contain}
+/* 设置侧栏，页面标题、返回和底部操作常驻 */
+#settingsOverlay .settings-page{width:min(1150px,94%);height:624px;display:grid;grid-template-columns:260px 1fr;grid-template-rows:90px minmax(0,1fr) 78px;padding:0}
+.settings-page .settings-top,.settings-page .settings-footer{grid-column:1/-1;display:flex;align-items:center;height:auto;background:#081d19a8;border-color:#c697514a;padding:12px 28px}
+.settings-page .settings-top{background:linear-gradient(90deg,#102e25,transparent 58%),#192c2c url(journal.webp) right 187px center/auto 100% no-repeat}
+.settings-page .settings-body{padding:14px 26px 20px;min-width:0;overflow-y:auto}
+.set-index{display:flex;flex-direction:column;gap:10px;padding:18px 16px;border-right:1px solid #b28c5655;background:linear-gradient(180deg,#071e19 60%,#071e19e0 72%,transparent 98%),#081f1b url(cabinet.webp) bottom 64% center/100% auto no-repeat}
+.set-index button{background:none;cursor:pointer;display:flex;align-items:center;gap:18px;border:1px solid transparent;border-radius:10px;padding:17px 18px;color:#c9d9cb;font-size:21px;font-weight:800;letter-spacing:2px}
+.set-index button span{font:italic bold 21px Georgia;color:#d5aa62}
+.set-index [aria-pressed=true]{color:#ffeab6;background:linear-gradient(90deg,#765229a6,#48311545);border-color:#be9757}
+.set-index button:hover{border-color:#bca374}
+.settings-body section[hidden]{display:none}
+.settings-body section h3{color:#efce8b;font-size:19px;letter-spacing:2px;padding:9px 0 12px}
+#settingsOverlay .setting-row{min-height:101px;gap:20px;padding:15px 21px;background:#133b31;border:1px solid #37604e;border-radius:11px;margin-bottom:11px}
+.settings-body .setting-label{font-size:22px;letter-spacing:1px;color:#fff1d2}
+.settings-body .setting-desc{color:#bdd2c3;font-size:17px;line-height:1.45;margin-top:4px}
+#settingsOverlay .toggle{width:75px;height:41px;border-radius:24px;flex:none;background:#081e18;border:1px solid #678273}
+#settingsOverlay .toggle:after{width:31px;height:31px;left:4px;top:4px}
+#settingsOverlay .toggle.on{background:#23966b;border-color:#83db9c}
+#settingsOverlay .toggle.on:after{left:38px}
+#settingsOverlay .settings-page .setting-btn,.settings-body .qseg{font-size:18px;font-weight:800;flex:none;padding:11px 19px;white-space:nowrap;color:#f9d698;background:#0b241f;border:1px solid #aa8c53;box-shadow:none}
+#settingsOverlay .setting-row .setting-btn.danger{color:#ffb4a9;background:#512321;border-color:#ad6552}
+.settings-body .qseg.on{background:linear-gradient(#ffedb3,#d5a04e);color:#33210c}
+.settings-page .ver-line{font-size:16px;color:#d9c59d}
+/* 典藏阁：商品信息与预览分区，展示柜共用一张静态底纹 */
+#shopOverlay.shop-scene{background:#081f1b}
+#shopOverlay.shop-scene::before{display:none}
+.shop-scene .sc-top{height:87px;background:linear-gradient(90deg,transparent 260px,#0c2c25 315px),#3a210f url(shop.webp) 28px center/auto 100% no-repeat;padding:0 32px;flex:none}
+.shop-scene .sc-brand{padding-left:7px}.shop-scene .sc-logo{display:none}
+.shop-scene .sc-title{font-size:32px;color:#ffe5a4;text-shadow:none}.shop-scene .sc-sub{font-size:14px;color:#e5c795;letter-spacing:2px}
+.shop-scene .sc-back{font-size:19px;padding:11px 24px;border-color:#997744}.shop-scene .sc-uo{padding:10px 18px;background:#071e18}
+.shop-scene .sc-uo b{font-size:23px}.shop-scene .sc-uo span{font-size:16px}
+.shop-scene .sc-rail{width:198px;padding:18px 13px;gap:10px;background:#081a16}
+.shop-scene .sc-nav{min-height:83px;display:flex;flex-direction:column;justify-content:center;padding:8px 18px;border-radius:11px}
+.shop-scene .sc-nav b{font-size:21px}.shop-scene .sc-nav small{font-size:13px;letter-spacing:1.5px;color:#98b3a4}
+.shop-scene .sc-nav.active{box-shadow:none;border-color:#be985c;background:linear-gradient(90deg,#654925,#1d3328)}
+.shop-scene .sc-nav.active small{color:#f3cd85}.shop-scene .sc-nav-hot::after{display:none}
+.shop-scene .sc-main{padding:18px 25px 25px}.shop-scene .sc-head{margin:0 0 14px}
+.shop-scene .sc-h-title{font-size:26px;color:#ffebbf}.shop-scene .sc-h-title small{font-size:17px;color:#bbcfbc}
+.shop-scene .shop-grid{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:15px}
+.shop-scene .skin-card{min-width:0;background:#0f322b;border:1px solid #937342;border-radius:14px;padding:0 14px 14px;gap:6px;box-shadow:none;overflow:hidden;transition:none}
+.shop-scene .skin-card:hover{transform:none;border-color:#ffe290}
+.shop-scene .skin-card :is(.skin-demo,.icon-demo){width:calc(100% + 28px);height:164px;margin:0 0 4px;background:#0a231d url(niche.webp) center/100% 100% no-repeat;border-bottom:1px solid #8c6c43}
+.shop-scene .skin-demo:before{display:none}
+.shop-scene .demo-a{transform:translate(-31px,6px) rotate(-13deg) scale(.73)}
+.shop-scene .demo-b{transform:translate(31px,-3px) rotate(11deg) scale(.73)}
+.shop-scene .skin-card :is(.card,.card *,.frame-ring,.title-chip),.shop-scene .skin-card :is(.card,.card *,.frame-ring,.title-chip)::before,.shop-scene .skin-card :is(.card,.card *,.frame-ring,.title-chip)::after{animation:none!important;transition:none!important}
+.shop-scene .skin-card .nm{font-size:21px;text-align:center;color:#ffebc4}
+.shop-scene .skin-card .ds{font-size:16px;line-height:1.45;color:#c4d8c8;min-height:0}
+.shop-scene .skin-card .cond-line,.shop-scene .frag-num{font-size:16px;color:#f7d28b;text-align:center}
+.shop-scene .skin-card :is(.toy-mark,.equipped-mark,.rar-tag){position:absolute;top:8px;left:8px;right:auto;font-size:14px;line-height:1.3;border-radius:6px;font-weight:800;z-index:4;padding:3px 8px;box-shadow:none}
+.shop-scene .skin-card .rar-tag{color:var(--tone);border:1px solid currentColor;background:#0b1816;text-shadow:none}
+.shop-scene .skin-card :is(.toy-mark,.equipped-mark){right:8px;left:auto;color:#ffebba;background:#4b351b;border:1px solid #c09857}
+.shop-scene .skin-card .equipped-mark{color:#bcffdc;background:#0e5741;border-color:#57c49c;z-index:5}
+.shop-scene .skin-card .buy-btn{margin-top:auto;font-size:18px;min-height:44px;box-shadow:none}
+.shop-scene .skin-card .buy-btn.poor,.shop-scene .skin-card .buy-btn.locked{color:#c0c9bc;background:#061c1788;border-color:#40604e}
+.shop-scene .frag-card.frag-owned{opacity:.84}
+#shopGacha .gacha-box{background:#112d26;text-align:left;padding:34px 38px 24px 43%;min-height:480px;border:1px solid #b99759}
+#shopGacha .gacha-box::before{display:none}
+#shopGacha .gacha-box::after{content:'';position:absolute;inset:0 58% 0 0;background:linear-gradient(90deg,transparent 72%,#112d26),linear-gradient(#112d26,transparent 26%,transparent 74%,#112d26),url(shop.webp) right center/auto 68% no-repeat;pointer-events:none}
+#shopGacha .gacha-title{font-size:36px}#shopGacha .gacha-sub,#shopGacha .pity-text{font-size:18px;color:#ecd9ae;letter-spacing:0}
+#shopGacha .pity-bar{margin:16px 0;width:100%}#shopGacha .gacha-btn{margin:18px 0;font-size:21px}
+#shopGacha .rate-table{font-size:16px;line-height:1.6;color:#cadbcc;margin:8px 0 0;max-width:none}
+#shopPool .pool-banner::before,#shopPool .pool-banner::after{animation:none}
+#shopPool .pool-head .pb-name{font-size:48px}#shopPool .pool-head .pb-tag,#shopPool .pool-head .pb-foot{font-size:16px}
+#shopPool .pool-info{width:52%;max-width:610px;padding:16px 18px}
+#shopPool .pool-info :is(.pp-rates i,.pp-pity-row,.pp-empty),#shopPool .pool-actions :is(small,.ghost){font-size:16px}
+#shopPool .pool-actions .gacha-btn b{font-size:23px}
+/* 左栏占 52%，为两侧边距和栏间距留空。碎片与名册文案会随存档变化。 */
+#shopPool .pool-actions{max-width:calc(48% - 76px)}
+#shopPool .pool-ghost-row{max-width:100%;gap:10px}
+#shopPool .pool-actions .gacha-btn{padding:13px 24px}
+#shopPool .pool-actions .ghost{padding:12px 16px;background:#120f0bed;border-color:#b99759}
+#shopPool .pool-actions .ghost:disabled{opacity:1;color:#d6c7ab;border-color:#806c4a;filter:none}
+.settings-page .settings-footer .sound-credit{font-size:14px;line-height:1.4;max-width:465px;color:#b7cabb;text-align:center}
+#shopOverlay .skin-card .icon-demo .avatar{background-color:#12271e}
+.shop-scene .icon-demo .avatar-wrap{transform:scale(1.25)}
+.shop-scene .icon-demo .title-chip{font-size:20px}
+.shop-scene .sc-rail{overflow-y:auto;overscroll-behavior:contain}
+body.touch .hand .card.playable:not(.sel){outline:3px solid #ffe299;outline-offset:1px}
+/* 牌馆记事与活动 */
+#logOverlay .modal{width:min(1040px,93%);height:640px;padding:24px 38px}
+#logOverlay .modal>h2,#rulesOverlay .modal>h2,#eventsOverlay .modal>h2,#leaderOverlay .lb-head,#modeOverlay .modal>h2,#charOverlay .modal>h2{border-bottom:1px solid #ab885a88;padding:8px 0 16px;margin-bottom:12px}
+#logOverlay .modal>h2:after,#rulesOverlay .modal>h2:after,#eventsOverlay .modal>h2:after{float:right;font:italic bold 17px/2.5 Georgia;letter-spacing:3px;color:#c9ac73;content:'CLUB JOURNAL'}
+#rulesOverlay .modal>h2:after{content:'HOUSE RULES'}#eventsOverlay .modal>h2:after{content:'EVENTS'}
+#logOverlay .log-list{padding:2px 12px 2px 0;margin-bottom:0;gap:10px}
+#logOverlay .log-item{flex:none;border:1px solid #406452;border-radius:12px;padding:16px 22px;background:#10332b;gap:7px}
+#logOverlay .log-item:first-child{background:linear-gradient(90deg,#392b1b 0 66%,transparent 84%),#192c2c url(journal.webp) right center/auto 100% no-repeat;border-color:#b8924f;padding-right:245px}
+#logOverlay .log-ver{font-size:21px;color:#ffdf9c;letter-spacing:.5px}
+#logOverlay .log-txt{font-size:18px;color:#d7e6dc;line-height:1.55}
+#logOverlay .log-item:first-child .log-txt{color:#ffebc9}
+#rulesOverlay .rules{max-width:none;width:100%;flex:auto;min-height:0;overflow-y:auto;padding-right:8px}
+#rulesOverlay .rules p{color:#d6e4da;line-height:1.46;font-size:19px;margin:0 0 8px;padding:8px 16px;border-left:3px solid #ab915a;background:#08271f88}
+#rulesOverlay .rules b{color:#ffe1a1}
+#rulesOverlay .close{margin:10px auto 0;flex:none}
+#eventsOverlay .modal{width:1110px;height:636px;padding:20px 34px}
+#eventsOverlay .ev-banner,#eventsOverlay .ev-ico{display:none}
+#eventsOverlay .ev-tabs,.lb-tabs{gap:12px;margin:0 0 14px;flex:none}
+#eventsOverlay .ev-tab,#leaderOverlay .lb-tab{background:#071e1b;color:#ccdbcf;border-color:#6e784e;font-size:19px;padding:10px}
+#eventsOverlay .ev-tab.on,#leaderOverlay .lb-tab.on{background:linear-gradient(#ffeab0,#daa654);color:#382416;border-color:#fff0b4}
+#eventsOverlay :is(#evPaneEvents,#evPaneDaily){min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain}
+#eventsOverlay .ev-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;overflow:visible;max-height:none}
+#eventsOverlay .ev-item{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0 0 16px;gap:11px;background:#0a251f;border:1px solid #8c7449;border-radius:12px;overflow:hidden}
+#eventsOverlay .ev-art{width:100%;height:162px;border:0;border-radius:0;object-fit:cover}
+#eventsOverlay .ev-info{padding:0 16px;text-align:left}
+#eventsOverlay .ev-title,.daily-item .daily-name{font-size:21px;color:#ffe6ae}
+#eventsOverlay .ev-desc,.daily-item .daily-desc,#eventsOverlay .daily-tip{font-size:17px;line-height:1.48;color:#cfdfd4}
+#eventsOverlay .ev-state{position:absolute;top:10px;right:10px;color:#ffe5a1;background:#09271fdd;border:1px solid #bf9f63;font-size:15px}
+#eventsOverlay #dailyList{grid-template-columns:1fr 1fr;gap:12px}
+#eventsOverlay .daily-item{border:1px solid #396350;background:#0b2721;padding:12px 16px;min-height:96px;text-align:left}
+#eventsOverlay .daily-bar{margin-top:7px;background:#050f0b}
+#eventsOverlay .daily-prog{font-size:17px;color:#ffdb92}
+#eventsOverlay .daily-btn{font-size:16px;padding:11px;color:#e4e5d0;background:#214637;border-color:#4a725f}
+#eventsOverlay .daily-btn.ready{background:#ffda87;color:#422b11}
+#leaderOverlay .modal{height:640px;width:970px;text-align:left;padding:22px 36px}
+#leaderOverlay .lb-head{margin:0;padding:0 0 10px}
+#leaderOverlay .lb-close{color:#ffe4a5;font-size:35px;width:48px}
+#leaderOverlay :is(.lb-sub,.lb-note,.lb-status){font-size:16px;color:#c1d1c5}
+#leaderOverlay :is(.lb-row,.lb-pos,.lb-me,.lb-btn,.lb-empty){font-size:18px;color:#f4e8cc}
+#leaderOverlay :is(.lb-pts,.lb-me b,.lb-row:nth-child(-n+3) .lb-pos){color:#ffe08a;font-size:19px}
+#leaderOverlay .lb-av{height:38px;width:38px}#leaderOverlay .lb-btn{padding:10px 17px}
+#leaderOverlay .lb-empty{padding:46px 10px}
+#leaderOverlay .lb-note{line-height:1.42}
+#confirmOverlay .modal{width:700px;overflow-y:auto}
+#confirmOverlay .cf-title{color:#ffe09e;font-size:26px}
+#confirmOverlay .cf-text{color:#e4ecdd;font-size:19px}
+/* 玩法与角色 */
+#modeOverlay .modal,#charOverlay .modal{width:1180px;padding:26px 34px}
+#modeOverlay .mode-sub,#charOverlay .mode-sub{font-size:18px;color:#cee0d1;text-align:left;margin:0 0 16px}
+#modeOverlay .mode-cards{display:flex;gap:20px;max-height:none;overflow:visible}
+#modeOverlay .mode-card{display:flex;flex-direction:column;align-items:start;text-align:left;padding:134px 26px 18px;border:1px solid #c9a565;background:#102a40 url(duel.webp) right top/100% auto no-repeat;box-shadow:none}
+#modeOverlay .mode-card.stack{background:#113b2d url(modes.webp) right top/100% auto no-repeat}
+#modeOverlay .mode-card:before{content:'';position:absolute;inset:0;width:auto;height:auto;animation:none;background:linear-gradient(transparent 18%,#071c1ade 53%,#071c1a 68%);transform:none;pointer-events:none}
+#modeOverlay .mode-card:after,#modeOverlay .mc-new,#charOverlay .char-card:before,#charOverlay .char-card:after{display:none}
+#modeOverlay .mode-card>*{position:relative}
+#modeOverlay .mode-card .mc-en{font:700 15px Georgia;color:#f2cc86;letter-spacing:3px}
+#modeOverlay .mode-card .mc-name{font-size:32px;letter-spacing:2px;color:#fff2cf}
+#modeOverlay .mode-card .mc-desc{font-size:18px;line-height:1.45;color:#e1ede2;min-height:0;flex:1}
+#modeOverlay .mode-card .mc-tag{font-size:16px}
+#charOverlay .char-grid{min-height:0;overflow-y:auto;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 3px;margin:0}
+#charOverlay .char-card{background:linear-gradient(170deg,var(--c1),#0d2722 62%);border:1px solid #b99558;box-shadow:none;padding:12px;gap:4px;min-height:min-content}
+#charOverlay .cc-ico{animation:none;flex:none;width:54px;height:54px}
+#charOverlay .cc-skill{margin-top:0;padding:5px 6px}
+#charOverlay .cc-name{font-size:24px;color:#ffedc0}
+#charOverlay .cc-title,#charOverlay .cc-skill small{font-size:15px;letter-spacing:0}
+#charOverlay .cc-skill b{font-size:19px}#charOverlay .cc-pick{font-size:18px;padding:8px 16px}
+#charOverlay .cc-desc{font-size:17px;line-height:1.36;flex:1 0 auto;color:#deeee4}
+
+/* 对手席。沿用原头像、飞牌落点元素和技能点击事件。 */
+#stage .opponent{display:grid;grid-template-columns:76px minmax(0,1fr) auto;grid-template-rows:24px auto 32px auto;align-items:center;gap:3px 7px;width:280px;padding:10px 13px;border:1px solid #ad8e56;border-radius:24px 12px 24px 12px;background:linear-gradient(110deg,#1b493b,#061d1a 68%);box-shadow:inset 0 0 0 4px #091d19}
+#stage .opponent.active{border-color:#ffe39a}
+#stage .opponent.mid{top:82px}
+#stage .opponent .avatar-wrap{grid-area:1/1/4/2;justify-self:center}
+#stage .opponent .pname{grid-area:1/2/2/4;padding:0;max-width:168px;background:none;border:none;box-shadow:none;border-radius:0;font-size:18px;text-align:left}
+#stage .opponent .op-title{grid-area:2/2/3/4;font-size:15px;line-height:18px;max-width:162px}
+#stage .opponent .mini-hand{grid-area:3/2/4/3;padding:0;margin:0;height:26px}
+#stage .opponent .mini-card{width:16px;height:24px;margin:0 -11px 0 0;border-color:#e0bb78;background:linear-gradient(135deg,#427483,#11324a 55%,#274e54);box-shadow:inset 0 0 0 2px #132834}
+#stage .opponent .mini-card:last-child{margin:0}
+#stage .pcount{white-space:nowrap;letter-spacing:0;font-size:17px;line-height:24px;padding:2px 10px;box-shadow:none;font-weight:900;border-radius:7px}
+#stage .opponent .pcount{grid-area:3/3/4/4;justify-self:end;padding:1px 6px}
+#stage .opponent .opp-char{grid-area:4/1/5/4;gap:6px;padding:5px 0 0;margin:0;border:none;border-top:1px solid #bc9c6059;border-radius:0;justify-content:center;box-shadow:none;background:none;font-size:16px;color:#f8eace}
+#stage .opp-char .oc-ico{width:24px;height:24px;background:#274545}#stage .oc-ico svg{width:21px;height:21px}
+#stage .opp-char .oc-buff{font-size:15px}#stage .mana-pips.small i{width:12px;height:8px;box-shadow:none}
+#stage .opponent .think{font-size:15px;top:-23px}
+#stage .opponent .potato-mark{left:75px;top:0;font-size:22px}
+#stage .avatar.skill-target{outline:4px solid #ffdf76;outline-offset:4px}
+#meInfo{left:9px;bottom:16px;width:148px;gap:4px}
+#meInfo .pname{font-size:18px;max-width:142px;border-radius:8px;background:#0a221e;border-color:#917147}
+#meInfo .title-chip-game{font-size:15px;max-width:142px;text-overflow:ellipsis;white-space:nowrap}
+#stage .color-indicator{font-size:17px;padding:5px 14px;white-space:nowrap}
+#stage .color-dot{width:18px;height:18px}
+/* 技能台固定在手牌右上方，按钮和状态条独立。 */
+#skillHud{bottom:233px;right:16px;transform:none;width:235px;padding:12px;gap:7px;border:2px solid #b59354;background:linear-gradient(115deg,#173c34,#061e1d);border-radius:18px;box-shadow:inset 0 0 0 4px #071917}
+#skillHud:before{display:none}
+#skillHud .sk-char{gap:10px}#skillHud .sk-ico{width:44px;height:44px;box-shadow:none;border-color:#f4cd80}
+#skillHud .sk-ico svg{width:31px;height:31px}
+#skillHud .sk-meta b{font-size:21px;color:#ffe6b0}
+#skillHud .sk-meta small{font-size:15px;color:#c7dcd1;letter-spacing:0}
+#skillHud .sk-mana{width:100%;justify-content:space-between;gap:6px;padding:0}
+#skillHud .sk-mana:before,#skillHud .sk-mana-txt{font-size:16px;color:#ace3ff}
+#skillHud .mana-pips i{width:28px;height:11px;box-shadow:none;border-radius:3px}
+#skillBtn{align-self:stretch;justify-content:center;gap:10px;padding:6px;min-height:68px;animation:none;box-shadow:none;opacity:1;background:#0c2926;border-color:#527069}
+#skillBtn .sk-btn-txt{text-align:left;gap:3px}#skillBtn .sk-btn-txt b{font-size:20px;color:#c1d4cc}
+#skillBtn .sk-btn-txt small{font-size:15px;color:#bbd7d1;letter-spacing:0}
+#skillBtn .sk-btn-ico{width:38px;height:38px}#skillBtn .sk-btn-ico svg{width:27px;height:27px}
+#skillBtn.ready{background:linear-gradient(#24658c,#113759);border-color:#80dfff}
+#skillBtn.targeting{background:linear-gradient(#985625,#673813);border-color:#ffdd88}
+#skillBtn:is(.ready,.targeting) .sk-btn-txt :is(b,small){color:#fff5da}
+#stackChips{left:calc(50% - 331px);bottom:318px;width:321px;align-items:stretch}
+#stackChips .stack-chip{white-space:normal;line-height:1.35;font-size:17px;letter-spacing:0;justify-content:center;border-radius:10px;padding:7px 12px}
+.player-area.two-row #skillHud{bottom:284px;padding:8px;gap:5px}
+.player-area.two-row #skillHud .sk-status{right:100%;bottom:4px;flex-direction:column}
+#skillHud .sk-status{position:absolute;bottom:-31px;right:4px}#skillHud .sk-buff{font-size:15px;background:#0a2934;white-space:nowrap}
+

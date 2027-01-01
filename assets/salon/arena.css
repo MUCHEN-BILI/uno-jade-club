@@ -1,0 +1,100 @@
+/* 联机场景使用 720 高的舞台。在线人数和刷新保留各自的触摸尺寸。 */
+#onlineOverlay .online-scene,#matchOverlay{background:radial-gradient(ellipse at 50% 29%,#1b5241,#0a2c26 53%,#041712);backdrop-filter:none}
+#onlineOverlay .online-scene:before{display:none}
+#onlineOverlay .os-top{padding:0 40px;height:78px;background:#081f1b;border-bottom:1px solid #b08f56}
+#onlineOverlay .os-title{position:absolute;left:50%;transform:translateX(-50%)}
+#onlineOverlay .os-title h2{font-size:30px;color:#ffe4a5;letter-spacing:5px}
+#onlineOverlay .os-back,#onlineRoom .setting-btn{font-size:19px;padding:12px 24px;border:1px solid #b79658;border-radius:10px;background:#112e26;color:#ffe1a3;box-shadow:none}
+#onlineOverlay .os-body{padding:14px 20px 0;justify-content:center;gap:7px}
+#onlineOverlay .os-status{font-size:17px;margin:0;min-height:24px}
+#onlineOverlay .os-actions{padding:0 0 12px}
+#onlineOverlay .os-actions .btn{padding:10px 24px;font-size:17px;color:#ffdf9d;background:#08251e;border:1px solid #8d794b;box-shadow:none}
+#onlineOverlay #onlineEntry{gap:16px!important}
+#onlineEntry .mc-ico,#onlineEntry .mode-card:before,#onlineEntry .mode-card:after{display:none}
+#onlineEntry :is(.os-rank-banner,.os-modes,.os-join){width:1116px;max-width:100%;flex:none}
+#onlineEntry .os-rank-banner{min-height:98px;padding:8px 24px;border:1px solid #ceab69;border-radius:15px;background:linear-gradient(105deg,#49341e,#232419 70%,#51321b);box-shadow:none}
+#onlineEntry .os-rank-banner svg{width:65px;height:76px;filter:none}
+#onlineEntry .rb-txt b{font-size:24px}#onlineEntry .rb-txt small{font-size:18px;color:#ebdab7}
+#onlineEntry .orb-cta{padding:8px 22px}#onlineEntry .orb-cta b{font-size:21px}#onlineEntry .orb-cta small{font-size:15px}
+#onlineEntry .os-modes{gap:20px;max-height:none}
+#onlineEntry .mode-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:flex-start;gap:6px;height:298px;padding:24px 28px!important;box-shadow:none;overflow:hidden;border:2px solid #9a8253;border-radius:18px;background:#0c2236 url(duel.webp) right top/auto 88% no-repeat}
+#onlineEntry .mode-card.alt{background:#083f31 url(classic.webp) right top/auto 88% no-repeat}
+#onlineEntry .mode-card:is(:focus-visible,:hover){border-color:#ffe0a2;transform:none}
+#onlineEntry .mc-top{width:auto;display:block}
+#onlineEntry .mc-badge{font-size:16px;padding:4px 12px;border-radius:7px}
+#onlineEntry .mode-card h4{margin:6px 0 0;font-size:33px!important;letter-spacing:3px;color:#fff0c9}
+#onlineEntry .mc-en{display:none}
+#onlineEntry .mode-card p{width:59%;font-size:18px;line-height:1.5;color:#e1ebdd;letter-spacing:0;margin:0}
+#onlineEntry .mc-tags{flex-wrap:nowrap;gap:8px;margin-top:auto}
+#onlineEntry .mc-tags span{padding:4px 8px;color:#fbeac6;font-size:15px;background:#061e1cc9}
+#onlineEntry .mc-go{position:absolute;right:23px;bottom:18px;font-size:19px;letter-spacing:0;color:#ffdfa0}
+#onlineEntry .os-join{gap:25px;padding:12px 18px;background:#071e1b;border:1px solid #886e44;border-radius:14px}
+#onlineEntry .os-join label{font-size:21px;color:#d5e7da}
+#onlineEntry .os-join input{width:276px;height:54px;font-size:24px;letter-spacing:4px;background:#15362e;border-color:#718e73}
+#onlineCode::placeholder{font-size:19px;color:#b3cbbd}
+#onlineEntry .os-join .btn,#onlineRoom .btn,#onlineMatching .btn{padding:12px 30px;font-size:21px;border:1px solid #ffe9ad;color:#30200e;background:linear-gradient(#ffeeb2,#d79f4f);box-shadow:0 4px #714423;border-radius:10px}
+#onlineRoom{width:1090px;max-width:100%;gap:22px}
+#onlineRoom .online-code-row,#onlineRoom .online-room-actions{display:flex;align-items:center;justify-content:center;gap:18px;font-size:20px;color:#f1dbad}
+#onlineRoomCode{font:900 38px/1.15 Consolas,monospace;letter-spacing:8px;padding:7px 12px 7px 20px}
+#onlineRoom .online-ping{font-size:18px;margin:0}
+#onlineSeats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:seat}
+#onlineSeats .oseat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:none;min-width:0;gap:12px;height:286px;padding:26px 12px 18px;border:1px solid #9d905e;border-radius:18px;background:#0d3028 url(niche.webp) center top/100% auto no-repeat;box-shadow:inset 0 0 0 5px #071d19;counter-increment:seat}
+#onlineSeats .oseat:before{content:'SEAT 0' counter(seat);font:700 15px/1.3 Georgia;letter-spacing:3px;color:#e7ca91}
+#onlineSeats .oseat.me{border:2px solid #ffe192;background-color:#3a2d1c}
+#onlineSeats .oseat-av{width:98px;height:98px;border:3px solid #e3c085;border-radius:50%;background-size:cover;background-position:center;display:grid;place-items:center;font-size:18px;color:#eadbbb}
+#onlineSeats .oseat-name{font-size:21px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onlineSeats .oseat-tag{font-size:17px;color:#d8e8d9}
+#onlineSeats .oseat.empty{opacity:.78;background:#0e2924;border:2px dashed #72957c}
+#onlineSeats .empty .oseat-av{border:2px dashed #749178;font-size:0}
+#onlineSeats .empty .oseat-av:before{content:'＋';font-size:44px;color:#b0ccb6}
+#onlineRoom #onlineLeave{background:#112d27;color:#ebd29d;border-color:#a98954;box-shadow:none}
+#onlineRoomStatus{font-size:19px;color:#c6decf}
+#onlineMatching{gap:14px;width:870px;padding:36px 32px 28px;border:1px solid #af9057;border-radius:22px;background:#08251f;box-shadow:inset 0 0 0 7px #061d19}
+#onlineMatching .om-radar,#matchOverlay .match-spinner{width:112px;height:112px;box-shadow:none;border:0;border-radius:50%;background:#133849 url(niche.webp) center/auto 130% no-repeat;display:grid;place-items:center;animation:none}
+#onlineMatching .om-radar:before,#onlineMatching .om-radar:after{display:none}
+#onlineMatching .om-radar svg{width:85px;height:85px}
+#onlineMatching .om-title{font-size:30px}#onlineMatching .om-timer{font-size:56px}
+#onlineMatching .om-count,#onlineMatching .om-note{font-size:19px;color:#c7dfcf}
+#onlineMatching .om-bar{width:510px;height:10px}
+#onlineMatching .os-actions{padding:6px 0 0}
+#matchOverlay .match-title{font-size:26px;letter-spacing:5px}
+#matchOverlay .match-spinner:after{content:'VS';font:900 italic 42px Georgia;color:#ffe6a2}
+#matchOverlay .match-status,#matchOverlay .match-found{font-size:23px}
+#matchOverlay .match-p{width:211px;padding:24px 10px;border:1px solid #81714b;background:#0a251f;gap:12px;box-shadow:none}
+#matchOverlay .match-p.ready{background:#174435;border-color:#ffe2a0}
+#matchOverlay .avatar{width:80px;height:80px;box-shadow:none}
+#matchOverlay .pname{font-size:20px;max-width:185px}#matchOverlay .match-check{font-size:17px}
+
+/* 卡包独立于舞台，按实际视口排版。 */
+#gachaFx{background:radial-gradient(ellipse at 50% 40%,#225443,#081f1b 68%,#031410);backdrop-filter:none;-webkit-backdrop-filter:none}
+#gachaFx .gfx-ver{top:15px;left:22px;color:#ffe5a1;font-size:clamp(14px,2.8vh,22px);letter-spacing:2px}
+#gachaFx .gfx-skip{top:9px;right:16px;background:#0b2923;color:#ffe3a0;font-size:15px;border-color:#bd9b62}
+#gachaFx .gfx-hint{bottom:4%;font-size:clamp(14px,3vh,23px);letter-spacing:1px;color:#ffe8b8;text-shadow:none}
+#gachaFx .gfx-banner{top:3%;font-size:clamp(16px,4vh,28px);letter-spacing:1px;white-space:nowrap;pointer-events:none}
+#gpPack{height:min(68vh,352px);width:auto;aspect-ratio:230/340;animation:none;filter:none}
+#gpPack .gp-strip{height:12%;font-size:clamp(12px,2.5vh,15px);background:linear-gradient(#fee5a0,#b0813f);color:#271906;border:none;letter-spacing:2px}
+#gpPack .gp-strip:after{bottom:3px;border-color:#4b2d12}
+#gpPack .gp-body{top:12%;background:#124836 url(foil.webp) center/100% 100%;box-shadow:0 8px 15px #0006;border:0;display:block}
+#gpPack .gp-body:before,#gpPack .gp-shine{display:none}
+#gpPack .gp-body>div,#gpCards .gp-bk-logo,#gpCards .gp-bk-star{position:absolute;left:0;right:0;text-align:center;transform:translateY(-50%);margin:0}
+#gpPack .gp-logo{font-size:min(11vh,56px);top:42%;color:#fff0b2;text-shadow:0 3px #63411b}
+#gpPack .gp-tag{top:76%;font-size:min(4vh,20px);letter-spacing:3px}
+#gpPack .gp-sub{top:83%;font-size:min(2.4vh,12px);color:#dfc88f}
+#gpCards{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,16px);width:96%;height:100%;margin:auto}
+#gpCards .gp-card{position:relative;left:auto;top:auto;width:min(174px,41vh,calc((96vw - (var(--cards) - 1)*clamp(6px,1vw,16px))/var(--cards)));height:min(270px,63vh);min-width:0;flex:none;margin:0;padding:0;border:none;border-radius:14px;background:none;--rim:#d8d8c1}
+#gpCards .rar-rare{--rim:#81ccff}#gpCards .rar-epic{--rim:#e4a2ff}#gpCards .rar-legend{--rim:#ffe08d}
+#gpCards .gp-face{border:2px solid var(--rim);box-shadow:0 6px 10px #0005}
+#gpCards .gp-f-back{background:#144934 url(foil.webp) center/100% 100% no-repeat;border-color:#e8c378}
+@media(max-width:740px){#gpCards .gp-card{height:min(209px,62vh)}#gpCards .gp-f-back{background-size:100% auto}}
+#gpCards .gp-f-back:before{display:none}
+#gpCards .gp-bk-logo{top:42%;font-size:clamp(22px,4.4vw,44px);color:#ffe598;text-shadow:0 2px #865622}
+#gpCards .gp-bk-star{top:77%;font-size:clamp(11px,1.75vw,16px);color:#fff6ce;letter-spacing:1px}
+#gpCards .gp-f-front{background:linear-gradient(165deg,#244438,#0b2423 55%,#081613);color:#fff2cd;padding:10px 4px;gap:5px}
+#gpCards .gp-rar-tag{color:#10211e;background:var(--rim);border-radius:5px;font-size:clamp(11px,1.7vw,15px);letter-spacing:1px}
+#gpCards .gp-name{font-size:clamp(14px,2vw,19px);color:#fff1cf;letter-spacing:0}
+#gpCards .gp-frag{font-size:clamp(22px,4vh,28px);color:var(--rim)}#gpCards .gp-frag small{font-size:13px}
+#gpCards .gp-prog{background:#26463c;height:7px;flex:none}#gpCards .gp-prog i{background:var(--rim)}
+#gpCards .gp-prog-txt{font-size:clamp(11px,1.55vw,15px);line-height:1.2;color:#cce2d5}
+#gpCards .gp-preview .skin-demo{transform:scale(.92);flex:none;margin:0}
+@media(max-height:450px),(max-width:900px){#gpCards .gp-preview .skin-demo{transform:scale(.69)}}
+@media(max-width:740px),(max-height:350px){#gpCards .gp-preview .skin-demo{transform:scale(.55)}#gpCards .gp-f-front{gap:3px;padding:7px 2px}}

@@ -21,6 +21,14 @@ class_name = "Matchmaker"
 name = "COUNTER"
 class_name = "SerialCounter"
 
+[[durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "PresenceHub"
+
+[[durable_objects.bindings]]
+name = "VOTE"
+class_name = "PollBox"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["UnoRoom"]
@@ -28,3 +36,11 @@ new_sqlite_classes = ["UnoRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Matchmaker", "SerialCounter"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["PresenceHub"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["PollBox"]

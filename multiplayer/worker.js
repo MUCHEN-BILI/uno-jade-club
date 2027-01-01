@@ -3,6 +3,9 @@
 // 路由：
 //   GET /health                     → 健康检查（游戏内「测试连接」用）
 //   WS  /room/:code/ws              → 进入房间（每房间一个 Durable Object，经典场 UNO，2~4 人，空位 AI 补齐）
+//   GET /vote/state                 → 模式投票：票数、我的额度与任务进度（服务端按 toyOpenId 记账，清存档不重置）
+//   POST /vote/cast|task|create     → 投票 / 完成任务领票 / 提交自定义模式
+//   POST /vote/admin/extend         → 管理员延长投票截止
 // 消息协议（JSON，t 为类型）：
 //   客户端 → 服务端：ping | join | ready | start | play | draw | pass | restart | leave
 //   服务端 → 客户端：welcome | pong | state | error
@@ -19,7 +22,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.7.0';
+const VERSION = '0.8.1';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
 const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
@@ -38,6 +41,10 @@ export default {
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'uno-mp', ver: VERSION, time: Date.now() }, cors);
     }
+    if (url.pathname === '/presence' && (request.method === 'POST' || request.method === 'GET')) {
+      if (!env.PRESENCE) return json({ ok: false, error: '未配置在线统计' }, cors, 503);
+      return env.PRESENCE.get(env.PRESENCE.idFromName('global')).fetch(request);
+    }
     if (url.pathname === '/match/abandon' && request.method === 'POST') {
       return env.MATCH.get(env.MATCH.idFromName('global')).fetch(request);
     }
@@ -50,6 +57,10 @@ export default {
     if (url.pathname === '/serial/next' || url.pathname === '/serial/peek' || url.pathname === '/serial/state' || url.pathname === '/serial/list' || url.pathname === '/serial/clear' || url.pathname === '/admin/reset-mythics') {
       if (!env.COUNTER) return json({ ok: false, error: '未配置计数器' }, cors, 503);
       return env.COUNTER.get(env.COUNTER.idFromName('global')).fetch(request);
+    }
+    if (url.pathname.startsWith('/vote/')) {
+      if (!env.VOTE) return json({ ok: false, error: '未配置投票服务' }, cors, 503);
+      return env.VOTE.get(env.VOTE.idFromName('mode-poll')).fetch(request);
     }
     const m = /^\/room\/([A-Za-z0-9_-]{3,12})\/ws$/.exec(url.pathname);
     if (m) {
@@ -865,5 +876,191 @@ export class SerialCounter extends DurableObject {
       return json({ ok: true, n: 0, max: MYTHIC_MAX, epoch: ne }, corsH);
     }
     return json({ ok: false, error: 'not found' }, corsH, 404);
+  }
+}
+
+/* ============ 在线统计（匿名 pid，免登录/免授权也计入；客户端手动刷新，180s 在线窗口） ============ */
+const PRESENCE_TTL_MS = 180000;
+function bjDay(ts) { return new Date(ts + 8 * 3600000).toISOString().slice(0, 10); }
+export class PresenceHub extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; }
+  async fetch(request) {
+    const corsH = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'content-type',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsH });
+    const now = Date.now();
+    const live = (await this.ctx.storage.get('live')) || {};
+    const day = (await this.ctx.storage.get('day')) || { key: '', pids: {} };
+    const key = bjDay(now);
+    if (day.key !== key) { day.key = key; day.pids = {}; }
+    for (const pid in live) if (now - live[pid] > PRESENCE_TTL_MS) delete live[pid];
+    if (request.method === 'POST') {
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      const pid = String(body.pid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      if (pid) { live[pid] = now; day.pids[pid] = 1; }
+      await this.ctx.storage.put({ live, day });
+    }
+    return json({ ok: true, online: Object.keys(live).length, today: Object.keys(day.pids).length, day: key }, corsH);
+  }
+}
+
+/* ============ 模式投票（5 天选举 + 4 个小任务发票 + 玩家自定义模式全员可见可投） ============
+   防刷核心：身份只认 B站 Toy 平台下发的稳定 toyOpenId，票额/已投/任务进度全存服务端，
+   与本地 localStorage 和 Toy 云存档彻底解耦——清存档后重新授权仍是同一个 openId，刷不出新票。
+   所有写操作经内存串行队列，查重与加票原子完成。 */
+const VOTE_MS = 5 * 24 * 3600 * 1000;
+const VOTE_TASK_KEYS = ['visit', 'game1', 'game3', 'alt'];
+const VOTE_BUILTIN = new Set([
+  'flip', 'nomercy', '70swap', 'samecolor', '2v2', 'jumpin', 'challenge4', 'allwild',
+  'spin', 'dare', 'pairmatch', 'reverse4', 'crazy8', 'maumau', 'stack', 'party'
+]);
+const VOTE_CUSTOM_MAX = 80;
+const VOTE_CREATE_MAX = 2;
+const cleanText = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+
+export class PollBox extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; this._q = Promise.resolve(); }
+  // 串行化所有请求，避免 get→改→put 之间交错丢票
+  locked(fn) {
+    const prev = this._q;
+    let release;
+    this._q = new Promise((r) => { release = r; });
+    return prev.then(async () => { try { return await fn(); } finally { release(); } });
+  }
+  async load() {
+    let d = await this.ctx.storage.get('poll');
+    if (!d) {
+      d = { endsAt: Date.now() + VOTE_MS, counts: {}, custom: [], ballots: {} };
+      await this.ctx.storage.put('poll', d);
+    }
+    return d;
+  }
+  async fetch(request) {
+    const url = new URL(request.url);
+    const corsH = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'content-type, x-admin-key',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsH });
+    return this.locked(async () => {
+      const d = await this.load();
+      const now = Date.now();
+      const expired = () => now >= (d.endsAt || 0);
+      const oidOf = (body) => cleanText(body.openId, 64);
+      const ballotOf = (oid) => {
+        if (!oid) return null;
+        if (!d.ballots[oid]) d.ballots[oid] = { used: 0, picks: {}, tasks: {}, baseGames: null, created: 0, name: '' };
+        return d.ballots[oid];
+      };
+      const allowed = (b) => 1 + VOTE_TASK_KEYS.filter((k) => b && b.tasks && b.tasks[k]).length;
+      const optionExists = (id) => VOTE_BUILTIN.has(id) || d.custom.some((c) => c.id === id);
+      const bodyOf = async () => { let b = {}; try { b = await request.json(); } catch (e) {} return b || {}; };
+      const pubOptions = () => d.custom.map((c) => ({
+        id: c.id, name: c.name, desc: c.desc, origin: c.origin,
+        custom: true, by: c.by, byName: c.byName, ts: c.ts, votes: d.counts[c.id] || 0
+      }));
+      const pubMe = (oid) => {
+        const b = d.ballots[oid];
+        if (!b) return null;
+        return { used: b.used || 0, allow: allowed(b), picks: b.picks || {}, tasks: b.tasks || {}, created: b.created || 0 };
+      };
+      const pub = (oid, extra = {}) => json({
+        ok: true, endsAt: d.endsAt, serverNow: now, expired: expired(),
+        counts: d.counts, custom: pubOptions(),
+        totalVotes: Object.values(d.counts).reduce((a, b) => a + (Number(b) || 0), 0),
+        voterCount: Object.keys(d.ballots).filter((k) => (d.ballots[k].used || 0) > 0).length,
+        me: pubMe(oid), ...extra
+      }, corsH);
+
+      if (url.pathname === '/vote/state' && request.method === 'GET') {
+        return pub(cleanText(url.searchParams.get('openId'), 64));
+      }
+      if (url.pathname === '/vote/cast' && request.method === 'POST') {
+        if (expired()) return json({ ok: false, error: 'ended', msg: '投票已截止' }, corsH, 403);
+        const body = await bodyOf();
+        const oid = oidOf(body);
+        if (!oid) return json({ ok: false, error: 'need_auth', msg: '需先授权 B 站资料才能投票' }, corsH, 401);
+        const optId = cleanText(body.optionId, 48);
+        if (!optionExists(optId)) return json({ ok: false, error: 'bad_option', msg: '选项不存在' }, corsH, 400);
+        const n = Math.max(1, Math.min(5, parseInt(body.n, 10) || 1));
+        const b = ballotOf(oid);
+        b.name = cleanText(body.name, 20) || b.name;
+        const allow = allowed(b);
+        if ((b.used || 0) + n > allow)
+          return json({ ok: false, error: 'no_quota', msg: '票不够了，完成活动任务可领更多票', used: b.used, allow }, corsH, 409);
+        b.used = (b.used || 0) + n;
+        b.picks = b.picks || {};
+        b.picks[optId] = (b.picks[optId] || 0) + n;
+        d.counts[optId] = (d.counts[optId] || 0) + n;
+        await this.ctx.storage.put('poll', d);
+        return pub(oid, { voted: n, optionId: optId });
+      }
+      if (url.pathname === '/vote/task' && request.method === 'POST') {
+        if (expired()) return json({ ok: false, error: 'ended', msg: '投票已截止' }, corsH, 403);
+        const body = await bodyOf();
+        const oid = oidOf(body);
+        if (!oid) return json({ ok: false, error: 'need_auth', msg: '需先授权 B 站资料才能领票' }, corsH, 401);
+        const task = cleanText(body.task, 16);
+        if (!VOTE_TASK_KEYS.includes(task)) return json({ ok: false, error: 'bad_task' }, corsH, 400);
+        const b = ballotOf(oid);
+        b.name = cleanText(body.name, 20) || b.name;
+        const games = Math.max(0, parseInt(body.games, 10) || 0);
+        if (b.baseGames == null) b.baseGames = games;
+        if (!b.tasks[task]) {
+          let ok = false;
+          if (task === 'visit') ok = true;
+          else if (task === 'game1') ok = (games - b.baseGames) >= 1;
+          else if (task === 'game3') ok = (games - b.baseGames) >= 3;
+          else if (task === 'alt') ok = !!body.alt;
+          if (!ok) return json({ ok: false, error: 'not_done', msg: '任务还没完成', me: pubMe(oid) }, corsH, 400);
+          b.tasks[task] = now;
+          await this.ctx.storage.put('poll', d);
+          return pub(oid, { reward: 1, task });
+        }
+        return pub(oid, { already: true });
+      }
+      if (url.pathname === '/vote/create' && request.method === 'POST') {
+        if (expired()) return json({ ok: false, error: 'ended', msg: '投票已截止' }, corsH, 403);
+        const body = await bodyOf();
+        const oid = oidOf(body);
+        if (!oid) return json({ ok: false, error: 'need_auth', msg: '需先授权 B 站资料才能提交自定义模式' }, corsH, 401);
+        const name = cleanText(body.name, 24);
+        const desc = cleanText(body.desc, 160);
+        const origin = cleanText(body.origin, 60);
+        if (name.length < 2) return json({ ok: false, error: 'bad_name', msg: '模式名至少 2 个字' }, corsH, 400);
+        if (desc.length < 4) return json({ ok: false, error: 'bad_desc', msg: '简单写两句这个模式怎么玩吧' }, corsH, 400);
+        const b = ballotOf(oid);
+        b.name = cleanText(body.name, 20) || b.name;
+        if ((b.created || 0) >= VOTE_CREATE_MAX)
+          return json({ ok: false, error: 'limit', msg: '每人最多提交 ' + VOTE_CREATE_MAX + ' 个自定义模式' }, corsH, 409);
+        if (d.custom.length >= VOTE_CUSTOM_MAX)
+          return json({ ok: false, error: 'full', msg: '自定义模式已满，过几天再来吧' }, corsH, 409);
+        const opt = {
+          id: 'u' + now.toString(36) + Math.random().toString(36).slice(2, 6),
+          name, desc, origin, by: oid,
+          byName: cleanText(body.byName, 20) || b.name || '神秘牌友',
+          ts: now
+        };
+        d.custom.push(opt);
+        b.created = (b.created || 0) + 1;
+        await this.ctx.storage.put('poll', d);
+        return pub(oid, { createdOption: { ...opt, custom: true, votes: 0 } });
+      }
+      if (url.pathname === '/vote/admin/extend' && request.method === 'POST') {
+        const key = request.headers.get('x-admin-key') || '';
+        if (key !== (this.env.ADMIN_KEY || 'uno-dev-8523')) return json({ ok: false, error: 'forbidden' }, corsH, 403);
+        const body = await bodyOf();
+        const hours = Math.max(1, Math.min(24 * 30, parseInt(body.hours, 10) || 24));
+        d.endsAt = Math.max(now, d.endsAt || now) + hours * 3600 * 1000;
+        await this.ctx.storage.put('poll', d);
+        return json({ ok: true, endsAt: d.endsAt }, corsH);
+      }
+      return json({ ok: false, error: 'not found' }, corsH, 404);
+    });
   }
 }

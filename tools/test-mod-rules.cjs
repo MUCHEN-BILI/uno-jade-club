@@ -78,7 +78,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     await page.waitForTimeout(350);
     const tplCount = await page.locator('#modTplList .mod-item').count();
     console.log('模板库模板数', tplCount);
-    if (tplCount !== 12) throw new Error('模板库应有 12 个模板，实际 ' + tplCount);
+    if (tplCount !== 13) throw new Error('模板库应有 13 个模板，实际 ' + tplCount);
     await page.screenshot({ path: path.join(OUT, '20-templates.png') });
 
     // 编辑页「规则模板」下拉：只套规则，不动名字/卡牌

@@ -2783,6 +2783,12 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
 .mf-card input.mf-c-count{width:52px}
 .mf-card .mf-mini{font-size:10px;color:#8a6c3c}
 .mf-card .mf-del{font:800 11px var(--font-cn);padding:6px 9px;border-radius:8px;border:1px solid #dfb0a0;background:#fff4ee;color:#a33a2a;cursor:pointer}
+.mf-card textarea.mf-c-code{width:100%;height:88px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.5}
+.mf-api{margin:4px 0 8px;font-size:11px;color:#5a4320}
+.mf-api summary{cursor:pointer;font-weight:900;color:#1f7a52;user-select:none}
+.mf-api .mf-api-body{margin-top:6px;padding:9px 11px;border:1px solid #e2cfa4;border-radius:10px;background:#fbf3e0;line-height:1.75;color:#5a4320}
+.mf-api .mf-api-body p{margin:2px 0}
+.mf-api .mf-api-body pre{margin:6px 0 2px;padding:8px;background:#241a08;color:#ffe9a8;border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:11px;white-space:pre-wrap}
 .mf-tip{font-size:10.5px;color:#8a6c3c;line-height:1.65;margin:2px 0 8px}
 .mod-io textarea{width:100%;height:92px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:11px}
 .mod-io .io-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -3012,7 +3018,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2754</span>
+          <span class="hc-desc">v2027-01-01.2755</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3094,6 +3100,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-01.2755 · 模组卡自定义脚本</div><div class="log-txt">创意工坊卡牌效果新增「自定义脚本」：直接写 JS 代码，运行时通过 api 摸牌、偷牌、弃牌、跳过、反转、连击、改色、换手、传牌、大洗牌、回溯、查手牌与顶牌等，自由组合出预设之外的玩法。脚本只在本地模组局执行，写错只弹提示不毁牌局，别写死循环。编辑页新增「脚本 API 速查」，官方模板新增「炼金工坊」脚本示例。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2754 · 创意工坊 3.0：更多花活 + 模板扩充</div><div class="log-txt">模组卡种上限从 5 种放到 16 种、每种可放 1~6 张；新增 7 种效果：喂牌（下家摸牌不跳过）、补给（自己摸 N 张）、全场补给（全场各摸 N 张）、大劫掠（每个对手各偷 1 张）、大洗牌（所有人手牌合起来重洗再分）、时空回溯（弃牌堆洗回牌堆）、连击（自己再来一回合）；偷牌支持一次偷 N 张。官方模板新增疯狂八 / 打劫现场 / 天降横财 / 时空乱流，共 12 个。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2753 · 创意工坊 2.0：规则模板 + 官方模板库</div><div class="log-txt">创意工坊支持对局规则自定义：牌堆（标准 108 / 全万能 84）、叠加规则（可叠 / 禁止）、+4 质疑、喊 UNO 与逮人、0 传牌、7 与下家换手、每回合 10~45 秒，逐项开关；新增 8 个官方模板（官方原版规则 / 传送实验场 / 欢乐叠加 / 0-7 大乱斗 / 全万能派对 / 闪电战 / 无压力休闲 / MAU-MAU），点「用这个模板」整套载入后仍可逐项修改；编辑页下拉还可只套规则不动卡牌，纯规则模板也能不加自定义卡。</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2752 · +4 质疑</div><div class="log-txt">经典玩法（含本地模组局）加入「+4 质疑」：上家打出 +4 后，你可以点左侧「🔍 质疑」；他手里真有变色前那种颜色的牌 → 他罚摸 4 张、你免罚继续出牌；没有 → 你罚摸 6 张并跳过。不质疑照常点抽牌堆吃 4 张；已经叠成多张 +4 时不再给质疑机会。电脑在你出 +4 后也会按概率质疑你。</div></div>
@@ -3563,7 +3570,22 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
         <div class="mf-label">自定义卡牌（最多 16 种，每种 1~6 张，可以一张都不加）</div>
         <div id="mfCards"></div>
         <button type="button" class="btn" id="mfAddCard" style="padding:6px 14px;font-size:11px">+ 加一种卡牌</button>
-        <div class="mf-tip">牌堆 = 基础牌 + 你的模组卡。模组卡看左上色条跟当前颜色，标着「万能」随时能出。效果：摸牌（下家摸 N 张并跳过）、喂牌（下家摸 N 张不跳过）、补给（自己摸 N）、全场补给（全场各摸 N）、跳过、反转、偷牌（下家偷 N 张）、大劫掠（每个对手各偷 1 张）、换手（与下家换手牌）、大洗牌（所有人手牌重洗再分）、时空回溯（弃牌堆洗回牌堆）、连击（自己再来一回合）、万能。模组局纯本地跑，不计战绩、不给奖励、不上传服务器。</div>
+        <div class="mf-tip">牌堆 = 基础牌 + 你的模组卡。模组卡看左上色条跟当前颜色，标着「万能」随时能出。效果：摸牌（下家摸 N 张并跳过）、喂牌（下家摸 N 张不跳过）、补给（自己摸 N）、全场补给（全场各摸 N）、跳过、反转、偷牌（下家偷 N 张）、大劫掠（每个对手各偷 1 张）、换手（与下家换手牌）、大洗牌（所有人手牌重洗再分）、时空回溯（弃牌堆洗回牌堆）、连击（自己再来一回合）、万能、<b>自定义脚本</b>（写 JS 代码操作牌局）。模组局纯本地跑，不计战绩、不给奖励、不上传服务器。</div>
+        <details class="mf-api" id="mfApiHelp">
+          <summary>📖 脚本 API 速查（效果选「自定义脚本」时用）</summary>
+          <div class="mf-api-body">
+            <p>脚本在你打出这张卡时执行一次。<b>api.me</b> 是你的座位（0=你，1~3 电脑），<b>api.next</b> 是按当时方向的下家。</p>
+            <p><b>动作</b>：api.draw(座位, 张数) 摸牌 · api.steal(座位, 张数) 偷到手里 · api.discardRandom(座位, 张数) 直接弃掉 · api.skip() 跳过下家 · api.reverse() 反转方向 · api.extraTurn() 自己再来一回合 · api.setColor('blue') 改颜色 · api.swapHands(a, b) 换手 · api.rotateHands() 全员传牌 · api.shuffleHands() 大洗牌 · api.recycleDiscard() 弃牌堆洗回牌堆</p>
+            <p><b>信息</b>：api.players（各座位名字/张数）· api.handCount(座位) · api.handOf(座位)（手牌只读拷贝）· api.topCard()（当前顶牌）· api.dir · api.currentColor · api.rand()</p>
+            <p><b>提示</b>：api.toast('文字') 弹提示；脚本写错了只会弹一条错误，不会毁掉牌局；<b>别写 while(true) 这类死循环</b>，会把页面卡死。脚本只在你自己的设备上运行，不上传任何服务器。</p>
+            <p><b>示例</b>：</p>
+            <pre>if (api.handCount(api.me) &gt; api.handCount(api.next)) {
+  api.draw(api.next, 3);
+  api.toast('手牌多就得多摸！');
+}
+api.reverse();</pre>
+          </div>
+        </details>
         <div class="gift-actions">
           <button type="button" class="btn primary" id="mfSave">保存模组</button>
           <button type="button" class="btn" id="mfCancel">取消</button>
@@ -5112,7 +5134,7 @@ function makeModDeck(){
     mod.cards.forEach(def=>{
       const count=Math.max(1,Math.min(6,def.count|0||1));
       for(let k=0;k<count;k++){
-        d.push({id:cardSeq++,color:def.color,type:'mod',value:0,modId:def.id,modName:def.name,modIcon:def.icon,modEffect:def.effect,modN:(def.n|0)||1});
+        d.push({id:cardSeq++,color:def.color,type:'mod',value:0,modId:def.id,modName:def.name,modIcon:def.icon,modEffect:def.effect,modN:(def.n|0)||1,modCode:def.code||''});
       }
     });
   }
@@ -6386,6 +6408,39 @@ function doPlay(playerIdx,cardIdx,chosenColor,sourceEl){
           }
         }else if(eff==='extra'){
           _extraTurn=true;toast('🧩 '+who+'打出【'+nm+'】连击！再来一回合',1500);
+        }else if(eff==='script'){
+          // 自定义脚本：仅本地模组局执行（new Function），出错只提示不中断牌局；不要写死循环
+          try{
+            let apiSkip=false,apiExtra=false;
+            const mkSeat=s=>((s|0)%4+4)%4;
+            const api={
+              me:playerIdx,
+              next:nx,
+              prev:(((playerIdx-dir)%4)+4)%4,
+              dir:dir,
+              currentColor:currentColor,
+              players:players.map((pl,i)=>({seat:i,name:pl.name,handCount:pl.hand.length,isHuman:i===0})),
+              draw:(s,n)=>{const t=mkSeat(s);const cnt=Math.max(0,Math.min(20,n|0));let got=0;for(let i=0;i<cnt;i++){const dc=drawCard();if(dc&&players[t]){players[t].hand.push(dc);got++;}}return got;},
+              discardRandom:(s,n)=>{const t=mkSeat(s);const src=players[t]&&players[t].hand;const cnt=Math.max(0,Math.min(20,n|0));let got=0;if(src){for(let i=0;i<cnt&&src.length;i++){const k=(Math.random()*src.length)|0;discard.push(src.splice(k,1)[0]);got++;}}return got;},
+              steal:(s,n)=>{const t=mkSeat(s);const src=players[t]&&players[t].hand;const cnt=Math.max(0,Math.min(20,n|0));let got=0;if(src){for(let i=0;i<cnt&&src.length;i++){const k=(Math.random()*src.length)|0;p.hand.push(src.splice(k,1)[0]);got++;}}return got;},
+              skip(){apiSkip=true;},
+              reverse(){dir*=-1;},
+              extraTurn(){apiExtra=true;},
+              setColor(c){if(['red','yellow','blue','green'].indexOf(c)>=0)currentColor=c;},
+              swapHands:(a,b)=>{const x=mkSeat(a),y=mkSeat(b);if(players[x]&&players[y]){const th=players[x].hand;players[x].hand=players[y].hand;players[y].hand=th;}},
+              rotateHands(){const hs=players.map(pl=>pl.hand);players.forEach((pl,i)=>{pl.hand=hs[(((i-dir)%4)+4)%4];});},
+              shuffleHands(){const all=[],lens=players.map(pl=>pl.hand.length);players.forEach(pl=>{for(let i=0;i<pl.hand.length;i++)all.push(pl.hand[i]);pl.hand=[];});for(let i=all.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=all[i];all[i]=all[j];all[j]=t;}players.forEach((pl,i2)=>{pl.hand=all.splice(0,lens[i2]);});},
+              recycleDiscard(){if(discard.length>1){const tp=discard.pop();const rest=discard.slice();discard=[tp];deck=deck.concat(rest);for(let i=deck.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=deck[i];deck[i]=deck[j];deck[j]=t;}return rest.length;}return 0;},
+              handCount:(s)=>{const t=mkSeat(s);return players[t]?players[t].hand.length:0;},
+              handOf:(s)=>{const t=mkSeat(s);return players[t]?JSON.parse(JSON.stringify(players[t].hand)):[];},
+              topCard(){const tc=discard[discard.length-1];return tc?JSON.parse(JSON.stringify(tc)):null;},
+              toast:(m)=>{toast(String(m==null?'':m).slice(0,80),1800);},
+              rand:Math.random
+            };
+            new Function('api',String(card.modCode||''))(api);
+            if(apiSkip)skipNext=true;
+            if(apiExtra)_extraTurn=true;
+          }catch(e){toast('⚠ 脚本【'+(card.modName||'模组')+'】出错：'+String(e&&e.message||e).slice(0,60),2600);}
         }
         // wild：只做万能换色，chosenColor 已在 doPlay 顶部处理
       }
@@ -10401,7 +10456,8 @@ const LM_EFFECTS={
   shuffleHands:{name:'大洗牌',hint:'所有人手牌合起来重洗再分'},
   recycle:{name:'时空回溯',hint:'弃牌堆（除顶牌）洗回牌堆'},
   extra:{name:'连击',hint:'出完这张自己再来一回合'},
-  wild:{name:'万能',hint:'随时可出，出牌时选颜色'}
+  wild:{name:'万能',hint:'随时可出，出牌时选颜色'},
+  script:{name:'自定义脚本',hint:'写 JS 代码，用 api 操作牌局（见下方「脚本 API」说明）'}
 };
 const LM_COLORS={red:'红',yellow:'黄',blue:'蓝',green:'绿',wild:'万能'};
 const LM_MAX_MODS=20;
@@ -10507,6 +10563,13 @@ const MOD_TEMPLATES=[
      {icon:'⌛',name:'回溯',color:'blue',effect:'recycle',n:1,count:2},
      {icon:'🌪',name:'大洗牌',color:'green',effect:'shuffleHands',n:1,count:2},
      {icon:'⚡',name:'连击',color:'wild',effect:'extra',n:1,count:2}
+   ]},
+  {id:'alchemy',icon:'⚗',name:'炼金工坊',tag:'脚本卡示例',
+   desc:'三张卡全是自定义脚本：手牌多就得多摸、全场都有份、跳过加改色，点编辑看代码学写法。',
+   hand:7,deck:'classic',rules:{stack:'classic',challenge:true,uno:true,zeroPass:false,sevenSwap:false,turnTime:25},cards:[
+     {icon:'⚗',name:'炼金术',color:'wild',effect:'script',n:1,count:2,code:"if (api.handCount(api.next) > api.handCount(api.me)) {\n  api.draw(api.next, 2);\n  api.toast('手牌多就得多摸！');\n}\napi.reverse();"},
+     {icon:'🎇',name:'烟花',color:'red',effect:'script',n:1,count:2,code:"api.draw(api.next, 1);\napi.draw(api.me, 1);\napi.toast('大家都有份！');"},
+     {icon:'⚡',name:'电光一闪',color:'yellow',effect:'script',n:1,count:2,code:"api.skip();\napi.setColor('yellow');\napi.toast('跳过你，改黄色！');"}
    ]}
 ];
 var LOCAL_MODS={v:1,mods:[]};
@@ -10517,14 +10580,16 @@ function modNormCard(c,fresh){
   if(!c||typeof c!=='object')return null;
   const name=String(c.name==null?'':c.name).trim().slice(0,6);
   if(!name)return null;
+  const isScript=c.effect==='script';
   return {
     id:fresh||!c.id?modUid('c_'):String(c.id).slice(0,40),
     name,
     icon:(String(c.icon==null?'':c.icon).trim().slice(0,4)||'✦'),
     color:LM_COLORS[c.color]?c.color:'red',
-    effect:LM_EFFECTS[c.effect]?c.effect:'draw',
+    effect:isScript?'script':(LM_EFFECTS[c.effect]?c.effect:'draw'),
     n:Math.max(1,Math.min(4,parseInt(c.n,10)||1)),
-    count:Math.max(1,Math.min(6,parseInt(c.count,10)||2))
+    count:Math.max(1,Math.min(6,parseInt(c.count,10)||2)),
+    code:isScript?String(c.code==null?'':c.code).slice(0,4000):''
   };
 }
 function modNormMod(m,fresh){
@@ -10607,14 +10672,16 @@ function modColorOpts(sel){return Object.keys(LM_COLORS).map(k=>'<option value="
 function modEffectOpts(sel){return Object.keys(LM_EFFECTS).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+LM_EFFECTS[k].name+'</option>').join('');}
 function modCardRowHtml(c){
   c=c||{icon:'🌀',name:'',color:'red',effect:'draw',n:1,count:2};
+  const isScript=c.effect==='script';
   return '<div class="mf-card">'
     +'<input type="text" class="mf-c-icon" maxlength="4" value="'+modEsc(c.icon||'🌀')+'" title="图标 emoji">'
     +'<input type="text" class="mf-c-name" maxlength="6" placeholder="卡名" value="'+modEsc(c.name||'')+'">'
     +'<select class="mf-c-color" title="跟牌颜色">'+modColorOpts(c.color)+'</select>'
     +'<select class="mf-c-effect" title="效果">'+modEffectOpts(c.effect)+'</select>'
-    +'<input type="number" class="mf-c-n" min="1" max="4" value="'+(c.n|0||1)+'" title="数量 N（用于摸牌/喂牌/补给/偷牌等效果）">'
+    +'<input type="number" class="mf-c-n" min="1" max="4" value="'+(c.n|0||1)+'" title="数量 N（用于摸牌/喂牌/偷牌等效果；自定义脚本时不生效，代码里自行决定）">'
     +'<input type="number" class="mf-c-count" min="1" max="6" value="'+(c.count|0||2)+'" title="混入牌堆几张（1~6）">'
     +'<button type="button" class="mf-del">删</button>'
+    +(isScript?'<textarea class="mf-c-code" spellcheck="false" placeholder="例如：&#10;api.draw(api.next, 2); api.skip();&#10;api.toast(&#39;脚本跑通了！&#39;);">'+modEsc(c.code||'')+'</textarea>':'')
     +'</div>';
 }
 function modFillRules(r,deck){
@@ -10656,7 +10723,8 @@ function modCollectEditor(){
       color:row.querySelector('.mf-c-color').value,
       effect:row.querySelector('.mf-c-effect').value,
       n:Math.max(1,Math.min(4,parseInt(row.querySelector('.mf-c-n').value,10)||1)),
-      count:Math.max(1,Math.min(6,parseInt(row.querySelector('.mf-c-count').value,10)||2))
+      count:Math.max(1,Math.min(6,parseInt(row.querySelector('.mf-c-count').value,10)||2)),
+      code:(row.querySelector('.mf-c-effect').value==='script')?((row.querySelector('.mf-c-code')||{value:''}).value||'').slice(0,4000):''
     });
   }
   const deck=($('mfDeck')&&$('mfDeck').value==='allwild')?'allwild':'classic';
@@ -10819,6 +10887,16 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
     const b=e.target&&e.target.closest?e.target.closest('.mf-del'):null;if(!b)return;
     const row=b.closest('.mf-card');if(row)row.remove();
   });
+  if($('mfCards'))$('mfCards').addEventListener('change',e=>{
+    const sel=e.target&&e.target.closest?e.target.closest('select.mf-c-effect'):null;if(!sel)return;
+    const row=sel.closest('.mf-card');if(!row)return;
+    const ta=row.querySelector('.mf-c-code');
+    if(sel.value==='script'&&!ta){
+      const wrap=document.createElement('div');
+      wrap.innerHTML='<textarea class="mf-c-code" spellcheck="false" placeholder="例如：&#10;api.draw(api.next, 2); api.skip();&#10;api.toast(&#39;脚本跑通了！&#39;);"></textarea>';
+      row.appendChild(wrap.firstElementChild);
+    }else if(sel.value!=='script'&&ta){ta.remove();}
+  });
   if($('mfSave'))$('mfSave').onclick=modSaveEditor;
   if($('mfCancel'))$('mfCancel').onclick=()=>{modEditingId=null;modSwitchTab('list');modRenderAll();};
   if($('modClose'))$('modClose').onclick=closeWorkshop;
@@ -10850,7 +10928,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2754';
+window.__BUILD__='2027-01-01.2755';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

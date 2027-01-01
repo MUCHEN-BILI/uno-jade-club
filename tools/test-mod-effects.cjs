@@ -60,15 +60,15 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     console.log('上限检查', JSON.stringify(caps));
     if (caps.len !== 16) throw new Error('卡种上限应为 16，实际 ' + caps.len);
     if (caps.count !== 6) throw new Error('每种张数上限应为 6，实际 ' + caps.count);
-    if (caps.effCount !== 13) throw new Error('效果种类应为 13，实际 ' + caps.effCount);
-    if (caps.tpl !== 12) throw new Error('模板数应为 12，实际 ' + caps.tpl);
+    if (caps.effCount !== 14) throw new Error('效果种类应为 14（含自定义脚本），实际 ' + caps.effCount);
+    if (caps.tpl !== 13) throw new Error('模板数应为 13，实际 ' + caps.tpl);
 
     // —— 1. 工坊模板库 → 用「时空乱流」开一局
     await page.click('#menuMore'); await page.waitForTimeout(300);
     await page.click('#modeMod'); await page.waitForTimeout(400);
     await page.click('.mod-tab[data-modtab="tpl"]'); await page.waitForTimeout(350);
     const tplCount = await page.locator('#modTplList .mod-item').count();
-    if (tplCount !== 12) throw new Error('模板库列表应为 12 项，实际 ' + tplCount);
+    if (tplCount !== 13) throw new Error('模板库列表应为 13 项，实际 ' + tplCount);
     await page.screenshot({ path: path.join(OUT, '30-templates-12.png') });
     await page.locator('#modTplList .mod-item').filter({ hasText: '时空乱流' }).locator('[data-tpl-use]').click();
     await page.waitForTimeout(400);

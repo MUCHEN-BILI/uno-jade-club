@@ -112,7 +112,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     if (resC.p0 !== resC.n0 + 4) throw new Error('AI 质疑成功：玩家应被罚摸 4 张');
     if (resC.drawStack !== 0) throw new Error('AI 质疑成功后 drawStack 未清');
     await page.evaluate(() => { gameOver = true; });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(1900);
 
     // —— 场景 C2：AI 质疑玩家的 +4 失败（玩家确实没有旧色牌）———————————
     await page.evaluate(() => {

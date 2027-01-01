@@ -1076,6 +1076,44 @@ button{font-family:inherit}
 .gift-ic#giftIcCoin{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.1%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208.3h8%22%2F%3E%3Cpath%20d%3D%22M12%208.3v10.4%22%2F%3E%3Cpath%20d%3D%22M8.9%2011.4h6.2v4.1H8.9z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .gift-ic#giftIcFav{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M12%202.4l2.9%206%206.6.9-4.8%204.6%201.2%206.5L12%2017.2%206.1%2020.4l1.2-6.5L2.5%209.3l6.6-.9z%22%2F%3E%3C%2Fsvg%3E")}
 .gift-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* ── 2027 元旦活动弹窗 ── */
+#nyOverlay{z-index:129}
+.ny-modal{width:min(960px,96%);height:min(576px,94%);padding:0;overflow:hidden;text-align:left;color:#fff4d8;
+  background:url(assets/events/newyear-2027-bg.webp) center/cover no-repeat,#4a0b16;
+  border:3px solid #e8b963;border-radius:20px;
+  box-shadow:0 8px 0 #5a2a0e,0 30px 80px rgba(0,0,0,.82),inset 0 0 0 2px rgba(255,236,180,.35)}
+.ny-modal::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(90deg,rgba(38,5,12,.84) 0%,rgba(50,8,16,.62) 46%,rgba(12,30,24,.44) 100%),radial-gradient(ellipse at 50% 100%,rgba(0,0,0,.45),transparent 65%)}
+.ny-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:16px 22px 18px}
+.ny-top{display:flex;align-items:center;justify-content:space-between}
+.ny-tag{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffe8a8;background:rgba(56,7,18,.68);border:1px solid rgba(255,218,140,.65);padding:5px 13px;border-radius:20px}
+.ny-x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,224,160,.5);background:rgba(30,6,12,.6);color:#ffe8a8;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit}
+.ny-x:hover{background:rgba(255,224,160,.25)}
+.ny-body{flex:1;display:flex;align-items:center;gap:22px;min-height:0}
+.ny-left{flex:1;min-width:0;padding-left:6px}
+.ny-title{font-size:46px;font-weight:900;letter-spacing:8px;line-height:1.1;color:#ffe9a8;
+  background:linear-gradient(180deg,#fff8df 10%,#ffd476 55%,#c97b22 96%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(60,10,5,.85)) drop-shadow(0 0 18px rgba(255,190,80,.55))}
+.ny-en{font-size:11px;font-weight:900;letter-spacing:4px;color:#f6c677;margin-top:5px}
+.ny-bless{font-size:16px;font-weight:800;line-height:1.75;color:#fff2ce;margin-top:18px;text-shadow:0 2px 4px rgba(40,4,10,.9)}
+.ny-desc{font-size:11.5px;line-height:1.7;color:#f2d6b0;margin-top:14px;text-shadow:0 1px 3px rgba(40,4,10,.9)}
+.ny-tip{display:inline-block;margin-top:14px;font-size:11px;font-weight:800;color:#ffe9a8;background:rgba(90,18,22,.55);border:1px solid rgba(255,218,140,.45);padding:5px 11px;border-radius:8px}
+.ny-right{flex:0 0 420px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ny-cards{display:flex;align-items:center;justify-content:center;gap:0;height:220px}
+.ny-cards .card{flex:none}
+.ny-cards .c1{transform:rotate(-10deg) translateY(8px) scale(.92);z-index:2}
+.ny-cards .c2{transform:rotate(0deg) translateY(-8px) scale(1.06);z-index:3}
+.ny-cards .c3{transform:rotate(10deg) translateY(8px) scale(.92);z-index:1;margin-left:-14px}
+.ny-set{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:13px;background:rgba(28,8,12,.62);border:1px solid rgba(255,218,140,.38)}
+.ny-set .avatar-wrap{width:50px;height:50px;position:relative;flex:none}
+.ny-set .avatar{width:50px;height:50px;border-radius:50%;background-size:cover}
+.ny-set-meta{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.ny-set-meta .title-chip{font-size:13px;font-weight:900;padding:5px 12px;border-radius:8px;background:#5a0b16!important;border:1.5px solid #ffd478!important;animation:none!important}
+.ny-set-meta small{font-size:10px;color:#f2d6b0}
+.ny-foot{display:flex;justify-content:center;padding-top:6px}
+.ny-go{padding:11px 44px;border-radius:12px;border:2px solid #fff0c0;background:linear-gradient(180deg,#ffe9a8,#e0a33c 60%,#b96d18);color:#3a1608;font-size:15px;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 0 #5a2a0e,0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.ny-go:hover{filter:brightness(1.08)}
 
 
 /* ── 称号外观：按稀有度分档（普通平色 / 稀有渐变 / 史诗渐变+紫光 / 传说流光金边） ── */
@@ -3009,7 +3047,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-01.2765</span>
+          <span class="hc-desc">v2027-01-02.2766</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3091,6 +3129,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-02.2766 · 2027 元旦福利</div><div class="log-txt">元旦限定传说「元日金笺」整套免费送：1 月 1 日–5 日上线弹一次活动页（AI 绘制新年背景 + 祝福语 + 整套展示），整套自动入账，点一下即可立即装备；补上元旦桌环与烟花金屑粒子</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2765 · 牌友礼遇改版</div><div class="log-txt">「牌友礼遇」改成商城式分期大页：左侧选第一/二/三期或关注礼，右侧整页展示当期会动的卡套、头像框、称号、UO 与三连三盏灯；补齐三连三套传说皮肤的开局入场播报</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2764 · 首发三连纪念款</div><div class="log-txt">「一键三连」换上玫瑰金小电视，点赞、投币、收藏三枚徽章依次闪亮。「三连应援」头像框同步焕新，已领取的牌友直接换装</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2763 · 外观本地预览开关</div><div class="log-txt">开发者选项新增「预览全部外观」：临时开放全部非神话皮肤/头像框/称号，方便逐套查看卡面动效；跳过神话池与神话品质，纯内存生效，不写存档、云存档与服务器</div></div>
@@ -3468,6 +3507,30 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
         <div class="tf-follow" id="tfFollowBox"></div>
       </div>
       <div class="tf-main" id="giftMain"></div>
+    </div>
+  </div></div>
+
+  <!-- 2027 元旦活动弹窗（上线弹一次，活动 5 天） -->
+  <div class="overlay" id="nyOverlay"><div class="modal ny-modal">
+    <div class="ny-content">
+      <div class="ny-top"><span class="ny-tag">🧧 2027 元旦限定 · 免费相赠</span><button class="ny-x" id="nyClose" type="button">✕</button></div>
+      <div class="ny-body">
+        <div class="ny-left">
+          <div class="ny-title">元日金笺</div>
+          <div class="ny-en">HAPPY NEW YEAR · 2027</div>
+          <div class="ny-bless">新岁启封，牌桌逢春<br>祝你 2027 手气常红，逢局必胜，三连不空～</div>
+          <div class="ny-desc">2027 元旦纪念整套已自动入账：传说卡套「元日金笺」、头像框「岁华金环」、称号「岁岁常欢」<br>活动时间 1 月 1 日 – 1 月 5 日，无需三连，领取后永久保留</div>
+          <div class="ny-tip" id="nyTips">点击下方按钮即可立即装备整套</div>
+        </div>
+        <div class="ny-right">
+          <div class="ny-cards" id="nyCards"></div>
+          <div class="ny-set">
+            <div class="avatar-wrap"><div class="avatar" id="nyAvaDemo"></div><div class="frame-ring has fr-newyear"></div></div>
+            <div class="ny-set-meta"><div class="title-chip tt-legend" id="nyChip">岁岁常欢</div><small>头像框「岁华金环」 · 称号「岁岁常欢」</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="ny-foot"><button class="ny-go" id="nyEquip" type="button">✨ 立即装备整套</button></div>
     </div>
   </div></div>
 
@@ -4167,7 +4230,7 @@ function sparkBurst(x,y,color='#ffd76a',count=12){
 /* ============ 商城 & 存档系统 ============ */
 const SAVE_KEY='uno_save_v1';
 const DEFAULT_SAVE={
-  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, forceHQ:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, toyOpenId:'', avatarUrl:'', toyGifts:{follow:false,triple:false,phases:{}}, frag:{}, tutorial:null, tutGameDone:false, rank:null, daily:null, achUo:{},
+  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, forceHQ:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, toyOpenId:'', avatarUrl:'', toyGifts:{follow:false,triple:false,phases:{}}, nyGift:false, nyPopShown:false, frag:{}, tutorial:null, tutGameDone:false, rank:null, daily:null, achUo:{},
   owned:{skins:['classic'],frames:[],titles:[]},
   equipped:{skin:'classic',frame:'',title:''}
 };
@@ -4207,6 +4270,7 @@ const SKINS={
   glacier:{name:'冰川纪元',rar:'epic',price:2400,desc:'万年冰川，极光流转，霜雪不化'},
   meteor:{name:'陨星熔核',rar:'legend',price:5000,desc:'天外陨石切片，四色熔流，星火不熄'},
   sanlian:{name:'一键三连',rar:'legend',price:0,toy:1,desc:'三连应援 · 玫瑰金小电视与三连徽章'},
+  newyear:{name:'元日金笺',rar:'legend',price:0,toy:1,giftOnly:true,desc:'2027 元旦纪念 · 红封烫金，烟花迎岁'},
   starry:{name:'星夜重画',rar:'legend',price:0,toy:1,desc:'星月夜重画 · 群青与铬黄笔触卡套'},
   workshop:{name:'自由拼装',rar:'legend',price:0,toy:1,desc:'创意工坊 · 紫金积木拼装卡套'},
   hourglass:{name:'流沙时计',rar:'legend',price:0,pool:1,desc:'金沙在琉璃里流淌，时间被悄悄拨慢（神话池传说皮肤）'},
@@ -4225,6 +4289,7 @@ const FRAMES={
   gear:{name:'鎏金齿轮',rar:'epic',price:1600,color:'#e8c06a',desc:'黄铜齿轮缓缓转动，机械之美'},
   star:{name:'星辉之环',rar:'legend',price:4000,color:'#ffd76a',desc:'星河环绕，四芒星辉'},
   sanlian:{name:'三连应援',rar:'legend',price:0,color:'#fb7299',toy:1,desc:'一键三连 · 珠光缎带应援框'},
+  newyear:{name:'岁华金环',rar:'legend',price:0,toy:1,giftOnly:true,color:'#ffd478',desc:'2027 元旦纪念 · 朱漆金环与双焰花火'},
   starry:{name:'星夜画框',rar:'legend',price:0,color:'#f9c94a',toy:1,desc:'星月夜重画 · 钴蓝鎏金星环画框'},
   workshop:{name:'造物工坊',rar:'legend',price:0,color:'#b79cff',toy:1,desc:'创意工坊 · 八凸点紫金工坊框'},
   clockwork:{name:'钟楼齿轮',rar:'legend',price:0,pool:1,color:'#e8c06a',desc:'黄铜齿轮绕环转动（神话池限定头像框）'}
@@ -4259,6 +4324,7 @@ const TITLES={
   /* —— 活动限定（B站礼遇） —— */
   patron:{name:'牌馆贵宾',rar:'legend',price:0,text:'牌馆贵宾',color:'#ffd76a',toy:1,desc:'关注牌馆作者即可获得'},
   triple:{name:'三连之友',rar:'legend',price:0,text:'三连之友',color:'#ff7a9e',toy:1,desc:'给作者视频一键三连即可获得'},
+  newyear:{name:'岁岁常欢',rar:'legend',price:0,toy:1,giftOnly:true,text:'岁岁常欢',color:'#ffdc85',color2:'#8f1020',desc:'2027 元旦纪念称号'},
   starry:{name:'星夜画友',rar:'legend',price:0,text:'星夜画友',color:'#f9c94a',color2:'#1b3a7a',toy:1,desc:'美术重构 · 星月夜重画限定称号（三连福利第二期）'},
   workshop:{name:'工坊造物师',rar:'legend',price:0,text:'工坊造物师',color:'#ffe9a8',color2:'#5a43c4',toy:1,desc:'创意工坊 · 三连福利第三期应援限定称号'}
 };
@@ -5232,7 +5298,7 @@ function startGame(){
   // ★ 斗地主式开局发牌：先播完 28 张飞牌动画，停顿后再正式开始
   dealOpening(()=>{
     render();
-    if(['meteor','clock','hourglass','astrolabe','sanlian','starry','workshop'].includes(SAVE.equipped.skin||'classic'))setTimeout(()=>showLegendIntro(SAVE.equipped.skin),200);
+    if(['meteor','clock','hourglass','astrolabe','sanlian','starry','workshop','newyear'].includes(SAVE.equipped.skin||'classic'))setTimeout(()=>showLegendIntro(SAVE.equipped.skin),200);
     busy=false;render();hint('轮到你了 · 点击亮起的卡牌出牌');SND.turn();startTurnTimer();try{clockStartSweep(curTurnTimeMs());}catch(e){}
     try{if(typeof tutGameBegin==='function')tutGameBegin();}catch(e){}
     [1,2,3].forEach((i,k)=>setTimeout(()=>say(i,pick(LINES.start)),k*320+200));
@@ -7704,7 +7770,7 @@ async function clearAllGameData(){
   cloudClearing=false;
   try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(DEV_KEY);}catch(e){}
   try{devUnlocked=false;devInfinite=false;devPreviewAll=false;devPreviewBackup=null;}catch(e){}
-  ['settingsOverlay','pwModal','shopOverlay','rulesOverlay','modeOverlay','charOverlay','endOverlay','confirmOverlay','toyGiftOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
+  ['settingsOverlay','pwModal','shopOverlay','rulesOverlay','modeOverlay','charOverlay','endOverlay','confirmOverlay','toyGiftOverlay','nyOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
   if(phase!=='menu'){try{doExitGame();}catch(e){}}
   gen++;
   Object.keys(SAVE).forEach(k=>{delete SAVE[k];});
@@ -7756,7 +7822,7 @@ function updateHallStats(){
 }
 function hallShowList(){
   const eq=SAVE.equipped.skin||'classic';const list=[eq];
-  const add=k=>{if(SKINS[k]&&!list.includes(k))list.push(k);};
+  const add=k=>{if(SKINS[k]&&(!SKINS[k].giftOnly||SAVE.owned.skins.includes(k))&&!list.includes(k))list.push(k);};
   Object.keys(SKINS).filter(k=>SKINS[k].rar==='legend'&&!SKINS[k].toy).forEach(add);
   Object.keys(SKINS).filter(k=>SKINS[k].toy).forEach(add);
   Object.keys(SKINS).forEach(add);
@@ -8136,7 +8202,7 @@ function applySkin(){
   // 皮肤小特效（只做点缀，不干扰看牌）
   const fx=$('skinFx');fx.innerHTML='';fx.className='skin-fx';
   const skin=SAVE.equipped.skin;
-  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-starry',skin==='starry');$('stage').classList.toggle('fx-workshop',skin==='workshop');$('stage').classList.toggle('fx-clock',skin==='clock');$('stage').classList.toggle('fx-hourglass',skin==='hourglass');$('stage').classList.toggle('fx-astrolabe',skin==='astrolabe');
+  $('stage').classList.toggle('fx-wasteland',skin==='wasteland');$('stage').classList.toggle('fx-arcade',skin==='arcade');$('stage').classList.toggle('fx-glacier',skin==='glacier');$('stage').classList.toggle('fx-meteor',skin==='meteor');$('stage').classList.toggle('fx-sanlian',skin==='sanlian');$('stage').classList.toggle('fx-starry',skin==='starry');$('stage').classList.toggle('fx-workshop',skin==='workshop');$('stage').classList.toggle('fx-newyear',skin==='newyear');$('stage').classList.toggle('fx-clock',skin==='clock');$('stage').classList.toggle('fx-hourglass',skin==='hourglass');$('stage').classList.toggle('fx-astrolabe',skin==='astrolabe');
   if(SAVE.perfMode)return;   // 性能模式：不生成屏幕粒子
   const add=(n,ch,color,minS,maxS,minD,maxD)=>{
     for(let i=0;i<n;i++){
@@ -8265,6 +8331,20 @@ function applySkin(){
       fx.appendChild(e);
     }
   }
+  else if(skin==='newyear'){                             // 元旦烟花金屑 + 朱漆火星上浮
+    fx.classList.add('newyear');
+    const cols=['#FFD478','#FFE9A8','#FF9A3C','#FFF6CF','#FF6B5A'];
+    for(let i=0;i<18;i++){
+      const e=document.createElement('i');
+      e.textContent=i%3===0?'✧':(i%3===1?'·':'✦');
+      e.style.left=Math.random()*100+'%';
+      e.style.animationDuration=(5+Math.random()*5)+'s';
+      e.style.animationDelay=(-Math.random()*10)+'s';
+      e.style.fontSize=(i%3===0?9+Math.random()*7:4+Math.random()*5)+'px';
+      e.style.color=cols[i%cols.length];
+      fx.appendChild(e);
+    }
+  }
 
   else if(skin==='clock'){fx.classList.add('rise');const cols=['#ffd166','#ffe9a8','#c9963f','#ffb347'];for(let i=0;i<18;i++){const e=document.createElement('i');e.textContent=i%3===0?'✦':'●';e.style.left=Math.random()*100+'%';e.style.animationDuration=(5+Math.random()*5)+'s';e.style.animationDelay=(-Math.random()*10)+'s';e.style.fontSize=(i%3===0?9+Math.random()*7:4+Math.random()*4)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
   else if(skin==='hourglass'){const cols=['#ffe9a8','#ffd98a','#f6b93c','#fff3cf'];for(let i=0;i<16;i++){const e=document.createElement('i');e.textContent='•';e.style.left=Math.random()*100+'%';e.style.top='-16px';e.style.animationDuration=(5+Math.random()*5)+'s';e.style.animationDelay=(-Math.random()*10)+'s';e.style.fontSize=(4+Math.random()*5)+'px';e.style.color=cols[i%4];fx.appendChild(e);}}
@@ -8328,12 +8408,14 @@ function renderShop(){
   }
   if(isFrag){renderFragPage();return;}
   const defs=cat==='skins'?SKINS:cat==='frames'?FRAMES:TITLES;
+  const visibleIds=Object.keys(defs).filter(id=>!defs[id].giftOnly||SAVE.owned[cat].includes(id));
   $('shopSectionTitle').innerHTML=({skins:'卡牌皮肤',frames:'头像框',titles:'称号'})[cat]+
-    '<small>已收藏 '+Object.keys(defs).filter(id=>SAVE.owned[cat].includes(id)).length+' / '+Object.keys(defs).length+'</small>';
+    '<small>已收藏 '+visibleIds.filter(id=>SAVE.owned[cat].includes(id)).length+' / '+visibleIds.length+'</small>';
   const iconPreview=(d,id)=>cat==='frames'
     ? `<div class="icon-demo"><div class="avatar-wrap"><div class="avatar"></div><div class="frame-ring has fr-${id}"></div></div></div>`
     : `<div class="icon-demo"><div class="title-chip tt-${d.rar}${d.cond?' tt-ach':''}" style="--tc:${d.color||'#3390ff'};--tc2:${d.color2||'#1a2a44'}">${d.text}</div></div>`;
-  $('shopGrid').innerHTML=Object.entries(defs).map(([id,d])=>{
+  $('shopGrid').innerHTML=visibleIds.map(id=>{
+    const d=defs[id];
     const owned=SAVE.owned[cat].includes(id),eq=SAVE.equipped[EQKEY[cat]]===id;
     const can=SAVE.beans>=d.price;
     const isAch=!!d.cond;   // 成就称号：达成条件自动解锁
@@ -9397,6 +9479,7 @@ async function toyBoot(){
         if(mid)TOY.authorMid=String(mid);
       }
     }catch(e){}
+    setTimeout(()=>maybeShowNewyear(),1200);
   }catch(e){}
 }
 function applyToyContainer(st){
@@ -9725,6 +9808,57 @@ $('giftGoFollow').onclick=()=>{
   }
   toast('作者主页尚未绑定：请在 B站 App 搜索作者关注，或把主页链接发给作者配置');
 };
+/* ── 2027 元旦活动：活动期 5 天，上线弹一次，整套免费自动入账，按钮立即装备 ── */
+const NY_EVENT_START=Date.parse('2027-01-01T00:00:00+08:00');
+const NY_EVENT_END=NY_EVENT_START+5*864e5;
+function nyEventActive(){
+  const now=(window.__clock&&typeof window.__clock.now==='function')?window.__clock.now():Date.now();
+  return now>=NY_EVENT_START&&now<NY_EVENT_END;
+}
+function nyGrantOwned(){
+  const add=(cat,id)=>{if(SAVE.owned[cat].indexOf(id)<0)SAVE.owned[cat].push(id);};
+  add('skins','newyear');add('frames','newyear');add('titles','newyear');
+  SAVE.nyGift=true;
+  saveGame();renderShop();
+}
+function nyEquipSet(){
+  SAVE.equipped.skin='newyear';SAVE.equipped.frame='newyear';SAVE.equipped.title='newyear';
+  saveGame();applySkin();applyEquipped();renderShop();
+}
+function renderNewyearPopup(){
+  const box=$('nyCards');
+  if(box)box.innerHTML='<div class="c1">'+cardHTML({type:'num',value:7,color:'red'},true,'newyear')+'</div>'
+    +'<div class="c2">'+cardHTML({type:'wd4',color:'wild'},true,'newyear')+'</div>'
+    +'<div class="c3">'+cardHTML(null,false,'newyear')+'</div>';
+  const av=$('nyAvaDemo');if(av)av.style.backgroundImage='url("'+(AVATARS[3]||'')+'")';
+  const eq=SAVE.equipped.skin==='newyear'&&SAVE.equipped.frame==='newyear'&&SAVE.equipped.title==='newyear';
+  const tip=$('nyTips'),btn=$('nyEquip');
+  if(tip)tip.textContent=eq?'已装备整套，祝你新年手气常红～':'整套已自动入账，点下方按钮立即装备';
+  if(btn)btn.textContent=eq?'✓ 已装备整套 · 关闭':'✨ 立即装备整套';
+}
+let nyPopChecks=0;
+function maybeShowNewyear(){
+  try{
+    if(!TOY.on||SAVE.nyPopShown||!nyEventActive())return;
+    if(navigator.webdriver)return;   // 自动化测试里不自动弹活动页，避免遮挡回归点击
+    // 启动时常有引导/更新日志弹窗或正在对局，等它们关掉、回到大厅后再弹，最多等约 90 秒
+    if(phase!=='menu'||gameOver||document.querySelector('.overlay.show,.shop-scene.show')){
+      if(nyPopChecks++<60)setTimeout(maybeShowNewyear,1500);
+      return;
+    }
+    SAVE.nyPopShown=true;
+    nyGrantOwned();
+    renderNewyearPopup();
+    $('nyOverlay').classList.add('show');
+    try{SND.gacha('epic');}catch(e){}
+  }catch(e){}
+}
+$('nyEquip').onclick=()=>{
+  const eq=SAVE.equipped.skin==='newyear'&&SAVE.equipped.frame==='newyear'&&SAVE.equipped.title==='newyear';
+  if(!eq){nyEquipSet();showLegendIntro('newyear');toast('🧧 已装备「元日金笺」整套 · 新年快乐');}
+  $('nyOverlay').classList.remove('show');
+};
+$('nyClose').onclick=()=>$('nyOverlay').classList.remove('show');
 toyBoot();
 
 
@@ -9739,6 +9873,7 @@ function showLegendIntro(skinId){
     hourglass:{badge:'LEGENDARY · 传说皮肤',name:'流沙时计',sub:'时间为你慢下来 · 本局生效',ico:'◆',cls:' li-gold'},
     astrolabe:{badge:'LEGENDARY · 传说皮肤',name:'星轨怀表',sub:'星轨为你指路 · 本局生效',ico:'✦',cls:' li-star'},
     sanlian:{badge:'LEGENDARY · 三连首发',name:'一键三连',sub:'点赞投币收藏 · 本局生效',ico:'♥',cls:' li-rose'},
+    newyear:{badge:'LEGENDARY · 2027 元旦',name:'元日金笺',sub:'金笺启岁，烟火初明',ico:'✧',cls:' li-newyear'},
     starry:{badge:'LEGENDARY · 三连二期',name:'星夜重画',sub:'群青与铬黄 · 本局生效',ico:'✦',cls:' li-night'},
     workshop:{badge:'LEGENDARY · 三连三期',name:'自由拼装',sub:'紫金积木已就位 · 本局生效',ico:'◆',cls:' li-brick'},
     clock:{badge:'MYTHIC · 神话限定',name:'黄铜大本钟',sub:'全服编号 No.'+pad3(SAVE.pool&&SAVE.pool.myth&&SAVE.pool.myth.serial)+' · 钟声已敲响',ico:'♛',cls:' li-myth'}
@@ -11107,7 +11242,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-01.2765';
+window.__BUILD__='2027-01-02.2766';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

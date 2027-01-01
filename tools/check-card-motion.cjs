@@ -43,7 +43,8 @@ async function check(browser, width, height, touch) {
     };
     return ids;
   });
-  assert.equal(skins.length,11);
+  assert.equal(skins.length,12);
+  assert(skins.includes('newyear'));
   assert(skins.includes('starry') && skins.includes('workshop'));
   for(const [quality,forceHQ] of [[0,false],[1,false],[2,false],[2,true],[0,true],[0,false]]) {
     await page.evaluate(async ({quality,forceHQ,skins}) => {
@@ -51,7 +52,7 @@ async function check(browser, width, height, touch) {
       const rows = document.createElement('div');
       rows.innerHTML = skins.map(s => cardHTML({type:'num',value:7,color:'red'},true,s) + cardHTML({type:'wd4',color:'wild'},true,s)).join('');
       rows.id='motionSamples';
-      rows.style.cssText='display:grid;grid-template-columns:repeat(11,106px);position:fixed;inset:0 auto auto 0;transform:scale(.75);transform-origin:0 0;z-index:9999';
+      rows.style.cssText='display:grid;grid-template-columns:repeat(12,106px);position:fixed;inset:0 auto auto 0;transform:scale(.75);transform-origin:0 0;z-index:9999';
       document.body.append(rows);
       await checkFaces('#motionSamples .card',skins.length*2,SAVE.perfMode);
       rows.remove();

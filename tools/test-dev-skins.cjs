@@ -79,9 +79,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
       skippedSkins: ['clock', 'hourglass', 'astrolabe', 'rankapex'].filter(k => SAVE.owned.skins.includes(k)),
       skippedFrames: ['clockwork'].filter(k => SAVE.owned.frames.includes(k)),
       skippedTitles: ['nightwatch', 'p1_clock'].filter(k => SAVE.owned.titles.includes(k)),
-      needSkins: ['starry', 'workshop', 'sanlian', 'meteor', 'wasteland', 'glacier'],
-      needFrames: ['starry', 'workshop', 'sanlian', 'gear'],
-      needTitles: ['starry', 'workshop', 'triple', 'legend'],
+      needSkins: ['newyear', 'starry', 'workshop', 'sanlian', 'meteor', 'wasteland', 'glacier'],
+      needFrames: ['newyear', 'starry', 'workshop', 'sanlian', 'gear'],
+      needTitles: ['newyear', 'starry', 'workshop', 'triple', 'legend'],
       btn: document.getElementById('devUnlockAll').textContent
     }));
     assert.equal(flags.preview, true);
@@ -131,6 +131,12 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     assert.equal(wsMotion.name, 'rewardLatch');
     assert.equal(wsMotion.state, 'running');
 
+    await page.click('.buy-btn[data-id="newyear"]');
+    assert.equal(await page.evaluate(() => SAVE.equipped.skin), 'newyear');
+    assert.equal(await page.locator('#shopOverlay .card.skin-newyear:not(.back)').first().evaluate(c=>getComputedStyle(c,'::after').animationName),'newyearBloom');
+    await page.evaluate(()=>showLegendIntro('newyear'));
+    assert.equal(await page.locator('#legendIntro.show.li-newyear .li-name').textContent(),'元日金笺');
+
     // 预览期间直接调 saveGame/queueCloudSave/flushCloud 也必须被拦住
     await page.evaluate(async () => { saveGame(); queueCloudSave(); await flushCloud(); });
     const during = await snap();
@@ -151,7 +157,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     assert.equal(await page.locator('#devPreviewNote:visible').count(), 0);
 
     assert.deepEqual(errors, []);
-    console.log('PASS 预览全部外观：非神话全解锁 / 神话池与神话品质全跳过 / sanlian=tripleGlint & starry=brassRotor & workshop=rewardLatch 动效运行 / 本地存档·云存档·服务器零写入 / 退出精确还原');
+    console.log('PASS 预览全部外观：非神话全解锁 / 神话池与神话品质全跳过 / sanlian=tripleGlint & starry=brassRotor & workshop=rewardLatch & newyear=newyearBloom 动效运行 / 本地存档·云存档·服务器零写入 / 退出精确还原');
   } finally {
     await browser.close();
     server.close();

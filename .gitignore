@@ -19,3 +19,9 @@ Thumbs.db
 .env
 .env.*
 .dev.vars
+promo/.voice2/
+promo/voice-video/clips/
+promo/voice-video/.voice-parts/
+promo/voice-video/voice.wav
+promo/voice-video/video-ns.mp4
+promo/voice-video/uno-jade-voice-update.mp4

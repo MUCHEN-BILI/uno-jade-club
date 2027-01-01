@@ -1060,6 +1060,23 @@ export class PollBox extends DurableObject {
         await this.ctx.storage.put('poll', d);
         return json({ ok: true, endsAt: d.endsAt }, corsH);
       }
+      // 管理员清票：按 openId 移除某个投票者的全部票（用于清理测试/刷票数据）
+      if (url.pathname === '/vote/admin/purge-voter' && request.method === 'POST') {
+        const key = request.headers.get('x-admin-key') || '';
+        if (key !== (this.env.ADMIN_KEY || 'uno-dev-8523')) return json({ ok: false, error: 'forbidden' }, corsH, 403);
+        const body = await bodyOf();
+        const oid = String(body.openId || '');
+        const rec = oid && d.ballots && d.ballots[oid];
+        if (!rec) return json({ ok: false, error: 'voter not found', knownBallots: Object.keys(d.ballots || {}).length }, corsH, 404);
+        for (const [optId, n] of Object.entries(rec.picks || {})) {
+          if (d.counts[optId]) { d.counts[optId] = Math.max(0, d.counts[optId] - n); if (!d.counts[optId]) delete d.counts[optId]; }
+        }
+        d.totalVotes = Math.max(0, (d.totalVotes || 0) - (rec.used || 0));
+        delete d.ballots[oid];
+        const voterCount = Object.keys(d.ballots).filter((k) => (d.ballots[k].used || 0) > 0).length;
+        await this.ctx.storage.put('poll', d);
+        return json({ ok: true, purged: rec.used || 0, counts: d.counts, totalVotes: d.totalVotes, voterCount }, corsH);
+      }
       return json({ ok: false, error: 'not found' }, corsH, 404);
     });
   }

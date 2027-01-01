@@ -1001,6 +1001,16 @@ button{font-family:inherit}
 .gift-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
 .gift-dots i{width:8px;height:8px;border-radius:50%;background:rgba(122,77,20,.25);display:inline-block}
 .gift-dots i.on{background:#2fae7a}
+.gift-phases{display:flex;flex-direction:column;gap:8px}
+.gift-phase{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(122,77,20,.07);border:1px dashed rgba(122,77,20,.35)}
+.gift-phase.pending{opacity:.62}
+.gift-phase .gp-info{flex:1;min-width:0}
+.gift-phase .gp-title{font-size:13px;font-weight:900;color:#2a1c0e;display:flex;align-items:center;gap:6px}
+.gift-phase .gp-no{font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;background:linear-gradient(180deg,#ffe6a8,#dfad58);color:#3a2610}
+.gift-phase .gp-reward{font-size:10px;color:#a3202f;font-weight:800;margin-top:3px;line-height:1.4}
+.gift-phase .gp-go{font-size:10.5px;font-weight:900;padding:5px 10px;border-radius:8px;border:1px solid #b88d45;background:linear-gradient(180deg,#fff4d4,#f0d088);color:#3a2610;cursor:pointer;white-space:nowrap}
+.gift-phase .gp-go:hover{border-color:#e8b85e}
+.gift-phase-ct{font-size:10.5px;font-weight:800;color:#6e512c;margin:2px 0 0;text-align:center}
 /* 右侧：限定奖励展示（卡套双卡 + 头像框 + 称号 + UO） */
 .gift-right{flex:0 0 420px;min-width:0}
 .gift-show{position:relative;height:100%;border-radius:16px;padding:12px 12px 10px;overflow:hidden;
@@ -3470,16 +3480,9 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
     <div class="gift-cols">
       <div class="gift-left">
         <div class="gift-row"><div class="g-info"><div class="g-title">关注作者</div><div class="g-desc">在 B 站关注本 Toy 的作者</div><div class="g-reward">奖励：+800 UO · 称号「牌馆贵宾」</div></div><div class="gift-state" id="giftFollowState">未检测</div></div>
-        <div class="gift-row"><div class="g-info"><div class="g-title">三连支持 <span class="gift-dots"><i id="gdLike"></i><i id="gdCoin"></i><i id="gdFav"></i></span></div><div class="g-desc">对作者视频 点赞 + 投币 + 收藏</div><div class="g-reward">奖励：+1500 UO · 限定卡套「一键三连」· 限定头像框「三连应援」· 称号「三连之友」</div></div><div class="gift-state" id="giftTripleState">未检测</div></div>
-        <div class="gift-note">💡 完成后点「刷新状态」领取；限定奖励领取后可在商城对应页面装备（未获得时显示为「活动限定」）</div>
-        <div class="gift-progress">
-          <div class="gp-title">三连进度</div>
-          <div class="gp-icons">
-            <div class="gp-item"><div class="gift-ic" id="giftIcLike"></div><span>点赞</span></div>
-            <div class="gp-item"><div class="gift-ic" id="giftIcCoin"></div><span>投币</span></div>
-            <div class="gp-item"><div class="gift-ic" id="giftIcFav"></div><span>收藏</span></div>
-          </div>
-        </div>
+        <div class="gift-phase-ct" id="giftPhaseCt">三连福利 · 每期独立，任选投</div>
+        <div class="gift-phases" id="giftPhaseList"></div>
+        <div class="gift-note">💡 每期各绑一条视频，点赞 + 投币 + 收藏后点「刷新状态」领当期整套；各期互不干扰，跳着投、全投都随你，限定奖励领取后可在商城对应页面装备</div>
       </div>
       <div class="gift-right">
         <div class="gift-show">
@@ -4203,7 +4206,7 @@ function sparkBurst(x,y,color='#ffd76a',count=12){
 /* ============ 商城 & 存档系统 ============ */
 const SAVE_KEY='uno_save_v1';
 const DEFAULT_SAVE={
-  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, forceHQ:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, toyOpenId:'', avatarUrl:'', toyGifts:{follow:false,triple:false}, frag:{}, tutorial:null, tutGameDone:false, rank:null, daily:null, achUo:{},
+  beans:300, wins:0, losses:0, winStreak:0, loseStreak:0, pity:0, fragments:0, aiRandomSkin:true, perfMode:false, forceHQ:false, difficulty:0, quality:2, name:'', avatarIdx:-1, toySynced:false, toyOpenId:'', avatarUrl:'', toyGifts:{follow:false,triple:false,phases:{}}, frag:{}, tutorial:null, tutGameDone:false, rank:null, daily:null, achUo:{},
   owned:{skins:['classic'],frames:[],titles:[]},
   equipped:{skin:'classic',frame:'',title:''}
 };
@@ -9311,15 +9314,24 @@ document.addEventListener('click',e=>{
 
 /* ============ B站 Toy 平台接入（按官方 SDK 文档 2026-12-17 实现） ============
    只在 Toy 容器里（SDK 加载成功且 isSupport 通过）启用；本地/普通浏览器完全不受影响 */
-const TOY={sdk:null,on:false,app:false,cloud:false,cloudOk:false,relation:null,actions:null,triple:false,bvid:''};
-/* 三连活动配置：只需改下面这一行（作者已绑定，专属视频发布后补 bvid 即可）
-   authorMid：B站个人主页 https://space.bilibili.com/3537106894850630 里的数字，用于「去关注」跳转作者空间
-   bvid：专属活动视频 BV 号（如 BV1xx411c7XX），发布后填；只填 bvid 也能检测三连
-   aids：可选，与 bvid 对应的 aid 数字；留空则用 videos:[{bvid}] 让 SDK 换算
-   bvid 留空时：getAuthorVideoRange 取作者最近 6 条视频做三连检测，「去视频页」跳最新一期
-   注：getAuthorRelation / getVideoUserActions 按 SDK 口径固定校验「当前 Toy 作者」，无需也不能指定 mid */
-const TOY_CFG={aids:[],bvid:'BV1Jc2azREA7',authorMid:'3537106894850630'};
-try{SAVE.toyGifts=SAVE.toyGifts||{follow:false,triple:false};}catch(e){}
+const TOY={sdk:null,on:false,app:false,cloud:false,cloudOk:false,relation:null,actions:null,triple:false,bvid:'',actionsByPhase:{},tripleByPhase:{}};
+/* 三连福利：每期独立、各绑一条视频、领当期整套；不币兑、不跨期判断谁有旧款
+   加新一期只需在下面追加一条并填 bvid 与奖励；bvid 留空 = 筹备中（不参与检测与跳转） */
+const TOY_CFG={authorMid:'3537106894850630',bvid:'BV1Jc2azREA7'};
+const TOY_TRIPLE_PHASES=[
+  {id:1,bvid:'BV1ZySEzZEeZ',label:'美术重构',uo:1500,skin:'sanlian',frame:'sanlian',chip:'triple',
+   reward:'+1500 UO · 卡套「一键三连」· 头像框「三连应援」· 称号「三连之友」'},
+  {id:2,bvid:'',label:'第二期',uo:2000,skin:'',frame:'',chip:'',
+   reward:'BV 待填 · 限定外观筹备中'},
+  {id:3,bvid:'BV1Jc2azREA7',label:'创意工坊',uo:2000,skin:'',frame:'',chip:'',
+   reward:'+2000 UO · 限定外观筹备中'}
+];
+try{
+  SAVE.toyGifts=SAVE.toyGifts||{follow:false,triple:false,phases:{}};
+  SAVE.toyGifts.phases=SAVE.toyGifts.phases||{};
+  // 老存档兼容：此前领过一次三连礼的，记作已领一期（不重复发一期）
+  if(SAVE.toyGifts.triple&&!Object.keys(SAVE.toyGifts.phases).length)SAVE.toyGifts.phases['1']=true;
+}catch(e){}
 
 async function toyBoot(){
   try{
@@ -9498,7 +9510,9 @@ async function cloudLoad(){
         const merged=Object.assign({},SAVE,c);
         if(data.uno_avatar)merged.avatarUrl=data.uno_avatar;
         Object.assign(SAVE,merged);
-        SAVE.toyGifts=SAVE.toyGifts||{follow:false,triple:false};
+        SAVE.toyGifts=SAVE.toyGifts||{follow:false,triple:false,phases:{}};
+        SAVE.toyGifts.phases=SAVE.toyGifts.phases||{};
+        if(SAVE.toyGifts.triple&&!Object.keys(SAVE.toyGifts.phases).length)SAVE.toyGifts.phases['1']=true;
         try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
         refreshAllFromSave();
         return;
@@ -9537,33 +9551,39 @@ async function checkToyGifts(manual){
     const rel=await TOY.sdk.getAuthorRelation();
     const following=!!(rel&&rel.status==='ok'&&rel.data&&rel.data.isFollowing);
     TOY.relation={following};
-    let aids=(TOY_CFG.aids||[]).slice();
-    let bvid=TOY_CFG.bvid||'';
-    if(!aids.length&&!bvid){
+    const active=TOY_TRIPLE_PHASES.filter(p=>p.bvid);
+    const byBvid={};
+    if(active.length){
       try{
-        const rv=await TOY.sdk.getAuthorVideoRange({});
-        const items=(rv&&rv.items)||[];
-        aids=items.slice(-6).map(v=>v.aid).filter(Boolean);
-        if(!bvid&&items.length)bvid=items[items.length-1].bvid;
-      }catch(e){}
-    }
-    TOY.bvid=bvid;
-    let triple=false,act=null;
-    const reqArg=aids.length?{aids}:(bvid?{videos:[{bvid}]}:null);
-    if(reqArg){
-      try{
-        const res=await TOY.sdk.getVideoUserActions(reqArg);
+        const res=await TOY.sdk.getVideoUserActions({videos:active.map(p=>({bvid:p.bvid}))});
         const items=(res&&res.items)||[];
-        for(const it of items){if(it&&it.status==='ok'&&it.liked&&it.coinCount>0&&it.favorited){triple=true;act=it;break;}}
-        if(!act){for(const it of items){if(it&&it.status==='ok'){act=it;break;}}}
+        for(const it of items){if(it&&it.bvid)byBvid[it.bvid]=it;}
       }catch(e){}
     }
-    TOY.triple=triple;TOY.actions=act||null;
-    let msg=[];
+    TOY.actionsByPhase={};TOY.tripleByPhase={};
+    for(const p of active){
+      const it=byBvid[p.bvid]||null;
+      TOY.actionsByPhase[p.id]=it&&it.status==='ok'?it:null;
+      TOY.tripleByPhase[p.id]=!!(it&&it.status==='ok'&&it.liked&&it.coinCount>0&&it.favorited);
+    }
+    const last=active[active.length-1]||null;
+    TOY.bvid=last?last.bvid:'';
+    TOY.actions=last?(TOY.actionsByPhase[last.id]||null):null;
+    TOY.triple=last?!!TOY.tripleByPhase[last.id]:false;
+    let msg=[],got=new Set();
     if(following&&!SAVE.toyGifts.follow){SAVE.toyGifts.follow=true;SAVE.beans+=800;grantToyTitle('patron');msg.push('关注礼 +800 UO · 称号「牌馆贵宾」');}
-    if(triple&&!SAVE.toyGifts.triple){SAVE.toyGifts.triple=true;SAVE.beans+=1500;grantToyTitle('triple');grantToySkin('sanlian');grantToyFrame('sanlian');msg.push('三连礼 +1500 UO · 限定卡套「一键三连」· 限定头像框「三连应援」· 称号「三连之友」');}
-    if(msg.length){saveGame();SND.gacha('epic');renderShop();toast('🎁 领取成功：'+msg.join('；'),2600);}
-    else if(manual)toast((following||triple)?'已是最新状态':'还没检测到关注/三连，完成后点「刷新状态」');
+    for(const p of active){
+      if(!TOY.tripleByPhase[p.id]||SAVE.toyGifts.phases[p.id])continue;
+      SAVE.toyGifts.phases[p.id]=true;SAVE.toyGifts.triple=true;
+      if(p.uo)SAVE.beans+=p.uo;
+      if(p.chip)grantToyTitle(p.chip);
+      if(p.skin)grantToySkin(p.skin);
+      if(p.frame)grantToyFrame(p.frame);
+      got.add(p.id);
+      msg.push(`三连${p.label} +${p.uo} UO`+(p.skin||p.frame||p.chip?' · 限定外观':''));
+    }
+    if(msg.length){saveGame();SND.gacha('epic');renderShop();toast('🎁 领取成功：'+msg.join('；'),2800);}
+    else if(manual)toast((following||got.size)?'已是最新状态':'还没检测到关注/三连，完成后点「刷新状态」');
     renderToyGifts();
   }catch(e){if(manual)toast('状态获取失败，稍后再试');}
 }
@@ -9576,28 +9596,39 @@ function grantToyTitle(id){
 function grantToySkin(id){if(!SKINS[id])return;if(SAVE.owned.skins.indexOf(id)<0)SAVE.owned.skins.push(id);}
 function grantToyFrame(id){if(!FRAMES[id])return;if(SAVE.owned.frames.indexOf(id)<0)SAVE.owned.frames.push(id);}
 function renderToyGifts(){
-  const fs=$('giftFollowState'),ts=$('giftTripleState');
-  const gv=$('giftGoVideo');if(gv)gv.textContent=TOY_CFG.bvid?'去活动视频':'去看最新视频';
+  const fs=$('giftFollowState');
+  const gv=$('giftGoVideo');if(gv)gv.textContent=TOY.bvid?'去最新一期视频':'去看最新视频';
   if(fs){
     if(SAVE.toyGifts.follow){fs.textContent='已领取 ✓';fs.className='gift-state done';}
     else if(TOY.relation&&TOY.relation.following){fs.textContent='已关注';fs.className='gift-state mid';}
     else{fs.textContent='未关注';fs.className='gift-state';}
   }
-  if(ts){
-    const a=TOY.actions||{};
-    const gl=$('gdLike'),gc=$('gdCoin'),gf=$('gdFav');
-    if(gl)gl.className=a.liked?'on':'';
-    if(gc)gc.className=a.coinCount>0?'on':'';
-    if(gf)gf.className=a.favorited?'on':'';
-    const il=$('giftIcLike'),ic=$('giftIcCoin'),iv=$('giftIcFav');
-    if(il)il.classList.toggle('on',!!a.liked);
-    if(ic)ic.classList.toggle('on',!!(a.coinCount>0));
-    if(iv)iv.classList.toggle('on',!!a.favorited);
-    if(SAVE.toyGifts.triple){ts.textContent='已领取 ✓';ts.className='gift-state done';}
-    else if(TOY.triple){ts.textContent='三连达成';ts.className='gift-state mid';}
-    else if(a&&(a.liked||a.coinCount>0||a.favorited)){ts.textContent='差一点';ts.className='gift-state mid';}
-    else{ts.textContent='未检测';ts.className='gift-state';}
+  const box=$('giftPhaseList');
+  if(box){
+    box.innerHTML=TOY_TRIPLE_PHASES.map(p=>{
+      const a=TOY.actionsByPhase[p.id]||{};
+      const got=!!SAVE.toyGifts.phases[p.id];
+      const triple=!!TOY.tripleByPhase[p.id];
+      const dots=p.bvid&&!got?`<span class="gift-dots"><i class="${a.liked?'on':''}"></i><i class="${a.coinCount>0?'on':''}"></i><i class="${a.favorited?'on':''}"></i></span>`:'';
+      const st=!p.bvid?'<span class="gift-state">筹备中</span>'
+        :got?'<span class="gift-state done">已领取 ✓</span>'
+        :triple?'<span class="gift-state mid">三连达成</span>'
+        :(a.liked||a.coinCount>0||a.favorited)?'<span class="gift-state mid">差一点</span>'
+        :'<span class="gift-state">未检测</span>';
+      const go=p.bvid?`<button class="gp-go" data-gpgo="${p.id}" type="button">去三连</button>`:'';
+      return `<div class="gift-phase${p.bvid?'':' pending'}"><div class="gp-info">`
+        +`<div class="gp-title"><span class="gp-no">第 ${p.id} 期</span>${p.label}${dots}</div>`
+        +`<div class="gp-reward">${p.reward}</div></div>${st}${go}</div>`;
+    }).join('');
+    box.querySelectorAll('[data-gpgo]').forEach(btn=>btn.onclick=()=>{
+      const p=TOY_TRIPLE_PHASES.filter(x=>x.id===+btn.dataset.gpgo)[0];
+      if(!p||!p.bvid)return;
+      if(TOY.on&&TOY.sdk)TOY.sdk.navigate({type:'video',id:p.bvid}).catch(()=>toast('跳转失败，请到作者视频页手动三连'));
+      else toast('请在 B站 Toy 环境打开后前往视频页三连');
+    });
   }
+  const ct=$('giftPhaseCt');
+  if(ct){const n=Object.keys(SAVE.toyGifts.phases).length;ct.textContent=`三连福利 · 已解锁 ${n}/${TOY_TRIPLE_PHASES.length} 期，每期独立任选投`;}
 }
 function openToyGifts(){
   if(!TOY.on)return;
@@ -9619,7 +9650,7 @@ $('giftGoFollow').onclick=()=>{
   toast('作者主页尚未绑定：请在 B站 App 搜索作者关注，或把主页链接发给作者配置');
 };
 $('giftGoVideo').onclick=()=>{
-  const bv=TOY_CFG.bvid||TOY.bvid||'';
+  const bv=TOY.bvid||TOY_CFG.bvid||'';
   if(bv&&TOY.on&&TOY.sdk){
     TOY.sdk.navigate({type:'video',id:bv}).catch(()=>toast('跳转失败，请到作者视频页手动三连'));
     return;

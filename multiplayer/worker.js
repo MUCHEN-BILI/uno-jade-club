@@ -905,7 +905,7 @@ export class SerialCounter extends DurableObject {
 const PRESENCE_TTL_MS = 180000;
 function bjDay(ts) { return new Date(ts + 8 * 3600000).toISOString().slice(0, 10); }
 export class PresenceHub extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; this._live = null; this._day = null; }
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; this._live = null; this._day = null; this._putAt = {}; }
   async fetch(request) {
     const corsH = {
       'Access-Control-Allow-Origin': '*',
@@ -924,14 +924,17 @@ export class PresenceHub extends DurableObject {
     let dirty = false;
     if (day.key !== key) { day.key = key; day.pids = {}; dirty = true; }
     let pruned = false;
-    for (const pid in live) if (now - live[pid] > PRESENCE_TTL_MS) { delete live[pid]; pruned = true; }
+    for (const pid in live) if (now - live[pid] > PRESENCE_TTL_MS) { delete live[pid]; delete this._putAt[pid]; pruned = true; }
     if (request.method === 'POST') {
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const pid = String(body.pid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
-      // 同一 pid 30 秒内重复上报不写盘（在线窗口 180s 不变），写库大幅减少
-      if (pid && (now - (live[pid] || 0) > 30000 || pruned)) {
-        live[pid] = now; day.pids[pid] = 1; dirty = true;
+      // 内存时间戳每次都刷新，保证 180s 在线窗口准确；只在距上次落盘 >30s 时写库
+      if (pid) {
+        live[pid] = now; day.pids[pid] = 1;
+        if (now - (this._putAt[pid] || 0) > 30000 || pruned) {
+          this._putAt[pid] = now; dirty = true;
+        }
       }
       if (dirty) await this.ctx.storage.put({ live, day });
     }

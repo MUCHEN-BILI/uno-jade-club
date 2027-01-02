@@ -51,8 +51,15 @@ const mockWs = pid => ({ pid, sent: [], send(s) { this.sent.push(JSON.parse(s));
     const r3 = await (await hub.fetch(req('/presence', 'POST', { pid: 'p2' }))).json();
     assert.equal(m.counts.put, before + 2, '新 pid 应该写盘');
     assert.equal(r3.online, 2); assert.equal(r3.today, 2);
+    const tBefore = hub._live.p1;
+    await hub.fetch(req('/presence', 'POST', { pid: 'p1' }));
+    assert.equal(m.counts.put, before + 2, '节流期内不该写盘');
+    assert.ok(hub._live.p1 >= tBefore, '内存在线时间戳必须每次刷新，保证 180s 窗口准确');
+    hub._putAt.p1 = Date.now() - 31000;
+    await hub.fetch(req('/presence', 'POST', { pid: 'p1' }));
+    assert.equal(m.counts.put, before + 3, '超过 30s 后应恢复写盘');
     await hub.fetch(req('/presence'));
-    assert.equal(m.counts.put, before + 2, 'GET 不该写盘');
+    assert.equal(m.counts.put, before + 3, 'GET 不该写盘');
   }
 
   // 3) PollBox：内存缓存，GET 只加载一次 storage，写后缓存同步

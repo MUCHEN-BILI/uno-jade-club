@@ -985,7 +985,7 @@ button{font-family:inherit}
 #toyGiftOverlay{z-index:110}
 /* ── 牌友礼遇：商城式分期页 ── */
 .gift-modal.tf-scene{width:min(1060px,96%);height:min(624px,94%);padding:0;display:flex;flex-direction:column;text-align:left;
-  background:radial-gradient(ellipse at 14% 0%,rgba(26,96,72,.42),transparent 52%),radial-gradient(ellipse at 92% 100%,rgba(120,78,24,.28),transparent 50%),linear-gradient(160deg,#07130f 0%,#0a1b18 55%,#060d0e 100%);
+  background:radial-gradient(ellipse at 14% 0%,rgba(26,96,72,.42),transparent 52%),radial-gradient(ellipse at 92% 100%,rgba(120,78,24,.28),transparent 50%),linear-gradient(160deg,#07130f 0%,#0a1b18 55%,#060d0e 100%)!important;
   border:2px solid rgba(246,217,138,.55);border-radius:18px;color:#f4ead2;
   box-shadow:0 8px 0 #3d260e,0 30px 70px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.12)}
 .gift-modal.tf-scene::before{display:none}
@@ -1079,7 +1079,7 @@ button{font-family:inherit}
 /* ── 2027 元旦活动弹窗 ── */
 #nyOverlay{z-index:129}
 .ny-modal{width:min(960px,96%);height:min(576px,94%);padding:0;overflow:hidden;text-align:left;color:#fff4d8;
-  background:url(assets/events/newyear-2027-bg.webp) center/cover no-repeat,#4a0b16;
+  background:url(assets/events/newyear-2027-bg.webp) center/cover no-repeat,#4a0b16!important;
   border:3px solid #e8b963;border-radius:20px;
   box-shadow:0 8px 0 #5a2a0e,0 30px 80px rgba(0,0,0,.82),inset 0 0 0 2px rgba(255,236,180,.35)}
 .ny-modal::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -3047,7 +3047,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-02.2766</span>
+          <span class="hc-desc">v2027-01-02.2767</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3129,6 +3129,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-02.2767 · 弹窗底色与服务器减负</div><div class="log-txt">修复手机轻载档把牌友礼遇/元旦弹窗底色刷白的问题；联机服务升级 0.8.2：房间写库合并、AI 步进少落盘、在线上报 30 秒节流、匹配复查 2 秒、投票内存缓存、心跳 15→20 秒</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-02.2766 · 2027 元旦福利</div><div class="log-txt">元旦限定传说「元日金笺」整套免费送：1 月 1 日–5 日上线弹一次活动页（AI 绘制新年背景 + 祝福语 + 整套展示），整套自动入账，点一下即可立即装备；补上元旦桌环与烟花金屑粒子</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2765 · 牌友礼遇改版</div><div class="log-txt">「牌友礼遇」改成商城式分期大页：左侧选第一/二/三期或关注礼，右侧整页展示当期会动的卡套、头像框、称号、UO 与三连三盏灯；补齐三连三套传说皮肤的开局入场播报</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2764 · 首发三连纪念款</div><div class="log-txt">「一键三连」换上玫瑰金小电视，点赞、投币、收藏三枚徽章依次闪亮。「三连应援」头像框同步焕新，已领取的牌友直接换装</div></div>
@@ -7287,13 +7288,13 @@ function onlineStartPing(){
   ONLINE.pingTimer=setInterval(()=>{
     if(!ONLINE.on||!ONLINE.ws)return;
     if(ONLINE.ws.readyState===1){try{ONLINE.ws.send(JSON.stringify({t:'ping',ts:Date.now()}));}catch(e){}}
-    // 看门狗：25 秒没收到任何消息（含 pong）→ 判定连接假死，主动重连
+    // 看门狗：35 秒没收到任何消息（含 pong）→ 判定连接假死，主动重连
     if(Date.now()-(ONLINE.lastMsgAt||0)>35000){
       try{ONLINE.ws.onclose=null;ONLINE.ws.close();}catch(e){}
       ONLINE.ws=null;onlineStopPing();
       if(ONLINE.on&&ONLINE.code)onlineReconnect();
     }
-  },15000);
+  },20000);
 }
 function onlineStopPing(){if(ONLINE.pingTimer){clearInterval(ONLINE.pingTimer);ONLINE.pingTimer=null;}}
 function updateOnlinePing(){
@@ -11242,7 +11243,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-02.2766';
+window.__BUILD__='2027-01-02.2767';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

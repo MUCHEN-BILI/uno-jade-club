@@ -22,7 +22,7 @@ const BOT_THINK_RAND = 420;  // 思考随机量
 const BOT_SETTLE = 750;      // 出牌后停顿，下一位才开始想（经典 doPlay 后 setTimeout(beginTurn,750)）
 const BOT_DRAW_WAIT = 950;   // 摸牌后停顿，再决定出不出（经典 aiTurn 摸牌后 950ms）
 const BOT_ALARM_MS = 4000;
-const VERSION = '0.8.1';
+const VERSION = '0.8.2';
 const MATCH_MIN_HUMANS = 2;    // 随机匹配：至少 2 位真人才能开局
 const MATCH_FILL_MS = 10000;   // 凑齐 2 人后再等 10 秒收第 3/4 人，满 4 人或到点开局
 const MATCH_LIMIT_MS = 5 * 60 * 1000;   // 随机匹配：最长等待 5 分钟
@@ -109,6 +109,8 @@ export class UnoRoom extends DurableObject {
     this.ctx = ctx;
     this.env = env;
     this.state = null;
+    this._flushPromise = null;
+    this._dirty = false;
     ctx.blockConcurrencyWhile(async () => {
       this.state = (await ctx.storage.get('room')) || null;
     });
@@ -117,7 +119,21 @@ export class UnoRoom extends DurableObject {
   newState(code) {
     return { code, createdAt: Date.now(), phase: 'lobby', hostPid: null, seats: [null, null, null, null], game: null, timerAt: 0, timerKind: null, mode: 'casual', expected: [], joinDeadline: 0, gcAt: 0 };
   }
-  async save() { if (this.state) await this.ctx.storage.put('room', this.state); }
+  // 写库合并：同一事件循环内的多次 save 只落盘一次，取最后一次状态
+  save() {
+    if (!this.state) return Promise.resolve();
+    this._dirty = true;
+    if (!this._flushPromise) {
+      this._flushPromise = (async () => {
+        while (this._dirty && this.state) {
+          await Promise.resolve();   // 让同 tick 内的多次 save 先全部标记完，只落盘一次
+          this._dirty = false;
+          await this.ctx.storage.put('room', this.state);
+        }
+      })().finally(() => { this._flushPromise = null; });
+    }
+    return this._flushPromise;
+  }
   send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch (e) {} }
   seatOf(pid) { return this.state ? this.state.seats.findIndex((s) => s && s.pid === pid) : -1; }
   topCard() { const g = this.state.game; return g.discard[g.discard.length - 1]; }
@@ -568,9 +584,8 @@ export class UnoRoom extends DurableObject {
           if (g2 && g2.drawnCardId) {
             const act2 = this.botStep(seatIdx);
             if (act2 === 'played') {
+              // 中间这一步只广播，落盘与闹钟由下一轮或 finally 统一收尾，省一半写入
               this.broadcast();
-              this.ctx.waitUntil(this.save());
-              this.ctx.waitUntil(this.schedule());
               await sleep(BOT_SETTLE);
             }
           }
@@ -581,6 +596,9 @@ export class UnoRoom extends DurableObject {
       }
     } finally {
       this._botRun = false;
+      // 节奏线程结束时补一次落盘与闹钟，确保最后一步不丢
+      this.ctx.waitUntil(this.save());
+      try { await this.schedule(); } catch (e) {}
     }
   }
 
@@ -696,6 +714,7 @@ export class Matchmaker extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.ctx = ctx; this.env = env; this._pumping = false;
+    this._readySince = null; this._abandons = null;
   }
   async fetch(request) {
     const url = new URL(request.url);
@@ -717,7 +736,7 @@ export class Matchmaker extends DurableObject {
     if (msg.t === 'ping') { try { ws.send(JSON.stringify({ t: 'pong', ts: msg.ts || 0 })); } catch (e) {} return; }
     if (msg.t === 'queue') {
       const pid = String(msg.pid || '').slice(0, 40) || ('p' + Math.random().toString(36).slice(2, 10));
-      const ab = (await this.ctx.storage.get('abandons')) || {};
+      const ab = this._abandons || ((this._abandons = (await this.ctx.storage.get('abandons')) || {}));
       const rec = ab[pid];
       if (rec && rec.cooldownUntil > Date.now()) {
         try { ws.send(JSON.stringify({ t: 'match_blocked', msg: '退出局数太多，需要休息 5 分钟后再匹配', remainSec: Math.ceil((rec.cooldownUntil - Date.now()) / 1000) })); } catch (e) {}
@@ -731,7 +750,7 @@ export class Matchmaker extends DurableObject {
   }
   async recordAbandon(pid) {
     if (!pid) return;
-    const all = (await this.ctx.storage.get('abandons')) || {};
+    const all = this._abandons || ((this._abandons = (await this.ctx.storage.get('abandons')) || {}));
     const now = Date.now();
     const rec = all[pid] || { count: 0, lastAt: 0, cooldownUntil: 0 };
     rec.count = (now - (rec.lastAt || 0) < 30 * 60 * 1000) ? (rec.count | 0) + 1 : 1;
@@ -739,6 +758,7 @@ export class Matchmaker extends DurableObject {
     if (rec.count > 2) { rec.cooldownUntil = now + 5 * 60 * 1000; rec.count = 0; }
     all[pid] = rec;
     for (const k of Object.keys(all)) if (now - (all[k].lastAt || 0) > 86400000) delete all[k];
+    this._abandons = all;
     await this.ctx.storage.put('abandons', all);
   }
   async webSocketClose() { this.pumpSoon(); }
@@ -765,31 +785,33 @@ export class Matchmaker extends DurableObject {
       }
       if (!waiting.length) return;
       waiting.sort((x, y) => x.a.since - y.a.since);   // 等得最久的优先
-      const readySince = Number((await this.ctx.storage.get('readySince')) || 0);
+      let readySince = this._readySince;
+      if (readySince == null) readySince = this._readySince = Number((await this.ctx.storage.get('readySince')) || 0);
       let group = null, fillLeft = 0, nextAlarm = 0;
       if (waiting.length >= MATCH_MIN_HUMANS) {
         const since = readySince || now;
-        if (!readySince) await this.ctx.storage.put('readySince', since);
+        if (!readySince) { this._readySince = since; await this.ctx.storage.put('readySince', since); }
         fillLeft = Math.max(0, MATCH_FILL_MS - (now - since));
         if (waiting.length >= MAX_SEATS || fillLeft <= 0) {
           const anchor = waiting[0];
           // 优先凑 RP 最接近的 2~4 位真人；不跨段位硬凑单人 AI 局
           const rest = waiting.slice(1).sort((x, y) => Math.abs(x.a.rp - anchor.a.rp) - Math.abs(y.a.rp - anchor.a.rp));
           group = [anchor, ...rest.slice(0, MAX_SEATS - 1)];
+          this._readySince = 0;
           await this.ctx.storage.delete('readySince');
         } else {
           nextAlarm = now + fillLeft;
         }
       } else {
-        if (readySince) await this.ctx.storage.delete('readySince');
+        if (readySince) { this._readySince = 0; await this.ctx.storage.delete('readySince'); }
         nextAlarm = Math.min(...waiting.map(w => w.a.since + MATCH_LIMIT_MS));
       }
       for (const w of waiting) {
         try { w.ws.send(JSON.stringify({ t: 'match_status', waiting: waiting.length, need: MATCH_MIN_HUMANS, fillLeft, elapsed: now - w.a.since, limit: MATCH_LIMIT_MS })); } catch (e) {}
       }
       if (!group) {
-        // 每秒复查一次：并发 queue 被 _pumping 挡掉时，也能在 1 秒内看到后来者，不会卡到 5 分钟
-        await this.ctx.storage.setAlarm(now + 1000);
+        // 每 2 秒复查一次（新玩家入队会由 pumpSoon 立即触发，不影响凑人手感），alarm 请求减半
+        await this.ctx.storage.setAlarm(now + 2000);
         return;
       }
       await this.form(group);
@@ -883,7 +905,7 @@ export class SerialCounter extends DurableObject {
 const PRESENCE_TTL_MS = 180000;
 function bjDay(ts) { return new Date(ts + 8 * 3600000).toISOString().slice(0, 10); }
 export class PresenceHub extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; }
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; this._live = null; this._day = null; }
   async fetch(request) {
     const corsH = {
       'Access-Control-Allow-Origin': '*',
@@ -892,17 +914,26 @@ export class PresenceHub extends DurableObject {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsH });
     const now = Date.now();
-    const live = (await this.ctx.storage.get('live')) || {};
-    const day = (await this.ctx.storage.get('day')) || { key: '', pids: {} };
+    if (!this._live || !this._day) {
+      const [live, day] = await Promise.all([this.ctx.storage.get('live'), this.ctx.storage.get('day')]);
+      this._live = live || {};
+      this._day = day || { key: '', pids: {} };
+    }
+    const live = this._live, day = this._day;
     const key = bjDay(now);
-    if (day.key !== key) { day.key = key; day.pids = {}; }
-    for (const pid in live) if (now - live[pid] > PRESENCE_TTL_MS) delete live[pid];
+    let dirty = false;
+    if (day.key !== key) { day.key = key; day.pids = {}; dirty = true; }
+    let pruned = false;
+    for (const pid in live) if (now - live[pid] > PRESENCE_TTL_MS) { delete live[pid]; pruned = true; }
     if (request.method === 'POST') {
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const pid = String(body.pid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
-      if (pid) { live[pid] = now; day.pids[pid] = 1; }
-      await this.ctx.storage.put({ live, day });
+      // 同一 pid 30 秒内重复上报不写盘（在线窗口 180s 不变），写库大幅减少
+      if (pid && (now - (live[pid] || 0) > 30000 || pruned)) {
+        live[pid] = now; day.pids[pid] = 1; dirty = true;
+      }
+      if (dirty) await this.ctx.storage.put({ live, day });
     }
     return json({ ok: true, online: Object.keys(live).length, today: Object.keys(day.pids).length, day: key }, corsH);
   }
@@ -923,7 +954,7 @@ const VOTE_CREATE_MAX = 2;
 const cleanText = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 
 export class PollBox extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; this._q = Promise.resolve(); }
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; this.env = env; this._q = Promise.resolve(); this._poll = null; }
   // 串行化所有请求，避免 get→改→put 之间交错丢票
   locked(fn) {
     const prev = this._q;
@@ -932,11 +963,13 @@ export class PollBox extends DurableObject {
     return prev.then(async () => { try { return await fn(); } finally { release(); } });
   }
   async load() {
+    if (this._poll) return this._poll;   // 所有读写都在 locked 串行队列内，内存缓存安全
     let d = await this.ctx.storage.get('poll');
     if (!d) {
       d = { endsAt: Date.now() + VOTE_MS, counts: {}, custom: [], ballots: {} };
       await this.ctx.storage.put('poll', d);
     }
+    this._poll = d;
     return d;
   }
   async fetch(request) {

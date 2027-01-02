@@ -98,6 +98,21 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png
     await page.click('#tfFollowBox .tf-follow-card');
     await page.waitForTimeout(100);
     assert.ok((await page.locator('#giftMain').innerText()).includes('牌馆贵宾'));
+    // 轻载/性能档下弹窗底色不得被 body.lite .modal 刷成象牙白
+    const bgCheck = await page.evaluate(() => {
+      const out = {};
+      for (const cls of ['', 'lite', 'perf', 'lite perf']) {
+        document.body.className = cls;
+        out[cls || 'normal'] = getComputedStyle(document.querySelector('.gift-modal.tf-scene')).backgroundImage
+          + '|' + getComputedStyle(document.querySelector('.ny-modal')).backgroundImage;
+      }
+      document.body.className = '';
+      return out;
+    });
+    for (const [k, v] of Object.entries(bgCheck)) {
+      assert.ok(v.includes('linear-gradient') && !v.includes('253, 246, 227'), '轻载下弹窗底色被覆盖: ' + k);
+      assert.ok(v.includes('newyear-2027-bg.webp'), '元旦背景丢失: ' + k);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS 礼遇分期大页（三期卡套/框/称号/UO/动效各自对应）+ 三连传说开局入场播报（玫瑰金/星夜/紫金）+ 关注礼页');
   } finally {

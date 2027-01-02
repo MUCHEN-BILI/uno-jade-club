@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /* 2027 元旦活动弹窗实测：5天窗口 / 上线只弹一次 / 整套自动入账 / 一键装备 / 播报
+   以及 2769 回归：主菜单不被自己挡住、本地匹配/对局/联机匹配中不弹、回菜单后自动补弹
    用法：NODE_PATH=D:/doooo/2026-12-14-18-26-42/node_modules node tools/test-newyear-event.cjs */
 const fs = require('fs'), path = require('path'), http = require('http');
 const assert = require('node:assert/strict');
@@ -10,6 +11,21 @@ fs.mkdirSync(OUT, { recursive: true });
 const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const T_IN = Date.parse('2027-01-02T08:00:00+08:00');
 const T_OUT = Date.parse('2027-01-07T08:00:00+08:00');
+
+function mockToyScript(t) {
+  return `
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    window.__clock = { now: () => ${t} };
+    window.__TOY_READY = Promise.resolve(true);
+    window.toy = {
+      isSupport: async () => true,
+      getAuthorRelation: async () => ({ status: 'ok', data: { isFollowing: false } }),
+      getVideoUserActions: async () => ({ items: [] }),
+      getCloudStorage: async () => ({}), setCloudStorage: async () => ({ ok: true }),
+      navigate: async () => {}, on: () => {}, off: () => {}
+    };
+  `;
+}
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -23,31 +39,34 @@ const T_OUT = Date.parse('2027-01-07T08:00:00+08:00');
   const base = 'http://127.0.0.1:' + server.address().port + '/index.html';
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-  await ctx.addInitScript(t => {
-    Object.defineProperty(navigator, 'webdriver', { get: () => false });
-    window.__clock = { now: () => t };
-    window.__TOY_READY = Promise.resolve(true);
-    window.toy = {
-      isSupport: async () => true,
-      getAuthorRelation: async () => ({ status: 'ok', data: { isFollowing: false } }),
-      getVideoUserActions: async () => ({ items: [] }),
-      getCloudStorage: async () => ({}), setCloudStorage: async () => ({ ok: true }),
-      navigate: async () => {}, on: () => {}, off: () => {}
-    };
-  }, T_IN);
-  const page = await ctx.newPage();
-  page.on('pageerror', e => errors.push(e.message));
-  try {
-    // 1) 窗口内上线：弹一次，整套自动入账但尚未装备
+  const newCtx = async (t) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx.addInitScript(mockToyScript(t));
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(e.message));
     await page.goto(base);
+    return { ctx, page };
+  };
+  const enterMenu = async (page) => {
     await page.waitForFunction(() => typeof maybeShowNewyear !== 'undefined' && TOY.on === true);
-    await page.evaluate(() => {
-      document.querySelectorAll('.overlay.show,.shop-scene.show').forEach(e => e.classList.remove('show'));
-      maybeShowNewyear();
-    });
+    if (await page.evaluate(() => document.getElementById('onboardOverlay').classList.contains('show'))) {
+      await page.click('#onboardOld');
+      await page.waitForSelector('#qualityOverlay.show');
+      await page.click('#qualityOverlay .q-card[data-q="2"]');
+      await page.waitForFunction(() => !document.getElementById('qualityOverlay').classList.contains('show'));
+    }
+    await page.waitForFunction(() => document.getElementById('menuOverlay').classList.contains('show'));
+  };
+  try {
+    /* ============ 1) 窗口内：真正的主菜单上直接弹（2769 回归：menuOverlay 自己也是 .overlay.show，不能把自己挡掉） ============ */
+    const { ctx, page } = await newCtx(T_IN);
+    await enterMenu(page);
+    const idle = await page.evaluate(() => ({ menu: document.getElementById('menuOverlay').classList.contains('show'), phase, busy: matchBusy }));
+    assert.deepEqual(idle, { menu: true, phase: 'menu', busy: false }, '应已站在空闲主菜单');
+    // 不手动清任何 overlay，按真实状态触发
+    await page.evaluate(() => maybeShowNewyear());
     await page.waitForFunction(() => document.getElementById('nyOverlay').classList.contains('show') && +getComputedStyle(document.getElementById('nyOverlay')).opacity > 0.98);
-    assert.equal(await page.locator('#nyOverlay.show').count(), 1, '上线未弹元旦活动页');
+    assert.equal(await page.locator('#nyOverlay.show').count(), 1, '主菜单上没弹元旦活动页');
     const s1 = await page.evaluate(() => ({
       pop: SAVE.nyPopShown, gift: SAVE.nyGift,
       owned: SAVE.owned, equipped: SAVE.equipped,
@@ -83,41 +102,72 @@ const T_OUT = Date.parse('2027-01-07T08:00:00+08:00');
 
     // 3) 重新上线：不再弹，也不重复发奖
     await page.reload();
-    await page.waitForFunction(() => typeof maybeShowNewyear !== 'undefined' && TOY.on === true);
-    await page.evaluate(() => {
-      document.querySelectorAll('.overlay.show,.shop-scene.show').forEach(e => e.classList.remove('show'));
-      maybeShowNewyear();
-    });
+    await enterMenu(page);
+    await page.evaluate(() => maybeShowNewyear());
     await page.waitForTimeout(300);
     assert.equal(await page.locator('#nyOverlay.show').count(), 0, '已弹过还重复弹');
     assert.equal(await page.evaluate(() => SAVE.owned.skins.filter(k => k === 'newyear').length), 1);
+    await ctx.close();
 
-    // 4) 活动时间外新玩家：不弹不送
-    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    await ctx2.addInitScript(t => {
-      window.__clock = { now: () => t };
-      window.toy = {
-        isSupport: async () => true,
-        getAuthorRelation: async () => ({ status: 'ok', data: { isFollowing: false } }),
-        getVideoUserActions: async () => ({ items: [] }),
-        on: () => {}, off: () => {}
-      };
-    }, T_OUT);
-    const p2 = await ctx2.newPage();
-    p2.on('pageerror', e => errors.push(e.message));
-    await p2.goto(base);
-    await p2.waitForFunction(() => typeof maybeShowNewyear !== 'undefined' && TOY.on === true);
-    await p2.evaluate(() => {
-      document.querySelectorAll('.overlay.show,.shop-scene.show').forEach(e => e.classList.remove('show'));
+    /* ============ 4) 2769 回归：匹配界面/对局中绝不弹；打完回主菜单后自动补弹（轮询不再 90 秒放弃） ============ */
+    const { ctx: ctx3, page: p3 } = await newCtx(T_IN);
+    await enterMenu(p3);
+    assert.equal(await p3.evaluate(() => SAVE.nyPopShown), false);
+    // 点「经典游戏」进入本地匹配（matchOverlay 不是 .overlay，旧逻辑就是这里漏过去的）
+    await p3.evaluate(() => startMatch('classic'));
+    await p3.waitForFunction(() => document.getElementById('matchOverlay').classList.contains('show'));
+    assert.equal(await p3.evaluate(() => matchBusy), true);
+    await p3.evaluate(() => maybeShowNewyear());
+    await p3.waitForTimeout(400);
+    assert.equal(await p3.locator('#nyOverlay.show').count(), 0, '本地匹配界面不该弹元旦弹窗');
+    // 模拟轮询在匹配过程中多次触发，也不能弹
+    await p3.evaluate(() => { for (let i = 0; i < 3; i++) maybeShowNewyear(); });
+    await p3.waitForTimeout(300);
+    assert.equal(await p3.locator('#nyOverlay.show').count(), 0, '匹配中轮询仍不该弹');
+    // 等匹配结束、真正进入对局
+    await p3.waitForFunction(() => phase !== 'menu', null, { timeout: 8000 });
+    await p3.waitForTimeout(300);
+    assert.equal(await p3.locator('#nyOverlay.show').count(), 0, '对局中不该弹');
+    await p3.evaluate(() => maybeShowNewyear());
+    await p3.waitForTimeout(300);
+    assert.equal(await p3.locator('#nyOverlay.show').count(), 0, '对局中手动触发也不该弹');
+    // 回到主菜单：轮询应自己把弹窗补出来（不手动调用）
+    await p3.evaluate(() => {
+      document.getElementById('endOverlay').classList.remove('show');
+      document.getElementById('backMenuBtn').onclick();
+    });
+    await p3.waitForFunction(() => document.getElementById('menuOverlay').classList.contains('show') && phase === 'menu');
+    await p3.waitForFunction(() => document.getElementById('nyOverlay').classList.contains('show'), null, { timeout: 6000 });
+    assert.equal(await p3.locator('#nyOverlay.show').count(), 1, '回到主菜单后轮询应自动补弹元旦弹窗');
+    // 联机匹配状态（onlineOverlay.show + ONLINE.on）也不能弹
+    await ctx3.close();
+
+    const { ctx: ctx4, page: p4 } = await newCtx(T_IN);
+    await enterMenu(p4);
+    await p4.evaluate(() => {
+      SAVE.nyPopShown = false; SAVE.nyGift = false;
+      document.getElementById('menuOverlay').classList.remove('show');
+      document.getElementById('nyOverlay').classList.remove('show');
+      document.getElementById('onlineOverlay').classList.add('show');
+      document.getElementById('onlineMatching').style.display = 'flex';
+      ONLINE.on = true; ONLINE.quick = true; ONLINE.matchStart = Date.now();
       maybeShowNewyear();
     });
-    await p2.waitForTimeout(300);
+    await p4.waitForTimeout(400);
+    assert.equal(await p4.locator('#nyOverlay.show').count(), 0, '联机匹配中不该弹元旦弹窗');
+    await ctx4.close();
+
+    /* ============ 5) 活动时间外新玩家：不弹不送 ============ */
+    const { ctx: ctx2, page: p2 } = await newCtx(T_OUT);
+    await enterMenu(p2);
+    await p2.evaluate(() => maybeShowNewyear());
+    await p2.waitForTimeout(400);
     assert.equal(await p2.locator('#nyOverlay.show').count(), 0, '过期不该弹');
     assert.equal(await p2.evaluate(() => SAVE.owned.skins.includes('newyear')), false, '过期不该发奖');
     await ctx2.close();
 
     assert.deepEqual(errors, []);
-    console.log('PASS 元旦活动：5天窗口内上线弹一次 / 整套自动入账 / 一键装备+入场播报 / 重开不再弹 / 过期不弹不送');
+    console.log('PASS 元旦活动：主菜单正常弹 / 整套自动入账 / 一键装备+播报 / 重开不再弹 / 匹配与对局中绝不弹 / 回菜单自动补弹 / 过期不弹不送');
   } finally {
     await browser.close();
     server.close();

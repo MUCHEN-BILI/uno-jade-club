@@ -3047,7 +3047,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-02.2768</span>
+          <span class="hc-desc">v2027-01-02.2769</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3129,6 +3129,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-02.2769 · 元旦弹窗时机修复</div><div class="log-txt">修复元旦活动弹窗在主菜单一直不弹、点「经典场」后却盖在匹配界面上弹出来的问题：现在只在真正闲在主菜单（没有别的弹窗、不在匹配/对局/联机/工坊）时弹，回到菜单后也会自动补弹</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-02.2768 · 正式 BGM 上线</div><div class="log-txt">主界面与对局各换上一首全新 BGM：进主界面首次点击/触摸即起曲（不用再等开局才响），进入对局自动切到对局曲、回主界面切回，同一首正在放不重播，切后台暂停、回来续播；「音乐」按钮与设置开关状态统一，关掉后会记住</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-02.2767 · 弹窗底色与服务器减负</div><div class="log-txt">修复手机轻载档把牌友礼遇/元旦弹窗底色刷白的问题；联机服务升级 0.8.2：房间写库合并、AI 步进少落盘、在线上报 30 秒节流、匹配复查 2 秒、投票内存缓存、心跳 15→20 秒</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-02.2766 · 2027 元旦福利</div><div class="log-txt">元旦限定传说「元日金笺」整套免费送：1 月 1 日–5 日上线弹一次活动页（AI 绘制新年背景 + 祝福语 + 整套展示），整套自动入账，点一下即可立即装备；补上元旦桌环与烟花金屑粒子</div></div>
@@ -9891,14 +9892,25 @@ function renderNewyearPopup(){
   if(tip)tip.textContent=eq?'已装备整套，祝你新年手气常红～':'整套已自动入账，点下方按钮立即装备';
   if(btn)btn.textContent=eq?'✓ 已装备整套 · 关闭':'✨ 立即装备整套';
 }
-let nyPopChecks=0;
+let nyPopTimer=null;
+function nyMenuIdle(){
+  // 只认 phase==='menu'：从结算返回菜单时 gameOver 可能还残留 true，不能再拿它挡弹窗
+  if(phase!=='menu')return false;
+  if(typeof matchBusy!=='undefined'&&matchBusy)return false;                                  // 本地匹配动画进行中（「正在寻找牌友…」）
+  if(typeof ONLINE!=='undefined'&&(ONLINE.on||ONLINE.ws||ONLINE.matchWs))return false;        // 联机大厅 / 匹配队列 / 联机对局
+  if(typeof MOD_SANDBOX!=='undefined'&&MOD_SANDBOX.active)return false;                       // 创意工坊试玩
+  const mo=$('menuOverlay');if(!mo||!mo.classList.contains('show'))return false;              // 必须真的站在主菜单上
+  // 注意：#menuOverlay 自己就是 .overlay.show，必须排除，否则在菜单里会永远被当成「有弹窗挡着」
+  if(document.querySelector('.overlay.show:not(#menuOverlay),.match-overlay.show,.shop-scene.show'))return false;
+  return true;
+}
 function maybeShowNewyear(){
   try{
     if(!TOY.on||SAVE.nyPopShown||!nyEventActive())return;
     if(navigator.webdriver)return;   // 自动化测试里不自动弹活动页，避免遮挡回归点击
-    // 启动时常有引导/更新日志弹窗或正在对局，等它们关掉、回到大厅后再弹，最多等约 90 秒
-    if(phase!=='menu'||gameOver||document.querySelector('.overlay.show,.shop-scene.show')){
-      if(nyPopChecks++<60)setTimeout(maybeShowNewyear,1500);
+    // 只有真正闲在主菜单（无弹窗、不在匹配、不在对局/联机/工坊）时才弹；否则轻量轮询等着，不设上限
+    if(!nyMenuIdle()){
+      if(!nyPopTimer)nyPopTimer=setTimeout(()=>{nyPopTimer=null;maybeShowNewyear();},1200);
       return;
     }
     SAVE.nyPopShown=true;
@@ -11297,7 +11309,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-02.2768';
+window.__BUILD__='2027-01-02.2769';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{

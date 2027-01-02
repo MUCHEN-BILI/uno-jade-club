@@ -3047,7 +3047,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
           <span class="hc-en">LOG</span>
           <span class="hc-name">更新日志</span>
           <span class="hc-line"></span>
-          <span class="hc-desc">v2027-01-02.2767</span>
+          <span class="hc-desc">v2027-01-02.2768</span>
         </button>
         <!--__B2T__c-log__END-->
       </div>
@@ -3129,6 +3129,7 @@ body.hammer-on .skill-hud{opacity:0;pointer-events:none}
   <div class="overlay" id="logOverlay"><div class="modal">
     <h2>更新日志</h2>
     <div class="log-list">
+      <div class="log-item"><div class="log-ver">v2027-01-02.2768 · 正式 BGM 上线</div><div class="log-txt">主界面与对局各换上一首全新 BGM：进主界面首次点击/触摸即起曲（不用再等开局才响），进入对局自动切到对局曲、回主界面切回，同一首正在放不重播，切后台暂停、回来续播；「音乐」按钮与设置开关状态统一，关掉后会记住</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-02.2767 · 弹窗底色与服务器减负</div><div class="log-txt">修复手机轻载档把牌友礼遇/元旦弹窗底色刷白的问题；联机服务升级 0.8.2：房间写库合并、AI 步进少落盘、在线上报 30 秒节流、匹配复查 2 秒、投票内存缓存、心跳 15→20 秒</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-02.2766 · 2027 元旦福利</div><div class="log-txt">元旦限定传说「元日金笺」整套免费送：1 月 1 日–5 日上线弹一次活动页（AI 绘制新年背景 + 祝福语 + 整套展示），整套自动入账，点一下即可立即装备；补上元旦桌环与烟花金屑粒子</div></div>
       <div class="log-item"><div class="log-ver">v2027-01-01.2765 · 牌友礼遇改版</div><div class="log-txt">「牌友礼遇」改成商城式分期大页：左侧选第一/二/三期或关注礼，右侧整页展示当期会动的卡套、头像框、称号、UO 与三连三盏灯；补齐三连三套传说皮肤的开局入场播报</div></div>
@@ -4109,110 +4110,164 @@ const SND={
 })();
 /*__EXT__map__END*/
 
-/* ============ BGM：鎏金沙龙 · 轻摇摆（Lounge Swing，100BPM，纯 Web Audio 合成） ============
-   8 小节循环：| Cmaj7 | Am7 | Dm7 | G7 | Em7 | A7 | Dm7 | G7 |
-   电钢和弦 + 行走贝斯 + 摇摆旋律（带沙龙回响）+ 刷镲/底鼓/刷边 + 钟琴点缀 */
+/* ============ BGM：主界面 / 对局 双曲循环（audio/bgm-*.mp3 + Web Audio 增益） ============
+   曲目：audio/bgm-menu.mp3（主界面，约 2:26）、audio/bgm-game.mp3（对局，约 2:30），两首均 -14 LUFS。
+   浏览器与 Toy 的跨域 iframe 都要求页面内先发生一次手势才能出声：
+   · prepare() 只读偏好、挂首次手势监听（pointerdown/touchend/click/keydown，捕获）
+   · 首次手势 → unlock()：建 AudioContext、resume、按「当前阶段」起曲
+   · 进对局 / 回主界面 → sync() 切曲（旧曲 0.35s 淡出 + 新曲 0.5s 淡入）；同一首正在放不重播
+   · 切后台暂停、回来续播（续播被拒就等下一次手势重试）
+   · 「音乐」按钮与设置开关共用 on（用户期望，关掉写 localStorage）；没解锁不谎报「已开」 */
 const BGM={
-  ctx:null,master:null,timer:null,playing:false,beat:.6,bar:0,nextBar:0,delay:null,send:null,vol:.5,
-  NOTE:{C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11},
-  freq(name){const m=/^([A-G][#b]?)(-?\d)$/.exec(name);if(!m)return 440;const midi=12*(parseInt(m[2],10)+1)+this.NOTE[m[1]];return 440*Math.pow(2,(midi-69)/12);},
-  chords:[
-    ['C4','E4','G4','B4'],['A3','C4','E4','G4'],['D4','F4','A4','C5'],['G3','B3','D4','F4'],
-    ['E3','G3','B3','D4'],['A3','C#4','E4','G4'],['D4','F4','A4','C5'],['G3','B3','D4','F4']
-  ],
-  bass:[
-    ['C2','G2','E2','G#2'],['A2','E2','C3','C#3'],['D2','A2','F2','F#2'],['G2','D3','B2','B1'],
-    ['E2','B2','G2','G#2'],['A2','E3','C#3','C#3'],['D2','A2','F2','F#2'],['G2','D3','F2','B1']
-  ],
-  melody:[
-    ['E5',null,'G5','A5',null,'G5','E5',null],
-    ['C5',null,'E5','D5',null,'C5',null,null],
-    ['D5',null,'F5','E5',null,'D5','C5','A4'],
-    ['G4',null,'B4','D5','E5',null,'D5',null],
-    ['E5',null,'G5','B5','A5','G5','E5',null],
-    ['C#5',null,'E5','G5','A5',null,'G5','E5'],
-    ['F5',null,'D5','E5','C5',null,'A4','C5'],
-    ['B4',null,'D5','F5','G5','A5','G5',null]
-  ],
-  init(){
-    if(this.ctx)return;
-    const AC=window.AudioContext||window.webkitAudioContext;
-    this.ctx=new AC();
-    this.master=this.ctx.createGain();this.master.gain.value=0;
-    const lp=this.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9500;
-    this.master.connect(lp);lp.connect(this.ctx.destination);
-    // 主旋律回响（沙龙空间感）
-    this.delay=this.ctx.createDelay(.6);this.delay.delayTime.value=.29;
-    const fb=this.ctx.createGain();fb.gain.value=.26;
-    const wet=this.ctx.createGain();wet.gain.value=.2;
-    this.delay.connect(fb);fb.connect(this.delay);this.delay.connect(wet);wet.connect(this.master);
-    this.send=this.ctx.createGain();this.send.gain.value=.5;this.send.connect(this.delay);
-  },
-  ep(f,when,dur,vol){const ctx=this.ctx;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,when);
-    const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(f*2.01,when);g2.gain.value=.18;
-    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.015);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
-    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.master);o.start(when);o2.start(when);o.stop(when+dur+.05);o2.stop(when+dur+.05);},
-  bassVoice(f,when,dur,vol){const ctx=this.ctx;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,when);
-    const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(f,when);g2.gain.value=.6;
-    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.012);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
-    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.master);o.start(when);o2.start(when);o.stop(when+dur+.05);o2.stop(when+dur+.05);},
-  lead(f,when,dur,vol){const ctx=this.ctx;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,when);
-    const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='triangle';o2.frequency.setValueAtTime(f,when);g2.gain.value=.22;
-    const o3=ctx.createOscillator(),g3=ctx.createGain();o3.type='sine';o3.frequency.setValueAtTime(f*2,when);g3.gain.value=.14;
-    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.02);g.gain.exponentialRampToValueAtTime(vol*.75,when+dur*.5);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
-    o.connect(g);o2.connect(g2);g2.connect(g);o3.connect(g3);g3.connect(g);g.connect(this.master);g.connect(this.send);
-    [o,o2,o3].forEach(x=>{x.start(when);x.stop(when+dur+.05);});},
-  bell(f,when,vol){const ctx=this.ctx;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,when);
-    const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(f*2.76,when);g2.gain.value=.3;
-    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.006);g.gain.exponentialRampToValueAtTime(.0001,when+.9);
-    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.master);o.start(when);o2.start(when);o.stop(when+.95);o2.stop(when+.95);},
-  scheduleBar(bar,t0){
-    const ctx=this.ctx,beat=this.beat;
-    const sw=s=>t0+Math.floor(s/2)*beat+(s%2?beat*.66:0);   // 摇摆八分（2:1）
-    // 鼓：叮叮镲 + 底鼓 + 刷边
-    [0,2,3,4,6,7].forEach(s=>_nHit(ctx,this.master,sw(s),.09,.02,'highpass',7200,.8));
-    _tone(ctx,this.master,sw(0),120,.15,'sine',.12,{to:45,slide:.12});
-    _tone(ctx,this.master,sw(4),110,.14,'sine',.1,{to:45,slide:.12});
-    [2,6].forEach(s=>{_nHit(ctx,this.master,sw(s),.07,.05,'bandpass',1900,.7);_tone(ctx,this.master,sw(s),190,.06,'triangle',.03);});
-    // 电钢和弦：第 1 拍 + 第 2 拍后半拍 + 第 3 拍后半拍
-    this.chords[bar].forEach(n=>{const f=this.freq(n);this.ep(f,sw(0),beat*1.5,.028);this.ep(f,sw(3),beat*.5,.022);this.ep(f,sw(5),beat*.45,.02);});
-    // 行走贝斯：每拍一个音
-    this.bass[bar].forEach((n,i)=>this.bassVoice(this.freq(n),sw(i*2),beat*.9,.1));
-    // 主旋律
-    this.melody[bar].forEach((n,s)=>{if(n)this.lead(this.freq(n),sw(s),beat*.95,.062);});
-    // 钟琴点缀
-    if(bar===3||bar===7)this.bell(this.freq('G5'),sw(0),.035);
-    if(bar===5)this.bell(this.freq('E6'),sw(4),.025);
-  },
-  tick(){
-    const now=this.ctx.currentTime;
-    if(this.nextBar<now-.5)this.nextBar=now+.05;
-    while(this.nextBar<now+.5){
-      this.scheduleBar(this.bar,Math.max(this.nextBar,now+.02));
-      this.bar=(this.bar+1)%8;
-      this.nextBar+=this.beat*4;
-    }
-  },
-  start(){
+  SRC:{menu:'audio/bgm-menu.mp3',game:'audio/bgm-game.mp3'},
+  OFF_KEY:'uno_bgm_off_v1',
+  vol:.5,            // 两首同为 -14 LUFS，同一增益即等响；与音效叠加后约 -20 LUFS 的背景位
+  ctx:null,on:true,playing:false,cur:null,_unlocked:false,_hidden:false,_rejected:false,_justAt:0,_preloaded:false,
+  _tracks:{},
+  stage(){
     try{
-      this.init();if(this.ctx.state==='suspended')this.ctx.resume();
-      if(this.playing)return;this.playing=true;this.bar=0;
-      this.nextBar=this.ctx.currentTime+.12;
-      const g=this.master.gain;g.cancelScheduledValues(this.ctx.currentTime);
-      g.setValueAtTime(.0001,this.ctx.currentTime);
-      g.linearRampToValueAtTime(this.vol,this.ctx.currentTime+.8);
-      this.timer=setInterval(()=>this.tick(),60);
-      $('musicBtn').textContent='♫ 音乐开';
+      if(typeof ONLINE!=='undefined'&&ONLINE.on)return ONLINE.inGame?'game':'menu';
+      if(typeof phase!=='undefined'&&phase!=='menu')return 'game';
     }catch(e){}
+    return 'menu';
   },
-  stop(){
-    if(!this.playing)return;this.playing=false;clearInterval(this.timer);
-    const g=this.master.gain;g.cancelScheduledValues(this.ctx.currentTime);
-    g.setValueAtTime(g.value,this.ctx.currentTime);
-    g.linearRampToValueAtTime(.0001,this.ctx.currentTime+.45);
-    $('musicBtn').textContent='♪ 音乐';
+  _ensureCtx(){ if(!this.ctx)this.ctx=_ac(); return this.ctx; },
+  _resumeCtx(){ try{ if(this.ctx&&this.ctx.state==='suspended'){const r=this.ctx.resume();if(r&&r.catch)r.catch(()=>{});} }catch(e){} },
+  _track(key){
+    let t=this._tracks[key];if(t)return t;
+    const ctx=this._ensureCtx();
+    const el=new Audio(this.SRC[key]);
+    el.loop=true;el.preload='auto';el.playsInline=true;
+    try{el.setAttribute('playsinline','');}catch(e){}
+    let direct=false,gain=null;
+    try{
+      const src=ctx.createMediaElementSource(el);
+      gain=ctx.createGain();gain.gain.value=.0001;
+      src.connect(gain);gain.connect(ctx.destination);
+    }catch(e){ direct=true;try{el.volume=0;}catch(e2){} }
+    t={el,gain,direct,resumePos:false,stopT:0};
+    this._tracks[key]=t;
+    return t;
   },
-  toggle(){this.playing?this.stop():this.start();}
+  _fade(t,to,dur){
+    const end=Math.max(.0001,to);
+    if(t.direct){ try{t.el.volume=end>=.01?Math.min(1,end):0;}catch(e){} return; }
+    try{
+      const g=t.gain.gain,now=this.ctx.currentTime,cur=g.value;
+      if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now);else{g.cancelScheduledValues(now);g.setValueAtTime(cur,now);}
+      g.linearRampToValueAtTime(end,now+Math.max(.02,dur));
+    }catch(e){ try{t.gain.gain.value=end;}catch(e2){} }
+  },
+  _go(key,fast){
+    const self=this;
+    let t;try{this._ensureCtx();t=this._track(key);}catch(e){return Promise.resolve(false);}
+    this._resumeCtx();
+    const prev=this.cur;
+    if(prev&&prev!==key){
+      const pt=this._tracks[prev];
+      if(pt){
+        clearTimeout(pt.stopT);
+        this._fade(pt,0,fast?.12:.35);
+        pt.stopT=setTimeout(()=>{try{if(self.cur!==prev&&!pt.el.paused){pt.el.pause();pt.resumePos=false;}}catch(e){}},(fast?.12:.35)*1000+80);
+      }
+    }
+    const same=prev===key;
+    this.cur=key;
+    const playingNow=!t.el.paused&&!t.el.ended;
+    if(same&&playingNow){ this._rejected=false;this.playing=true;this.updateUI();return Promise.resolve(true); }
+    const keep=playingNow||(t.resumePos&&t.el.paused&&!t.el.ended);
+    if(!keep){ try{t.el.currentTime=0;}catch(e){} }
+    t.resumePos=false;
+    this._fade(t,this.vol,same?.3:(fast?.25:.5));
+    let p;try{p=t.el.play();}catch(e){p=Promise.reject(e);}
+    return Promise.resolve(p).then(
+      ()=>{
+        if(self.cur===key){
+          self._unlocked=true;self._rejected=false;self.playing=true;self.updateUI();
+          if(!self._preloaded){
+            self._preloaded=true;
+            setTimeout(()=>{try{const o=key==='game'?'menu':'game';self._track(o);}catch(e){}},1200);
+          }
+        }
+        return true;
+      },
+      ()=>{
+        t.resumePos=t.el.currentTime>.05;
+        self._fade(t,0,.05);   // 被拒就把增益收回，避免下次起播从半截音量淡入
+        if(self.cur===key){self._rejected=true;self.playing=false;self.updateUI();}
+        return false;
+      }
+    );
+  },
+  prepare(){
+    try{let off=null;try{off=localStorage.getItem(this.OFF_KEY);}catch(e){}if(off==='1')this.on=false;}catch(e){}
+    this.updateUI();
+    const arm=e=>{
+      let btn=null;try{btn=e&&e.target&&e.target.closest?e.target.closest('#musicBtn,#setBgmToggle'):null;}catch(err){}
+      const fresh=this.unlock();
+      if(btn&&fresh&&this.on)this._justAt=Date.now();   // 首次点的就是音乐按钮：这一下算“开启”，交给 toggle 时别反手关掉
+    };
+    try{['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,arm,{capture:true,passive:true}));}catch(e){}
+  },
+  unlock(){
+    const fresh=!this._unlocked;
+    try{this._ensureCtx();}catch(e){}
+    this._resumeCtx();
+    this._unlocked=true;
+    if(this.on&&!this._hidden){
+      const t=this.cur?this._tracks[this.cur]:null;
+      if(!t||t.el.paused||t.el.ended||this._rejected)this._go(this.stage());
+    }
+    return fresh;
+  },
+  sync(){
+    if(!this.on||!this._unlocked||this._hidden)return;
+    this._go(this.stage());
+  },
+  toggle(){
+    if(this._justAt&&Date.now()-this._justAt<700){this._justAt=0;return;}
+    this.on=!this.on;
+    try{localStorage.setItem(this.OFF_KEY,this.on?'0':'1');}catch(e){}
+    if(this.on){
+      this._unlocked=true;
+      try{this._ensureCtx();}catch(e){}
+      this._resumeCtx();
+      if(!this._hidden)this._go(this.stage());
+    }else{
+      this._silence();
+    }
+    this.updateUI();
+  },
+  _silence(){
+    for(const k in this._tracks){
+      const t=this._tracks[k];if(!t)continue;
+      clearTimeout(t.stopT);
+      if(!t.el.paused)t.resumePos=true;
+      this._fade(t,0,.35);
+      t.stopT=setTimeout(()=>{try{if(!t.el.paused)t.el.pause();}catch(e){}},440);
+    }
+    this.playing=false;
+    this.updateUI();
+  },
+  onVisibility(){
+    const hidden=(typeof document!=='undefined'&&document.visibilityState==='hidden');
+    this._hidden=hidden;
+    if(hidden){
+      for(const k in this._tracks){const t=this._tracks[k];if(!t)continue;clearTimeout(t.stopT);try{if(!t.el.paused){t.el.pause();t.resumePos=true;}}catch(e){}}
+      this.playing=false;
+      return;
+    }
+    this._resumeCtx();
+    if(this.on&&this._unlocked)this._go(this.stage());
+  },
+  updateUI(){
+    try{
+      const btn=document.getElementById('musicBtn');
+      if(btn)btn.textContent=!this.on?'♪ 音乐(关)':((this._unlocked&&!this._rejected)?'♫ 音乐开':'♪ 音乐');
+      const sw=document.getElementById('setBgmToggle');
+      if(sw)sw.classList.toggle('on',this.on);
+    }catch(e){}
+  }
 };
 
 function sparkBurst(x,y,color='#ffd76a',count=12){
@@ -5294,7 +5349,7 @@ function startGame(){
   current=0;dir=1;drawStack=0;stackType=null;phase='human';drewThisTurn=false;drawnCardId=null;busy=true;gameOver=false;hinted=null;
   stopTurnTimer();turnTimeoutCount=0;autoPlay=false;updateAutoBadge();
   ['endOverlay','colorOverlay','menuOverlay','modeOverlay','charOverlay'].forEach(id=>$(id).classList.remove('show'));
-  BGM.start();
+  BGM.sync();
   render();
   // ★ 斗地主式开局发牌：先播完 28 张飞牌动画，停顿后再正式开始
   dealOpening(()=>{
@@ -7391,6 +7446,7 @@ function onlineLeave(){
   $('menuOverlay').classList.add('show');
   try{render();}catch(e){}
   clearTableStage();
+  try{BGM.sync();}catch(e){}
   fitMenu();
 }
 function onlineOnMessage(m){
@@ -7427,6 +7483,7 @@ function onlineRenderLobby(st){
   $('onlineReady').textContent=(seats[my]&&seats[my].ready)?'取消准备':'准备';
   onlineRoomStatus((st.room&&st.room.mode)==='quick'?'真人已齐 · 自动开局，空位 AI 补齐':(ONLINE.host?'你是房主 · 点「开始对局」，空位自动 AI 补齐':'等待房主开始对局…'));
   if(phase!=='menu'||players.length){phase='menu';players=[];discard=[];gameOver=false;busy=false;try{render();}catch(e){}clearTableStage();}
+  try{BGM.sync();}catch(e){}
   fitMenu();
 }
 function onlineRenderGame(st){
@@ -7437,7 +7494,7 @@ function onlineRenderGame(st){
   if(st.room.phase==='playing'&&ONLINE.lastPhase!=='playing'){ONLINE.rewarded=false;ONLINE.lastTopId=null;ONLINE.lastSeq=0;}
   ONLINE.lastPhase=st.room.phase;
   ['onlineOverlay','rankOverlay','menuOverlay','modeOverlay','charOverlay','matchOverlay'].forEach(id=>{const el=$(id);if(el)el.classList.remove('show');});
-  if(st.room.phase==='playing'){$('endOverlay').classList.remove('show');try{BGM.start();}catch(e){}}
+  if(st.room.phase==='playing'){$('endOverlay').classList.remove('show');try{BGM.sync();}catch(e){}}
   try{tutCoachOff();resetUno();setHammer(false);}catch(e){}
   gameMode='online';
   const map=i=>(my+i)%4;
@@ -8558,7 +8615,7 @@ $('setGoShop').onclick=()=>{
 };
 // 开关同步
 function syncSettingsUI(){
-  $('setBgmToggle').classList.toggle('on',BGM.playing);
+  $('setBgmToggle').classList.toggle('on',BGM.on);
   $('setSfxToggle').classList.toggle('on',SFX_ON);
   $('setAiSkinToggle').classList.toggle('on',SAVE.aiRandomSkin!==false);
   if($('setForceHQToggle')){ $('setForceHQToggle').classList.toggle('on',!!SAVE.forceHQ); if($('rowForceHQ'))$('rowForceHQ').style.display=IS_TOUCH?'':'none'; }
@@ -8572,10 +8629,7 @@ function syncSettingsUI(){
   if(devUnlocked)presenceFetchStats();
   $('devWinBtn').style.display=(devUnlocked&&phase!=='menu'&&phase!=='over')?'block':'none';
 }
-$('setBgmToggle').onclick=()=>{
-  BGM.toggle();$('setBgmToggle').classList.toggle('on',BGM.playing);
-  $('musicBtn').textContent=BGM.playing?'♪ 音乐':'♪ 音乐(关)';
-};
+$('setBgmToggle').onclick=()=>BGM.toggle();
 $('setAiSkinToggle').onclick=()=>{
   SAVE.aiRandomSkin=SAVE.aiRandomSkin===false;saveGame();
   $('setAiSkinToggle').classList.toggle('on',SAVE.aiRandomSkin!==false);
@@ -8951,7 +9005,7 @@ function perfTestFinish(){
       let audioInfo='';
       try{
         const ac=(typeof audioCtx!=='undefined')?audioCtx:null;
-        audioInfo=(typeof BGM!=='undefined'&&BGM.playing?'BGM 开':'BGM 关')+' · '+(SFX_ON?'音效 开':'音效 关')+' · '+(REAL_SFX_ON?'真实音效 开':'真实音效 关')+(ac?' · AudioCtx '+ac.state+' '+Math.round(ac.sampleRate)+'Hz base '+(ac.baseLatency||0).toFixed(3)+'s':' · AudioCtx 未建');
+        audioInfo=(typeof BGM!=='undefined'?(BGM.on?(BGM.playing?'BGM 开·'+(BGM.cur||'-'):'BGM 未出声'):'BGM 关'):'BGM ?')+' · '+(SFX_ON?'音效 开':'音效 关')+' · '+(REAL_SFX_ON?'真实音效 开':'真实音效 关')+(ac?' · AudioCtx '+ac.state+' '+Math.round(ac.sampleRate)+'Hz base '+(ac.baseLatency||0).toFixed(3)+'s':' · AudioCtx 未建');
       }catch(e){}
       const vv=window.visualViewport;
       L.push('── 环境：'+audioInfo+' ｜ 屏 '+(screen.width||0)+'×'+(screen.height||0)+' · vv '+(vv?Math.round(vv.width)+'×'+Math.round(vv.height):'-')+' ｜ 可见性事件 '+(vis.length?vis.join(','):'0')+' ｜ 失焦(blur) '+blurCount+' 次 ｜ 画质档 '+(SAVE.quality|0)+' ｜ 强制原画 '+(SAVE.forceHQ?'开':'关')+' ｜ perfMode '+(SAVE.perfMode?'开':'关')+' ｜ 堆上限 '+(performance.memory?Math.round(performance.memory.jsHeapSizeLimit/1048576)+'MB':'不可用')+' ──');
@@ -9317,6 +9371,7 @@ function doExitGame(){
   $('nameInput').value=SAVE.name||'';
   refreshAvatarPick();
   fitMenu();
+  try{BGM.sync();}catch(e){}
   toast('已退出对局');
 }
 $('againBtn').onclick=()=>{
@@ -9330,7 +9385,7 @@ $('againBtn').onclick=()=>{
   startGame();
 };
 $('menuStart').onclick=()=>{if(phase==='menu')startMatch('classic');};
-$('backMenuBtn').onclick=()=>{$('endOverlay').classList.remove('show');if(typeof ONLINE!=='undefined'&&ONLINE.on){onlineLeave();return;}phase='menu';gen++;clearTableStage();if(MOD_SANDBOX.active){modSandboxExit();gameMode='classic';}$('menuOverlay').classList.add('show');$('nameInput').value=SAVE.name||'';refreshAvatarPick();fitMenu();};
+$('backMenuBtn').onclick=()=>{$('endOverlay').classList.remove('show');if(typeof ONLINE!=='undefined'&&ONLINE.on){onlineLeave();return;}phase='menu';gen++;clearTableStage();if(MOD_SANDBOX.active){modSandboxExit();gameMode='classic';}$('menuOverlay').classList.add('show');$('nameInput').value=SAVE.name||'';refreshAvatarPick();try{BGM.sync();}catch(e){}fitMenu();};
 function openRules(){try{document.activeElement&&document.activeElement.blur();}catch(e){}pauseGame();$('rulesOverlay').classList.add('show');}
 function closeRules(){$('rulesOverlay').classList.remove('show');resumeGame();}
 $('rulesBtn').onclick=openRules;
@@ -9646,11 +9701,10 @@ function refreshAllFromSave(){
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){
     if(cloudDirty)flushCloud();
-    try{if(BGM.playing&&BGM.timer){clearInterval(BGM.timer);BGM.timer=null;}}catch(e){}
   }else{
-    try{if(BGM.playing&&!BGM.timer){BGM.nextBar=BGM.ctx.currentTime+.05;BGM.timer=setInterval(()=>BGM.tick(),60);}}catch(e){}
     try{presencePing();}catch(e){}
   }
+  try{BGM.onVisibility();}catch(e){}
 });
 /*__P3__bgm-visibility__END*/
 window.addEventListener('pagehide',()=>{if(cloudDirty)flushCloud();});
@@ -11243,7 +11297,7 @@ function closeWorkshop(){const o=$('modOverlay');if(o)o.classList.remove('show')
   modRenderAll();
   modRenderTemplates();
 })();
-window.__BUILD__='2027-01-02.2767';
+window.__BUILD__='2027-01-02.2768';
 try{if($('verLine'))$('verLine').textContent='v'+window.__BUILD__+' · 联机对战版';}catch(e){}
 try{presenceStart();}catch(e){}
 try{
@@ -11270,6 +11324,7 @@ try{
     if(i>=0){SAVE.owned.skins.splice(i,1);if(SAVE.equipped&&SAVE.equipped.skin==='rankapex')SAVE.equipped.skin='classic';saveGame();}
   }
 }catch(e){}
+try{BGM.prepare();}catch(e){}
 render();
 if(!SAVE.tutorial)showOnboarding();
 else if(URL_ROOM)setTimeout(maybeAutoJoin,350);

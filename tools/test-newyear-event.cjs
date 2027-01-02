@@ -100,6 +100,64 @@ function mockToyScript(t) {
     assert.equal(s2.intro, true);
     assert.equal(s2.introName, '元日金笺');
 
+    // 2b) 商城三栏：领到后应显示并可单件装备（giftOnly 只在未拥有时隐藏）
+    const shop = await page.evaluate(() => {
+      const out = {};
+      for (const cat of ['skins', 'frames', 'titles']) {
+        document.getElementById('nyOverlay').classList.remove('show');
+        document.getElementById('legendIntro').classList.remove('show');
+        shopCat = cat; document.getElementById('shopOverlay').classList.add('show'); renderShop();
+        const b = document.querySelector('#shopGrid .buy-btn[data-id="newyear"]');
+        const card = b && b.closest('.skin-card');
+        out[cat] = b ? { label: b.textContent.trim(), mark: card.querySelector('.toy-mark') && card.querySelector('.toy-mark').textContent, eqMark: card.querySelector('.equipped-mark') && card.querySelector('.equipped-mark').textContent } : null;
+      }
+      return out;
+    });
+    for (const cat of ['skins', 'frames', 'titles']) {
+      assert.ok(shop[cat], '商城 ' + cat + ' 栏未显示元旦限定');
+      assert.ok(shop[cat].label.includes('使用中'), '商城按钮应显示使用中: '+shop[cat].label);
+      assert.equal(shop[cat].eqMark, '使用中');
+    }
+    // 单件装备：先把皮肤脱回经典，再在商城点「装备」应能装回元旦
+    const eqBack = await page.evaluate(() => {
+      shopCat = 'skins'; renderShop();
+      SAVE.equipped.skin = 'classic'; renderShop();
+      const b = document.querySelector('#shopGrid .buy-btn[data-id="newyear"]');
+      const label = b.textContent.trim();
+      b.click();
+      return { label, skin: SAVE.equipped.skin };
+    });
+    assert.equal(eqBack.label, '装备');
+    assert.equal(eqBack.skin, 'newyear', '商城单件装备元旦卡套失败');
+
+    // 2c) 活动展示页：有元旦活动条目，状态「已领取 ✓」，点击能重新打开活动页
+    const ev = await page.evaluate(() => {
+      document.getElementById('shopOverlay').classList.remove('show');
+      openEvents();
+      const item = document.getElementById('evNewyearEntry');
+      return {
+        exists: !!item,
+        state: document.getElementById('evNewyearState').textContent,
+        first: document.querySelector('#evPaneEvents .ev-list .ev-item') === item,
+        title: item && item.querySelector('.ev-title').textContent,
+        art: item && item.querySelector('.ev-art').getAttribute('src')
+      };
+    });
+    assert.equal(ev.exists, true, '活动展示页缺少元旦活动条目');
+    assert.equal(ev.first, true, '元旦活动应排在近期活动首位');
+    assert.equal(ev.state, '已领取 ✓');
+    assert.ok(ev.title.includes('元日金笺'));
+    assert.ok(ev.art.includes('newyear-2027-bg.webp'));
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: path.join(OUT, '91-newyear-events-entry.png') });
+    await page.click('#evNewyearEntry');
+    await page.waitForFunction(() => document.getElementById('nyOverlay').classList.contains('show'));
+    assert.equal(await page.evaluate(() => ({
+      tip: document.getElementById('nyTips').textContent,
+      btn: document.getElementById('nyEquip').textContent
+    })).then(o => o.btn.includes('已装备')), true, '重新打开活动页应显示已装备状态');
+    await page.evaluate(() => { document.getElementById('nyOverlay').classList.remove('show'); document.getElementById('eventsOverlay').classList.remove('show'); });
+
     // 3) 重新上线：不再弹，也不重复发奖
     await page.reload();
     await enterMenu(page);
@@ -157,6 +215,20 @@ function mockToyScript(t) {
     assert.equal(await p4.locator('#nyOverlay.show').count(), 0, '联机匹配中不该弹元旦弹窗');
     await ctx4.close();
 
+    /* ============ 4b) 活动展示页入口：活动期内还没领 → 点条目现场补发并弹页；过期未领 → 只提示不发放 ============ */
+    const { ctx: ctx5, page: p5 } = await newCtx(T_IN);
+    await enterMenu(p5);
+    await p5.evaluate(() => openEvents());
+    await p5.waitForTimeout(300);
+    assert.equal(await p5.locator('#nyOverlay.show').count(), 0, '打开活动页时不应自动叠弹元旦页');
+    const evState0 = await p5.evaluate(() => document.getElementById('evNewyearState').textContent);
+    assert.equal(evState0, '进行中');
+    await p5.click('#evNewyearEntry');
+    await p5.waitForFunction(() => document.getElementById('nyOverlay').classList.contains('show'));
+    const s5 = await p5.evaluate(() => ({ owned: SAVE.owned.skins.includes('newyear') && SAVE.owned.frames.includes('newyear') && SAVE.owned.titles.includes('newyear'), gift: SAVE.nyGift, pop: SAVE.nyPopShown }));
+    assert.deepEqual(s5, { owned: true, gift: true, pop: true }, '活动页入口点击应补发整套');
+    await ctx5.close();
+
     /* ============ 5) 活动时间外新玩家：不弹不送 ============ */
     const { ctx: ctx2, page: p2 } = await newCtx(T_OUT);
     await enterMenu(p2);
@@ -164,10 +236,17 @@ function mockToyScript(t) {
     await p2.waitForTimeout(400);
     assert.equal(await p2.locator('#nyOverlay.show').count(), 0, '过期不该弹');
     assert.equal(await p2.evaluate(() => SAVE.owned.skins.includes('newyear')), false, '过期不该发奖');
+    // 过期后点活动页条目：只提示，不发放、不弹页
+    await p2.evaluate(() => openEvents());
+    assert.equal(await p2.locator('#evNewyearState').textContent(), '已结束');
+    await p2.click('#evNewyearEntry');
+    await p2.waitForTimeout(400);
+    assert.equal(await p2.locator('#nyOverlay.show').count(), 0, '过期点击入口不该弹活动页');
+    assert.equal(await p2.evaluate(() => SAVE.owned.skins.includes('newyear')), false, '过期点击入口不该补发');
     await ctx2.close();
 
     assert.deepEqual(errors, []);
-    console.log('PASS 元旦活动：主菜单正常弹 / 整套自动入账 / 一键装备+播报 / 重开不再弹 / 匹配与对局中绝不弹 / 回菜单自动补弹 / 过期不弹不送');
+    console.log('PASS 元旦活动：主菜单正常弹 / 自动入账 / 一键装备+播报 / 商城三栏显示并可单件装备 / 活动展示页条目可重开或补领 / 匹配与对局中不弹 / 回菜单补弹 / 过期不弹不送');
   } finally {
     await browser.close();
     server.close();

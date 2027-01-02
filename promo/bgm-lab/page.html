@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BGM 试听室 · UNO 翡翠牌馆</title>
+<style>
+  :root{
+    --bg:#04160f; --bg2:#020b09;
+    --gold:#d9b26a; --gold2:#f2d79c;
+    --ink:#ecf3ee; --dim:#8fa39b; --faint:#5d716a;
+    --line:rgba(217,178,106,.22);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:var(--sans);color:var(--ink);
+    background:
+      radial-gradient(1100px 640px at 12% -12%, #0f3d30 0%, transparent 62%),
+      radial-gradient(900px 560px at 96% 6%, #1b3b2b 0%, transparent 58%),
+      linear-gradient(180deg,#051a15 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    padding:0 18px 40px;
+  }
+  body::before{ /* 极淡的斜向鎏金纹 */
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+    background-image:repeating-linear-gradient(115deg, transparent 0 22px, #d9b26a 22px 23px);
+  }
+  .wrap{max-width:1000px;margin:0 auto;position:relative}
+
+  /* ---------- 头部 ---------- */
+  header{padding:44px 4px 26px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:12px;letter-spacing:.28em;color:var(--gold);
+  }
+  .kicker::before,.kicker::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .kicker::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  h1{
+    font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,46px);
+    letter-spacing:.06em;margin:14px 0 12px;
+    background:linear-gradient(180deg,#fff7e4 0%,var(--gold2) 46%,#b98f4c 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 10px 40px rgba(217,178,106,.12);
+  }
+  .sub{max-width:640px;margin:0;color:var(--dim);font-size:15px;line-height:1.85}
+
+  /* ---------- 曲目卡 ---------- */
+  .tracks{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+  .track{
+    --ac:#e2b665;--ac2:#f7dca4;
+    position:relative;display:flex;flex-direction:column;
+    padding:24px 24px 20px;border-radius:20px;
+    background:linear-gradient(180deg, rgba(13,44,36,.9) 0%, rgba(6,24,20,.92) 100%);
+    border:1px solid var(--line);
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);
+    transition:border-color .35s, box-shadow .35s, transform .35s;
+    overflow:hidden;
+  }
+  .track::before{ /* 顶部一道金线 */
+    content:"";position:absolute;left:24px;right:24px;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.55;
+  }
+  .track[data-id="B"]{--ac:#74cf9f;--ac2:#bdeccf;
+    background:linear-gradient(180deg, rgba(10,40,36,.92) 0%, rgba(5,22,20,.94) 100%);}
+  .track.playing{
+    border-color:color-mix(in srgb, var(--ac) 58%, transparent);
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--ac) 35%, transparent), 0 30px 70px -30px rgba(0,0,0,.95), 0 0 60px -22px var(--ac);
+  }
+  .track.playing::before{opacity:1}
+  .thead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .badge{
+    font-size:12px;letter-spacing:.14em;padding:4px 10px;border-radius:999px;
+    color:var(--ac2);border:1px solid color-mix(in srgb, var(--ac) 45%, transparent);
+    background:color-mix(in srgb, var(--ac) 10%, transparent);
+  }
+  .en{font-size:11px;letter-spacing:.26em;color:var(--faint)}
+  .track h2{
+    font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:.08em;
+    margin:16px 0 4px;color:#fbf4e4;
+  }
+  .styleline{font-size:13px;color:var(--ac2);letter-spacing:.08em;margin:0 0 12px;opacity:.9}
+  .desc{font-size:14px;line-height:1.85;color:#b9c9c2;margin:0 0 14px;min-height:78px}
+  .inst{list-style:none;display:flex;flex-wrap:wrap;gap:7px;padding:0;margin:0 0 14px}
+  .inst li{
+    font-size:12px;color:#cfe0d8;padding:4px 10px;border-radius:8px;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);
+  }
+  .spec{font-size:12px;color:var(--faint);letter-spacing:.04em;margin-bottom:16px}
+  .playrow{display:flex;gap:10px;align-items:center}
+  .play{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    height:46px;border-radius:14px;border:0;cursor:pointer;
+    font-size:15px;font-weight:700;letter-spacing:.1em;color:#10231c;
+    background:linear-gradient(180deg,var(--ac2),var(--ac));
+    box-shadow:0 10px 26px -12px var(--ac), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .15s, filter .2s;
+  }
+  .play:hover{filter:brightness(1.06)}
+  .play:active{transform:translateY(1px) scale(.995)}
+  .play .ico{font-size:13px;width:14px;text-align:center}
+  .track.playing .play{background:linear-gradient(180deg,#f7f1e3,#d8cdb8)}
+  .dl{
+    height:46px;padding:0 14px;border-radius:14px;cursor:pointer;font-size:13px;
+    color:#cfe0d8;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    transition:border-color .2s,color .2s;
+  }
+  .dl:hover{border-color:color-mix(in srgb, var(--ac) 55%, transparent);color:#fff}
+  .dl[disabled]{opacity:.5;cursor:progress}
+
+  /* 频谱 + 进度 */
+  .vizwrap{margin-top:18px}
+  canvas.viz{display:block;width:100%;height:74px}
+  .bars{position:relative;height:3px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 7px}
+  .bars .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 45%,transparent),var(--ac))}
+  .barinfo{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);letter-spacing:.05em}
+  .barinfo b{font-weight:500;color:var(--dim)}
+
+  /* ---------- 底部控制条 ---------- */
+  .dock{
+    margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:14px 20px;border-radius:16px;
+    background:rgba(6,24,20,.72);border:1px solid rgba(217,178,106,.14);
+    backdrop-filter:blur(6px);
+  }
+  .dock-l{display:flex;align-items:center;gap:18px}
+  .ghost{
+    height:34px;padding:0 14px;border-radius:10px;cursor:pointer;font-size:13px;
+    color:#d6e3dd;background:transparent;border:1px solid rgba(255,255,255,.14);
+  }
+  .ghost:hover{border-color:var(--gold);color:var(--gold2)}
+  .vol{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
+  .vol input{width:120px;accent-color:var(--gold)}
+  .now{font-size:13px;color:var(--dim);letter-spacing:.03em}
+  .now b{color:var(--gold2);font-weight:600}
+
+  footer.note{margin-top:20px;padding:0 6px;font-size:13px;line-height:1.9;color:var(--faint)}
+  footer.note strong{color:var(--dim);font-weight:600}
+
+  @media (max-width:780px){
+    header{padding:30px 2px 18px}
+    .tracks{grid-template-columns:1fr}
+    .desc{min-height:0}
+    .track{padding:20px 18px 16px}
+    .dock{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">UNO 翡翠牌馆 · 声音实验室</div>
+    <h1>新 BGM 试听室</h1>
+    <p class="sub">两版都是纯 Web Audio 现场合成的，点一下就开始播，不加载任何音频文件。听完哪版顺耳就告诉我，两版都差点意思也没事——把你挑好的那首 AI 纯音乐发我，我直接接进游戏</p>
+  </header>
+
+  <main>
+    <section class="tracks" id="tracks"></section>
+
+    <div class="dock">
+      <div class="dock-l">
+        <button class="ghost" id="stopAll">■ 停止</button>
+        <label class="vol">音量 <input id="vol" type="range" min="0" max="100" value="80"></label>
+      </div>
+      <div class="now" id="now">还没开始 · 选一版点播放</div>
+    </div>
+
+    <footer class="note">
+      <strong>说明</strong>：每版都是一圈 16 小节循环播放，进度条走完一轮会从头接上；切版本会自动淡出旧的那版。觉得整体音色偏闷 / 偏亮、某个乐器太抢或者太弱，直接说，我调完再给你听。右边那个「↓ WAV」是把这一圈离线渲染出来存成 wav，手机上也能听
+    </footer>
+  </main>
+</div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  const L = window.BGMLab;
+  const PAL = { A: { ac: '#e2b665', ac2: '#f7dca4' }, B: { ac: '#74cf9f', ac2: '#bdeccf' } };
+  const ORDER = ['A', 'B'];
+  const tracksEl = document.getElementById('tracks');
+  const nowEl = document.getElementById('now');
+  const volEl = document.getElementById('vol');
+  const stopAllBtn = document.getElementById('stopAll');
+
+  let active = null, activeId = null;
+  let volRatio = 0.8;
+  const cards = {};
+
+  function fmtSec(s) { const m = Math.floor(s / 60), r = Math.round(s % 60); return m + ':' + String(r).padStart(2, '0'); }
+
+  ORDER.forEach(id => {
+    const def = L.TRACKS[id];
+    const loopSec = (60 / def.bpm) * 4 * def.bars;
+    const el = document.createElement('article');
+    el.className = 'track'; el.dataset.id = id;
+    el.innerHTML =
+      '<div class="thead"><span class="badge">方案 ' + id + '</span><span class="en">' + def.en + '</span></div>' +
+      '<h2>' + def.name + '</h2>' +
+      '<p class="styleline">' + (id === 'A' ? '轻波萨诺瓦 · 沙龙酒馆' : '东方五声 · 茶楼小调') + '</p>' +
+      '<p class="desc">' + def.desc + '</p>' +
+      '<ul class="inst">' + def.inst.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<div class="spec">' + def.bpm + ' BPM · ' + def.key + ' · ' + def.bars + ' 小节 · 一圈约 ' + Math.round(loopSec) + ' 秒</div>' +
+      '<div class="playrow">' +
+        '<button class="play"><span class="ico">▶</span><span class="txt">播放试听</span></button>' +
+        '<button class="dl" title="离线渲染一圈并下载 WAV">↓ WAV</button>' +
+      '</div>' +
+      '<div class="vizwrap">' +
+        '<canvas class="viz"></canvas>' +
+        '<div class="bars"><span class="fill"></span></div>' +
+        '<div class="barinfo"><span class="bar">第 1 / ' + def.bars + ' 小节</span><span class="loop">单圈 ' + fmtSec(loopSec) + '</span></div>' +
+      '</div>';
+    tracksEl.appendChild(el);
+    cards[id] = {
+      el, def, loopSec,
+      canvas: el.querySelector('canvas'),
+      btn: el.querySelector('.play'),
+      ico: el.querySelector('.play .ico'),
+      txt: el.querySelector('.play .txt'),
+      dl: el.querySelector('.dl'),
+      fill: el.querySelector('.fill'),
+      bar: el.querySelector('.bar'),
+      freq: null, lastBar: -1
+    };
+    cards[id].btn.addEventListener('click', () => {
+      if (activeId === id) stopActive();
+      else start(id);
+    });
+    cards[id].dl.addEventListener('click', () => download(id));
+  });
+
+  function start(id) {
+    if (active) { active.stop(0.2); active = null; resetCard(activeId); }
+    let p;
+    try { p = L.playTrack(id, { volume: volRatio }); }
+    catch (e) { nowEl.textContent = '音频启动失败：' + e.message; return; }
+    active = p; activeId = id;
+    const c = cards[id];
+    c.el.classList.add('playing');
+    c.ico.textContent = '❚❚'; c.txt.textContent = '正在播放 · 点击暂停';
+    c.lastBar = -1;
+    nowEl.innerHTML = '正在试听 <b>方案 ' + id + ' · ' + c.def.name + '</b> · 合成引擎运行中';
+  }
+
+  function resetCard(id) {
+    if (!id) return;
+    const c = cards[id]; if (!c) return;
+    c.el.classList.remove('playing');
+    c.ico.textContent = '▶'; c.txt.textContent = '播放试听';
+    c.fill.style.width = '0%';
+    c.bar.textContent = '第 1 / ' + c.def.bars + ' 小节';
+    c.freq = null;
+  }
+
+  function stopActive() {
+    if (active) { active.stop(0.25); active = null; }
+    resetCard(activeId); activeId = null;
+    nowEl.textContent = '已停止 · 选一版点播放';
+  }
+
+  stopAllBtn.addEventListener('click', stopActive);
+  window.__BGM_LAB = { start, stopActive, get active() { return active; }, get activeId() { return activeId; } };
+  volEl.addEventListener('input', () => {
+    volRatio = volEl.value / 100;
+    if (active) active.setVolume(volRatio);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !/INPUT|BUTTON/.test(document.activeElement && document.activeElement.tagName)) {
+      e.preventDefault();
+      if (activeId) stopActive();
+      else start('A');
+    }
+  });
+
+  async function download(id) {
+    const c = cards[id];
+    if (c.dl.disabled) return;
+    c.dl.disabled = true; c.dl.textContent = '渲染中…';
+    try {
+      const buf = await L.renderOffline(id, { loops: 1 });
+      const wav = L.toWav(buf);
+      const blob = new Blob([wav], { type: 'audio/wav' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'UNO-BGM-' + id + '-' + c.def.name + '.wav';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+      c.dl.textContent = '↓ WAV';
+    } catch (e) {
+      c.dl.textContent = '渲染失败';
+      setTimeout(() => { c.dl.textContent = '↓ WAV'; }, 1500);
+    }
+    c.dl.disabled = false;
+  }
+
+  /* ---------- 频谱 + 进度 ---------- */
+  function rr(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    if (g.roundRect) { g.beginPath(); g.roundRect(x, y, w, h, r); return; }
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    const t = ts / 1000;
+    ORDER.forEach(id => {
+      const c = cards[id], cv = c.canvas, g = cv.getContext('2d');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      const pal = PAL[id], live = active && activeId === id;
+      let data = null, sr = 44100;
+      if (live) {
+        const an = active.analyser;
+        if (!c.freq || c.freq.length !== an.frequencyBinCount) c.freq = new Uint8Array(an.frequencyBinCount);
+        an.getByteFrequencyData(c.freq); data = c.freq; sr = active.ctx.sampleRate;
+      }
+      const N = 44, bw = W / N;
+      for (let i = 0; i < N; i++) {
+        let v;
+        if (data) {
+          const f0 = 38 * Math.pow(330, i / N), f1 = 38 * Math.pow(330, (i + 1) / N);
+          const ny = sr / 2;
+          let b0 = Math.max(1, Math.round(f0 / ny * data.length)), b1 = Math.max(b0 + 1, Math.round(f1 / ny * data.length));
+          let m = 0, n = 0;
+          for (let b = b0; b < Math.min(b1, data.length); b++) { m += data[b]; n++; }
+          v = n ? (m / n) / 255 : 0;
+          v = Math.pow(v, 1.25) * 0.94 + 0.025;
+        } else {
+          v = 0.07 + 0.06 * (0.5 + 0.5 * Math.sin(t * 1.1 + i * 0.5)) * (0.55 + 0.45 * Math.abs(Math.sin(i * 0.7)));
+        }
+        const h = Math.max(2, v * (H - 4));
+        const x = i * bw + 1.5, w = Math.max(2, bw - 3);
+        g.globalAlpha = live ? 0.5 : 0.2;
+        g.fillStyle = pal.ac;
+        rr(g, x, H - h, w, h, 2); g.fill();
+        g.globalAlpha = live ? 0.95 : 0.32;
+        rr(g, x, H - h, w, Math.min(3, h), 1.5); g.fill();
+      }
+      g.globalAlpha = 1;
+      if (live) {
+        const pos = active.pos();
+        const pct = Math.max(0, Math.min(1, pos.loopPos / active.loopLen));
+        c.fill.style.width = (pct * 100).toFixed(2) + '%';
+        if (pos.bar !== c.lastBar) {
+          c.lastBar = pos.bar;
+          c.bar.textContent = '第 ' + (pos.bar + 1) + ' / ' + c.def.bars + ' 小节';
+        }
+      }
+    });
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
